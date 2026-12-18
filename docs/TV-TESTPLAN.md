@@ -1,0 +1,86 @@
+# Paketierung und TV-Abnahme
+
+Zielgerät: **LG OLED55G49LS**. Stand: 18.12.2026.
+**Noch kein Paket vorhanden, kein TV-Test ausgeführt.** Diese Anleitung beschreibt
+den vorgesehenen Ablauf und wird in P0 an die echten Build-Befehle angepasst.
+
+## Vorbereitung
+
+1. Tatsächlich installierte webOS- und Firmware-Version am TV erfassen.
+2. Developer Mode App auf dem TV einrichten beziehungsweise Status prüfen.
+3. Rechner und TV für Einrichtung/Installation in dasselbe lokale Netz bringen.
+4. TV im [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) koppeln;
+   Key Server und angezeigte Passphrase bei Bedarf nach Anleitung verwenden.
+5. Passphrase, Schlüssel und private Netzwerkdaten außerhalb des Repositorys halten.
+6. Verbleibende Developer-Mode-Sitzung vor Tests prüfen; siehe [LG-Anleitung](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app).
+
+Einrichtung und Tests kann der Nutzer selbst durchführen, wenn kein direkter
+Gerätezugriff verfügbar ist. Das Resultat bleibt bis zum Rückbericht unbestätigt.
+
+## Paket erzeugen und installieren
+
+Erst ab umgesetztem P0.1 vorgesehen:
+
+```bash
+npm ci
+npm run check
+npm test
+npm run build
+npm run package
+```
+
+Der letzte Befehl soll ein `.ipk` unter `release/` erzeugen. Das Build-Verzeichnis
+muss vollständig sein; `ares-package` findet das Manifest im App-Verzeichnis.
+Geplante zugrunde liegende Diagnose-Paketierung, sobald die CLI lokal installiert ist:
+
+```bash
+mkdir -p release
+./node_modules/.bin/ares-package --no-minify ./dist -o ./release
+```
+
+Versionsnummer im Manifest festlegen und mit dem tatsächlich erzeugten Dateinamen
+arbeiten. Im Dev Manager das lokale `.ipk` installieren und die App starten.
+Nach Änderungen ein neues Paket mit erhöhter Version und gleicher App-ID installieren.
+Ein TV-Update-Test muss bestehende Einstellungen/Bestwerte berücksichtigen.
+Vor Veröffentlichung eigene Lizenz und eventuell nötige Fremdlizenztexte ergänzen.
+
+## Pflichtfälle
+
+Statuswerte: offen / bestanden / fehlgeschlagen / nicht ausführbar.
+Alle folgenden Fälle sind aktuell **offen**. Die Phase benennt die früheste Abnahme.
+
+| ID | Phase | Durchführung und erwartetes Ergebnis |
+| --- | --- | --- |
+| TV-01 | P0 | Paket installieren, Kaltstart: Diagnose/Spiel sichtbar, keine leere Fläche oder fehlenden Ressourcen |
+| TV-02 | P0 | Vier Pfeile, OK und Zurück drücken: Zuordnung und tatsächliche Events protokollieren |
+| TV-03 | P0 | Halten, loslassen, schnelle Tastenfolge: Repeat und keyup prüfen; kein doppeltes OK durch Klick |
+| TV-04 | P0 | Hauptmenü → Unterseite → Zurück; Hauptmenü → Zurück: korrekte Navigation und System-Beenden |
+| TV-05 | P0 | Home, andere App, Rückkehr: Diagnosebewegung pausiert; keine Zeitlücke nachgeholt, keine zweite Loop |
+| TV-06 | P0 | Testwert speichern, App schließen/öffnen: Persistenz prüfen; Fehler des Speichers dürfen App nicht blockieren |
+| TV-07 | P0 | Audio erst nach Nutzeraktion: Wiedergabe/Mute prüfen; Hintergrund stoppt Audio |
+| TV-08 | P1 | Alle Menüs und Dialoge ausschließlich per Remote; Fokus sichtbar, kein festhängender Dialog |
+| TV-09 | P1 | Runde starten: Countdown, korrekte Richtungen, Fressen/Wachsen, Punkte und Kollisionen |
+| TV-10 | P1 | Rechts → Links ignoriert; Rechts → Oben → Links vor zwei Zügen ergibt zwei aufeinanderfolgende Kurven |
+| TV-11 | P1 | OK/Zurück pausiert; Fortsetzen erst nach Countdown; Neustart/Verlassen mit Verwerfen-Dialog |
+| TV-12 | P1 | Bei laufender Runde Home und zurück: Pause sichtbar, kein Tod im Hintergrund; Fokusverlust separat prüfen |
+| TV-13 | P1 | Game-over → Neustart; zehn Wiederholungen: kein doppelter Takt, Score und Körper zurückgesetzt |
+| TV-14 | P1 | Bestwert/Einstellungen nach Schließen und Neustart erhalten; Update gleicher App-ID separat prüfen |
+| TV-15 | P1 | Nach erfolgreichem Start Netzwerk trennen: vollständige Runde und Menüs ohne Serverzugriff spielbar |
+| TV-16 | P1 | FHD-Fläche auf dem 4K-TV: kein Beschnitt, keine Verzerrung, Texte aus Sitzentfernung lesbar |
+| TV-17 | P2 | 20 Minuten spielen: stabile Geschwindigkeit, keine Abstürze, Rendering-Ziel 60 Bilder/s messen |
+| TV-18 | P3 | Drei Adventure-Karten abschließen und Fortschritt nach App-Neustart prüfen |
+
+Zusätzlich im Browser automatisiert oder gezielt prüfen: volle Belegung ohne
+Endlosschleife, freigegebene Schwanzzelle, Wachstum, Eingabepuffer-Überlauf,
+beschädigte/gesperrte Speicherung und künstliche große Frame-Lücke.
+Diese künstlichen Fälle müssen nicht als schwer reproduzierbarer Remote-Test erfolgen.
+
+## Ergebnisprotokoll bei tatsächlicher Durchführung
+
+Später unter `docs/test-runs/YYYY-MM-DD-g4.md` anlegen; lokale Rohdaten unter dem
+ignorierten `docs/test-runs/local/`. Erst nach Testausführung eine Ergebnisdatei erstellen.
+
+Festhalten: Datum, Commit-ID, App-/Paketversion, TV-Modell, webOS-/Firmware-Version,
+Remote-Typ, CLI-/Dev-Manager-Version, geprüfte IDs, Ergebnis und Abweichungen.
+Bei Fehlern Repro-Schritte und sichtbares Verhalten nennen. Nicht geprüfte Fälle
+bleiben offen; ein Browserdurchlauf ist kein bestandener Gerätetest.

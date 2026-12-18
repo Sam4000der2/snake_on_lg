@@ -1,0 +1,68 @@
+# Recherche und Quellen
+
+Recherchetag: **18.12.2026**. Aussagen beziehen sich auf die verlinkten Seiten;
+die installierte Firmware des Nutzergeräts wurde nicht ausgelesen.
+
+## Zielgerät und webOS
+
+| Befund | Quelle | Folgerung für dieses Projekt |
+| --- | --- | --- |
+| OLED55G49LS ist ein LG OLED evo G4; LG nennt webOS 24 und Magic Remote | [LG-Modellseite](https://www.lg.com/de/tvs-und-soundbars/oled-evo/oled55g49ls/) | Konkretes Zielgerät dokumentiert; OS-Upgrades am Gerät separat feststellen |
+| webOS 24 verwendet Chromium 108 | [Web API and Web Engine](https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine) | Build auf Chrome 108 begrenzen; keine neueren APIs voraussetzen |
+| HTML, CSS und JavaScript sind die Basis für Web-Apps | [Web API and Web Engine](https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine) | Canvas 2D und DOM-Menüs sind eine passende Architektur |
+| Packaged Apps enthalten ihre Ressourcen im Paket | [Web App Types](https://webostv.developer.lge.com/develop/getting-started/web-app-types) | Offline-Spiel ohne Hosting planen |
+| FHD/HD sind unterstützte App-Auflösungen, FHD ist Standard | [appinfo.json](https://webostv.developer.lge.com/develop/references/appinfo-json) | Mit 1920 × 1080 arbeiten; 4K-Panel erfordert kein 4K-App-Canvas |
+| `appinfo.json` beschreibt App-ID, Einstieg, Icon, Version und weitere Eigenschaften | [appinfo.json](https://webostv.developer.lge.com/develop/references/appinfo-json) | Manifest und referenzierte Dateien im Build prüfen |
+| Links/Oben/Rechts/Unten: 37/38/39/40, OK: 13, Zurück: 461 | [Magic Remote](https://webostv.developer.lge.com/develop/guides/magic-remote) | Numerische Fallbacks zusätzlich zu `event.key` vorsehen |
+| Eigene Back-Steuerung über `disableBackHistoryAPI`; System-Rückkehr über `webOS.platformBack()` | [Back Button](https://webostv.developer.lge.com/develop/guides/back-button) | Back zustandsabhängig behandeln und am Hauptmenü an die Plattform übergeben |
+| Sichtbarkeit und Relaunch gehören zum App-Lebenszyklus | [App Lifecycle Management](https://webostv.developer.lge.com/develop/guides/app-lifecycle-management) | Hintergrundpause, Audio-Stopp und kontrollierte Rückkehr einplanen |
+
+**Noch nicht auf Hardware belegt:** Eingabelatenz, Wiederholungsereignisse,
+Speicherpersistenz, lokale Assetauflösung, tatsächliche Rendering-Leistung und
+Back-/Fokus-Verhalten. Browser-Erfolg ersetzt dafür keinen TV-Test.
+
+## Werkzeuge und Installation
+
+- [webOS CLI Installation](https://webostv.developer.lge.com/develop/tools/cli-installation): aktueller CLI-Paketname `@webos-tools/cli`. Alte webOS-TV-/OSE-CLI nicht parallel voraussetzen. Die auf dieser LG-Seite genannten Node-Empfehlungen sind älter als das hier vorhandene Node 22; Kompatibilität in P0 prüfen und Toolversion anschließend fixieren.
+- [CLI Developer Guide](https://webostv.developer.lge.com/develop/tools/cli-dev-guide): `ares-package` erstellt `.ipk`; Hauptdatei, Manifest und Icon müssen existieren. Nicht-minifizierte Diagnosepakete sind über `--no-minify` möglich.
+- [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop): Desktop-Werkzeug für Developer-Mode-fähige oder gerootete TVs; Projektplanung nutzt den normalen Developer Mode.
+- [Developer Mode App](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app): LG-Developer-Konto, Netzwerkverbindung und begrenzte Sitzung; verbleibende Zeit später im Blick behalten. Keine feste Sitzungsdauer in die Anleitung einbauen.
+
+Nur das Spiel soll nach Installation offline funktionieren. Einrichtung, Kopplung
+und Verlängerung des Developer Mode haben eigene Netzwerkvoraussetzungen.
+In dieser Phase wurden weder CLI installiert noch TV-Zugänge eingerichtet.
+
+## Snake III als Referenz
+
+Die [MobyGames-Beschreibung](https://www.mobygames.com/game/247722/snake-iii/)
+ordnet Nokia Snake III dem Jahr 2005 zu und beschreibt Classic, Custom und
+Adventure sowie eine farbige Darstellung. Auch eine Variante mit vorgerenderten
+Sprites wird erwähnt. Das ist eine brauchbare Orientierung für Spielgefühl und
+Bildsprache; die konkrete vom Nutzer erinnerte Variante bleibt offen.
+
+## Open-Source-Vergleich
+
+Bewertet wurden kleine Browser-Snake-Projekte als mögliche Ausgangspunkte.
+Das ist eine Quellensichtung, kein ausgeführter Kompatibilitäts- oder Wartungstest.
+
+| Kandidat | Beobachtete Grundlage / Lizenzlage | Eignung und Entscheidung |
+| --- | --- | --- |
+| [patorjk/JavaScript-Snake](https://github.com/patorjk/JavaScript-Snake) | README: DOM-basiertes JavaScript-Spiel; [MIT-Lizenzdatei](https://github.com/patorjk/JavaScript-Snake/blob/main/LICENSE) vorhanden | Sinnvolle Referenz für klassisches Snake; DOM-Renderer passt weniger zur geplanten plastischen Canvas-Darstellung. Kein kompletter Fork eingeplant. Einzelne Übernahmen nach Dateiprüfung möglich. |
+| [rembound/Snake-Game-HTML5](https://github.com/rembound/Snake-Game-HTML5) | Kompaktes Canvas-Tutorial mit Schlange, Raster und Früchten. [LICENSE](https://github.com/rembound/Snake-Game-HTML5/blob/master/LICENSE) nennt MIT; der Header von [snake.js](https://github.com/rembound/Snake-Game-HTML5/blob/master/snake.js) nennt hingegen GPL v3 oder später. | Technisch anschaulich, aber widersprüchliche Lizenzangaben. **Keine Übernahme eingeplant**, bevor die Lizenz der konkreten Datei geklärt ist. |
+| [fidelisrafael/js-snake](https://github.com/fidelisrafael/js-snake) | README: Canvas/ES6, Tests und Browserify-Tooling; README nennt MIT, GitHub zeigt Unlicense als erkannte Repository-Lizenz. Die separate LICENSE-Datei ließ sich bei dieser Recherche nicht zuverlässig abrufen. | Modularer Kandidat; Lizenz und einzelne Dateien vor Übernahme prüfen. Keine verifizierte Lizenzbasis und kein getesteter webOS-Port. |
+
+### Vorläufige Entscheidung
+
+Eigenständiges TV-App-Gerüst mit kleinem, testbarem Snake-Kern planen. Keinen der
+Kandidaten als Ganzes forken: TV-Navigation, App-Lebenszyklus, Paketierung und
+Darstellung müssten jeweils ergänzt beziehungsweise umgebaut werden.
+
+Open-Source-Wiederverwendung bleibt ausdrücklich möglich. P0.1 enthält eine
+kurze Entscheidung, ob einzelne klar lizenzierte Bestandteile den Aufwand
+tatsächlich verringern. Favorit für diese Prüfung ist das MIT-Projekt von
+patorjk; beim aktuellen Stand wird noch kein übernommener Code behauptet.
+Vor jedem Import exakte Commit-ID, Dateiheader und Assetlizenzen prüfen und
+[THIRD_PARTY.md](../THIRD_PARTY.md) sowie erforderliche Lizenztexte aktualisieren.
+
+Projektbeschreibungen, sichtbare Lizenzdateien und relevante Quellstellen wurden
+online gesichtet. Kein Kandidat wurde geklont, installiert oder ausgeführt.
