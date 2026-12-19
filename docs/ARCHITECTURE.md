@@ -1,7 +1,13 @@
-# Geplante Architektur
+# Architektur und Ausbauplan
 
-Stand: 18.12.2026. **Entwurf; die hier genannten Quellverzeichnisse und npm-Skripte
-existieren noch nicht.** Verbindliche Produktziele: [PROJECT.md](../PROJECT.md).
+Stand: 19.12.2026. **P0-Diagnose implementiert; Spielkern und Adventure weiterhin
+geplant.** Verbindliche Produktziele: [PROJECT.md](../PROJECT.md).
+
+Vorhandene Module: `app`, `input`, `loop`, `probe`, `render`, `ui`, `platform`,
+`storage`, `audio`. `probe` ist ein reines, browserunabhängiges Bewegungsmodell
+für den Plattformtest. Es implementiert bewusst noch keine Snake-Spielregeln.
+Der Controller erhält View-, Zeichen-, Speicher-, Audio- und Plattform-Ports von
+`main.ts`. Die erlaubten Importkanten und Zyklen prüft `scripts/check.mjs`.
 
 ## Grundentscheidungen
 
@@ -72,25 +78,26 @@ Adventure ergänzt Regeln/Kartendaten im Kern und eigene UI-Zustände; dafür da
 kein Fork der kompletten Anwendung entstehen. Zusätzliche Abstraktionen erst
 einführen, wenn die konkrete Erweiterung sie benötigt.
 
-Vorgesehene Struktur ab P0/P1:
+Struktur nach P0; mit „geplant“ markierte Verzeichnisse folgen später:
 
 ```text
 src/
   main.ts             # Verdrahtung
   app/                # App-Controller und Zustandsübergänge
   loop/               # Zeitbasis, Takt und Unterbrechungserkennung
-  game/               # Zustand, step, Richtungen, Kollision, Fruchtwahl
+  probe/              # Reines P0-Bewegungsmodell und Richtungstyp
+  game/               # Geplant P1: Zustand, step, Kollision, Fruchtwahl
   input/              # Tastencodes, Aktionen, Richtungspuffer
   render/             # Canvas-Zeichnung und Koordinatenabbildung
   ui/                 # Menüs, Fokus, Dialoge, HUD
   platform/           # Back, Sichtbarkeit, optionale LG-Bibliothek
   storage/            # Versionierte Einstellungen und Bestwerte
   audio/              # Freigabe nach Nutzeraktion, Mute, Hintergrund-Stopp
-  levels/             # Später geprüfte Adventure-Karten
+  levels/             # Geplant P3: geprüfte Adventure-Karten
 public/
   index.html          # Lädt ./app.js und lokale Styles
   appinfo.json        # Manifest, App-ID, Version, Iconpfad
-  assets/             # Eigene Grafik und Audio
+  styles.css          # TV-Oberfläche; Icon erzeugt scripts/icon.mjs
 scripts/              # Build, Paketierung und spätere Paketvalidierung
 tests/                # Verhaltenstests; ggf. Browsertests
 dist/                 # Erzeugte vollständige Web-App; nicht versionieren
@@ -102,6 +109,12 @@ release/              # Erzeugte .ipk; nicht versionieren
 Zustände: `menu`, `settings`, `help`, `ready`, `playing`, `paused`, `gameOver`;
 später `levelComplete`. Verwerfen-Dialoge gehören zur UI über dem pausierten Zustand.
 `ready` umfasst den Countdown; erst dessen Ende startet die Simulation.
+
+Diese Spielzustände gelten ab P1. Die aktuelle Diagnose verwendet stattdessen
+`home`, `motion`, `storage`, `audio`, `info`, `exit` plus ein Bewegungsflag.
+Pause setzt die P0-Zeitbasis zurück; Fortsetzen erfolgt direkt ohne Countdown.
+Ein gehaltenes OK/Back bleibt bis zum Loslassen gesperrt, auch über einen
+Menüwechsel hinweg. Hintergrundwechsel leert den Tastenzustand.
 
 Ein zentraler Controller entscheidet über Aktionen. Öffnen der Pause friert
 Simulation und Countdown ein, leert Eingabepuffer und hält Audio an. Rückkehr aus
@@ -132,11 +145,11 @@ vom Home-Menü auf echter Hardware prüfen.
 ## Plattform und lokale Daten
 
 Back-Steuerung über `disableBackHistoryAPI: true`. In Menüs zurücknavigieren,
-in laufender Runde pausieren. Am Hauptmenü den dokumentierten Systemweg
-`webOS.platformBack()` nutzen; dazu die offizielle Bibliothek lokal mit geprüfter
-Lizenz/Version bündeln. Browseradapter bildet dies ohne TV-API ab.
-Eine Alternative ist ein eigener Beenden-Dialog mit `window.close()`; P0 prüft
-den gewählten Weg und dokumentiert die endgültige Entscheidung.
+in laufender Bewegung pausieren. P0 verwendet am Hauptmenü einen eigenen
+Bestätigungsdialog und anschließend auf dem TV `window.close()`, wie in der
+[LG-Anleitung](https://webostv.developer.lge.com/develop/guides/back-button) beschrieben.
+Die Browser-Vorschau zeigt einen Hinweis zum Schließen des Tabs. Dadurch ist
+keine zusätzliche LG-SDK-Bibliothek nötig. Echte TV-Funktion bleibt zu prüfen.
 
 `localStorage` hinter einem Adapter mit `try/catch`, Schema-Version und
 Validierung. Defekte/unbekannte Werte auf Defaults zurücksetzen. Nur Einstellungen,
@@ -146,29 +159,37 @@ und Rundenende, nicht pro Frame; kein Speichern einer laufenden Runde im MVP.
 Audio wird erst nach Nutzeraktion freigegeben. Mute speichern, Audio bei Pause
 oder Hintergrundwechsel anhalten. Spiel muss auch bei Audiofehlern funktionieren.
 
-## Build und Toolchain ab P0.1
+## Build und Toolchain
 
-Vorhandene lokale Umgebung bei Planung: Node 22.21.1, npm 11.21.1.
-Vorschlag für Entwicklung: Node 22; tatsächliche Paketversionen und Engine-Anforderungen
-vor dem Setup prüfen. Build-Werkzeuge sollen projektlokal installiert werden.
-Die LG-CLI zusätzlich auf dieser Umgebung erproben und Version festhalten;
-die ältere Node-Empfehlung der LG-Dokumentation ist kein Testnachweis für Node 22.
+Geprüft: Node 22.21.1, npm 11.21.1; Mindestversion Node 22.18 für native
+TypeScript-Ausführung in Tests. Projektlokal fixiert: TypeScript 5.8.3,
+esbuild 0.28.2, Playwright 1.63.0. Tests nutzen Nodes Runner statt zusätzlichem Vitest.
+Lockfile und frische Installation mit `npm ci` wurden offline aus lokalem Cache geprüft.
+`.npmrc` deaktiviert Dependency-Lifecycle-Skripte; der Build prüft esbuild praktisch.
 
-Geplanter Vertrag für spätere npm-Skripte, **heute nicht ausführbar**:
+Vorhandene Befehle:
 
-| Befehl | Geplantes Verhalten |
+| Befehl | Verhalten |
 | --- | --- |
 | `npm ci` | Reproduzierbare lokale Dev-Abhängigkeiten aus Lockfile installieren |
 | `npm run dev` | Browser-Vorschau über lokalen HTTP-Server |
-| `npm run check` | Typecheck, Lint und erforderliche Datei-/Manifestprüfungen |
-| `npm test` | Verhaltenstests, Vorschlag Vitest ohne Watch-Modus |
+| `npm run check` | Typecheck, Modulgrenzen, Importzyklen, JS-Syntax und Manifestprüfungen |
+| `npm test` | Node-Verhaltenstests ohne Watch-Modus, inklusive deterministischem Paketformat-Test |
+| `npm run test:browser` | Browser-Abläufe über HTTP und lokale Datei-URLs, Offline-Probe und Screenshot |
 | `npm run build` | `dist/` mit IIFE-Skript, relativen Pfaden und vollständigen Assets erzeugen |
-| `npm run package` | Build erstellen/prüfen, `.ipk` in `release/` paketieren |
+| `npm run package` | Build prüfen, `.ipk` mit Linux GNU tar/ar in `release/` erzeugen |
+| `npm run package:ares` | Optionale Paketierung mit separat vorhandener LG-CLI; noch nicht ausgeführt |
 
 Build enthält `appinfo.json`, `index.html`, Styles, Script und alle Assets.
-Vorgeschlagene App-ID: `de.local.snakeonlg`; Diagnoseversion `0.0.1`, erste
-Classic-Version `0.1.0`. Vor erster Installation ID bestätigen und anschließend
-stabil halten, da ein ID-Wechsel eine neue App bedeutet.
+Festgelegte App-ID: `de.local.snakeonlg`; Diagnoseversion `0.0.1`, erste
+Classic-Version geplant als `0.1.0`. App-ID für Updates stabil halten.
+
+Die LG-CLI ist mangels npm-Netzzugriff hier nicht installierbar. Der Standardweg
+verwendet GNU tar/ar, standardmäßige IPK-Mitglieder und webOS-Metadaten. Der
+Pakettest liest das Ergebnis mit diesen Werkzeugen unabhängig zurück und vergleicht
+zwei Erzeugungen bytegenau. Keine Dienste, Installationsskripte oder Privilegien
+werden angefordert. CLI-Vergleich und tatsächliche Geräteinstallation bleiben offen.
+Quellen zum Format stehen im Recherche-Nachtrag.
 
 Kein Runtime-`fetch` für lokale Leveldaten voraussetzen: Daten zunächst bündeln.
 Keine absoluten `/assets/...`-Pfade, Remote-Fonts oder Service Worker voraussetzen.
@@ -184,5 +205,9 @@ Tests, Abhängigkeiten oder Zugangsdaten versehentlich einpacken.
 | 18.12.2026 | Eigenes App-Gerüst, kein ungeprüfter Komplettfork | Plan; konkrete OSS-Übernahme in P0.1 kurz bewerten |
 | 18.12.2026 | Classic vor Adventure, feste Draufsicht zuerst | Projektumfang festgelegt, Referenzvariante noch offen |
 | 18.12.2026 | Explizite Modulverträge, austauschbare Adapter, reiner Spielkern | Nutzeranforderung; in P0/P1 umsetzen und prüfen |
+| 19.12.2026 | Eigenständige Diagnose ohne fremden Spielcode; reines `probe` vor `game` | Implementiert; Classic folgt P1 |
+| 19.12.2026 | Node-Test-Runner statt Vitest, eigenes Icon/Testton | Weniger Dev-Abhängigkeiten; keine Runtime-Bibliothek |
+| 19.12.2026 | Eigener Beenden-Dialog und `window.close()` | Ohne zusätzliches SDK implementiert, TV-Test offen |
+| 19.12.2026 | Deterministische GNU-tar/ar-Paketierung als nutzbarer Offline-Weg | Lokal geprüft; CLI-Vergleich und G4-Installation offen |
 
 Weitere Entscheidungen hier mit Datum, Grund und Auswirkungen nachtragen.

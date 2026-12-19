@@ -1,51 +1,54 @@
-# Unabhängiger Codex-Review der uncommitted changes
+# Unabhängiger Codex-Review der P0-Implementierung
 
-Datum: 18.12.2026. Ergebnis: **0 Findings**.
+Datum: 19.12.2026. Basis: Planungscommit `0d4261a`.
+Ergebnis des vollständigen erneuten Reviews nach allen Korrekturen: **0 Findings**.
 
 ## Prüfumfang
 
-Geprüft wurden alle elf neu vorgemerkten Dateien aus `git diff --cached`
-(813 Zeilen): Projektplan, README, Agent-Regeln, Übergabe, Architektur, Recherche,
-Roadmap, TV-Testplan, Fremdbestandteile, `.editorconfig` und `.gitignore`.
-Der Wegweiser im übergeordneten Arbeitsbereich wurde zusätzlich gelesen.
-Anwendbare Regeln: `/home/sascha/Dokumente/AGENTS.md` und die Projekt-`AGENTS.md`.
-Der Bericht des anderen Reviewers wurde nicht gelesen.
+Die gesamten 43 Implementierungs- und Dokumentationsdateien im staged Diff nach
+`0d4261a` erneut geprüft: TypeScript-Module, DOM/Canvas, Manifest, Tooling/Lockfile,
+Build-/Paketierungswerkzeuge, Unit-/Browsertests und aktualisierte Dokumentation.
+Die beiden Reviewberichte sind aus dieser Dateizählung ausgenommen. Anwendbare
+übergeordnete und Projekt-`AGENTS.md` sowie Projektziel, Übergabe und Roadmap
+berücksichtigt. Der andere Reviewbericht wurde nicht gelesen.
 
-Schwerpunkte waren Konsistenz des Planungsstands, technische Machbarkeit auf dem
-OLED55G49LS, vollständige Fernbedienung, Paketierung, Modulgrenzen, Abhängigkeiten,
-Eingabe-/Pausenregeln, geplante Fehlerfälle und die Fortsetzbarkeit ohne Chatverlauf.
+Schwerpunkte: Eingaben und OK/Klick, Lifecycle und Seitencache-Behandlung,
+Audio-Resume-Rennen, Speicherdaten, öffentliche Modulzugänge/Importzyklen,
+Paketstruktur und Statuskonsistenz. P0-Diagnose und noch fehlender Classic-Spielkern
+sind nachvollziehbar getrennt; die Hardware-Abnahme bleibt ausdrücklich offen.
 
-## Ergebnis und Nachweise
+## Korrekturen und Prüfungen
 
-Keine korrekturbedürftigen Befunde mit Priorität oder Datei-/Zeilenbezug festgestellt.
-Die ausdrückliche Modularitätsanforderung wird durch Zuständigkeiten, öffentliche
-Modulzugänge, einen browserunabhängigen Spielkern und austauschbare Adapter konkretisiert.
-Roadmap und Testplan unterscheiden geplantes Verhalten, lokale Verifikation und
-noch offene Hardware-Nachweise nachvollziehbar.
+Alle früheren Findings sind behoben. Die Prüfung von Tastennamen verwendet nur
+eigene Objekteigenschaften. Die Klicksperre berücksichtigt gehaltenes OK und den
+Nachlauf nach jedem erkannten OK-Keyup, auch wenn `clear()` den gehaltenen Zustand
+zuvor beim Fokusverlust entfernt hat. Unit-Regressionen und der gelesene
+Browserablauf decken langen Druck, zusätzliche Klicks, Fokusverlust und spätes
+Loslassen ab. Eigene direkte Reproduktionen aller früheren Fehler sind erfolgreich,
+einschließlich `keydown(0) → clear(100) → keyup(650) → Klick(651)`: Der Klick wird
+jetzt unterdrückt; nach dem Nachlauf sind neue Aktionen wieder möglich.
 
-- `git diff --cached --check`: erfolgreich.
-- Alle elf vorgemerkten Dateien auf UTF-8, LF und abschließenden Zeilenumbruch geprüft;
-  27 lokale Markdown-Verweise auf vorhandene Ziele geprüft: keine Fehler.
-- Eigenständige Git-Wurzel im Projektunterordner, Branch `main`, kein Remote und
-  keine zusätzlichen unstaged Änderungen an den elf geprüften Dateien bestätigt.
-- Dokumentierte Umgebung durch `node --version` und `npm --version` bestätigt:
-  Node 22.21.1 und npm 11.21.1.
-- Zentrale Plattformangaben online mit [LG-Modellseite](https://www.lg.com/de/tvs-und-soundbars/oled-evo/oled55g49ls/),
-  [Web-Engine-Tabelle](https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine),
-  [Manifestreferenz](https://webostv.developer.lge.com/develop/references/appinfo-json),
-  [Remote-Dokumentation](https://webostv.developer.lge.com/develop/guides/magic-remote),
-  [Back-Verhalten](https://webostv.developer.lge.com/develop/guides/back-button)
-  und [CLI-Anleitung](https://webostv.developer.lge.com/develop/tools/cli-dev-guide) abgeglichen.
-- Die drei verlinkten OSS-Kandidaten und die dokumentierten Lizenzwidersprüche
-  anhand ihrer Repository-Seiten, Lizenztexte und relevanten Dateiheader gegengeprüft.
-  Die Snake-III-Beschreibung war über den Suchindex von [MobyGames](https://www.mobygames.com/game/247722/snake-iii/)
-  verfügbar; ein direkter Seitenabruf scheiterte im Browserwerkzeug.
+- `npm run check`: Typecheck, Modulgrenzen, Importzyklen, JS-Syntax und Manifest erfolgreich.
+- Die fünf Unit-Testdateien für App, Audio/Plattform, Input, Loop/Probe und Storage
+  erneut gezielt mit Node ausgeführt: erfolgreich. Den paketierenden Test ausgelassen.
+- `git diff --cached --check` für den Implementierungs-/Dokumentationsscope erfolgreich;
+  43 Dateien auf UTF-8/LF/abschließenden
+  Zeilenumbruch und 28 lokale Markdown-Verweise auf vorhandene Ziele geprüft: keine Fehler.
+- Paket-Whitelist, relative Ressourcen, Archivstruktur und deterministische
+  Metadaten statisch erneut geprüft. Die im ersten Durchlauf gegengeprüften Quellen
+  zum [webosbrew-Paketformat](https://github.com/webosbrew/webos-packager-plugin/blob/master/src/ipk.ts),
+  [offiziellen CLI-App-Pfad](https://github.com/webos-tools/cli/blob/main/lib/package.js)
+  und [LG-Back-Verfahren](https://webostv.developer.lge.com/develop/guides/back-button)
+  stützen weiterhin die gewählten Wege.
 
 ## Grenzen
 
-Dies ist ein Review der Planungsphase. Es gibt noch keinen Spielcode, Build oder
-installierbares Paket; deshalb wurden keine Lint-, Typecheck-, Build-, Spiel- oder
-TV-Tests ausgeführt. Tatsächliche Firmware, CLI-Kompatibilität, Eingabelatenz,
-Speicherpersistenz und Geräteleistung bleiben wie dokumentiert in P0/P1 zu prüfen.
-Die noch offenen Abschluss-Checkboxen für Reviews und Initialcommit wurden als
-beabsichtigter Zwischenstand berücksichtigt. Kein Commit oder Push ausgeführt.
+Keine Builds oder Paket-/Browsertestläufe mit Änderungen an `dist/` oder `release/`
+gestartet, damit der parallele Verifikationslauf ungestört bleibt. Dessen Ergebnisse
+werden hier nicht als eigene Testausführung ausgegeben. Der persistierte
+`pagehide`-Fall wird im Browser nur simuliert; eine echte BFCache-Abnahme wird
+auch im präzisierten Testprotokoll nicht behauptet. Kein echter TV, kein
+Chromium-108-Laufzeitnachweis und keine offizielle CLI-Installation verfügbar.
+Geräteinstallation, Fernbedienungsereignisse, hörbares Audio, Speicherpersistenz und
+TV-Lebenszyklus bleiben offen. Ausschließlich dieser Bericht wurde geändert;
+kein Commit oder Push ausgeführt.

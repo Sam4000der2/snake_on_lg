@@ -30,7 +30,8 @@ Back-/Fokus-Verhalten. Browser-Erfolg ersetzt dafür keinen TV-Test.
 
 Nur das Spiel soll nach Installation offline funktionieren. Einrichtung, Kopplung
 und Verlängerung des Developer Mode haben eigene Netzwerkvoraussetzungen.
-In dieser Phase wurden weder CLI installiert noch TV-Zugänge eingerichtet.
+In der Planungsphase wurden weder CLI installiert noch TV-Zugänge eingerichtet.
+Stand der Umsetzung vom 19.12.2026 siehe Nachtrag unten.
 
 ## Snake III als Referenz
 
@@ -57,12 +58,33 @@ Eigenständiges TV-App-Gerüst mit kleinem, testbarem Snake-Kern planen. Keinen 
 Kandidaten als Ganzes forken: TV-Navigation, App-Lebenszyklus, Paketierung und
 Darstellung müssten jeweils ergänzt beziehungsweise umgebaut werden.
 
-Open-Source-Wiederverwendung bleibt ausdrücklich möglich. P0.1 enthält eine
-kurze Entscheidung, ob einzelne klar lizenzierte Bestandteile den Aufwand
-tatsächlich verringern. Favorit für diese Prüfung ist das MIT-Projekt von
-patorjk; beim aktuellen Stand wird noch kein übernommener Code behauptet.
+Open-Source-Wiederverwendung bleibt ausdrücklich möglich. In P0.1 wurde entschieden,
+die reine Plattformprobe selbst zu erstellen: Sie benötigt noch keine Snake-Regeln,
+während patorjk einen DOM-Spielrenderer und ein gekoppeltes Spielmodell mitbringt.
+Die Lizenzdatei wurde erneut gesichtet; der konkrete Quelltext unter `src/js/`
+ließ sich online nicht zuverlässig lesen. Daher keine behauptete Dateifreigabe
+oder Übernahme. Bei späterer Kernentwicklung bleibt eine erneute Prüfung möglich.
 Vor jedem Import exakte Commit-ID, Dateiheader und Assetlizenzen prüfen und
 [THIRD_PARTY.md](../THIRD_PARTY.md) sowie erforderliche Lizenztexte aktualisieren.
 
 Projektbeschreibungen, sichtbare Lizenzdateien und relevante Quellstellen wurden
 online gesichtet. Kein Kandidat wurde geklont, installiert oder ausgeführt.
+
+## Nachtrag zur Umsetzung – 19.12.2026
+
+- TypeScript, esbuild und Playwright projektlokal aus vorhandenem npm-Cache installiert;
+  genaue Versionen im Lockfile. Kein fremder Spielcode und kein LG-Laufzeit-SDK übernommen.
+- Der npm-Netzzugriff scheiterte mit DNS-Fehler `EAI_AGAIN`. Eine tatsächliche Installation
+  oder Versionsprüfung von `@webos-tools/cli` konnte deshalb nicht erfolgen.
+- Alternative Paketierung: Linux GNU tar/ar mit standardmäßigen IPK-Mitgliedern,
+  App-Dateien unter `usr/palm/applications/<id>` und Paketmetadaten unter
+  `usr/palm/packages/<id>`. Formatfakten anhand des
+  [webosbrew-Packagers](https://github.com/webosbrew/webos-packager-plugin/blob/master/src/ipk.ts)
+  und des [offiziellen CLI-App-Pfads](https://github.com/webos-tools/cli/blob/main/lib/package.js)
+  abgeglichen. Eigene Implementierung mit vorhandenen Archivwerkzeugen, kein Code daraus kopiert.
+- Ein Pakettest liest Archivmitglieder, Metadaten und Dateiliste unabhängig zurück
+  und vergleicht zwei Paketerzeugungen bytegenau. Das belegt Struktur/Reproduzierbarkeit,
+  nicht die tatsächliche Installation oder Akzeptanz auf einem TV.
+- Eigener Beenden-Dialog mit `window.close()` gemäß
+  [LG Back Button](https://webostv.developer.lge.com/develop/guides/back-button) gewählt;
+  der SDK-gestützte `webOS.platformBack()`-Weg wird aktuell nicht benötigt.

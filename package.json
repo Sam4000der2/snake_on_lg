@@ -1,0 +1,22 @@
+{
+  "name": "snake-on-lg",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Modular offline Snake app for LG webOS TV; P0 platform diagnostics",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "check": "tsc --noEmit && node scripts/check.mjs",
+    "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
+    "test:browser": "npm run build && node --test tests/browser/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "package": "npm run build && node scripts/package.mjs",
+    "package:ares": "npm run build && ares-package --no-minify dist -o release"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "typescript": "5.8.3"
+  }
+}

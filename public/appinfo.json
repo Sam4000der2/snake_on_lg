@@ -1,0 +1,11 @@
+{
+  "id": "de.local.snakeonlg",
+  "version": "0.0.1",
+  "vendor": "Snake on LG",
+  "type": "web",
+  "main": "index.html",
+  "title": "Snake on LG",
+  "icon": "assets/icon.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

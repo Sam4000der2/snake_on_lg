@@ -1,8 +1,8 @@
 # Paketierung und TV-Abnahme
 
-Zielgerät: **LG OLED55G49LS**. Stand: 18.12.2026.
-**Noch kein Paket vorhanden, kein TV-Test ausgeführt.** Diese Anleitung beschreibt
-den vorgesehenen Ablauf und wird in P0 an die echten Build-Befehle angepasst.
+Zielgerät: **LG OLED55G49LS**. Stand: 19.12.2026.
+**Diagnosepaket vorhanden und lokal geprüft; kein TV-Test ausgeführt.**
+Lokale Befunde: [Prüfprotokoll](test-runs/2026-12-19-local.md).
 
 ## Vorbereitung
 
@@ -19,7 +19,7 @@ Gerätezugriff verfügbar ist. Das Resultat bleibt bis zum Rückbericht unbestä
 
 ## Paket erzeugen und installieren
 
-Erst ab umgesetztem P0.1 vorgesehen:
+Vorhandene Befehle; Node ab 22.18, npm sowie Linux GNU tar/ar vorausgesetzt:
 
 ```bash
 npm ci
@@ -29,13 +29,14 @@ npm run build
 npm run package
 ```
 
-Der letzte Befehl soll ein `.ipk` unter `release/` erzeugen. Das Build-Verzeichnis
-muss vollständig sein; `ares-package` findet das Manifest im App-Verzeichnis.
-Geplante zugrunde liegende Diagnose-Paketierung, sobald die CLI lokal installiert ist:
+Der letzte Befehl erzeugt `release/de.local.snakeonlg_0.0.1_all.ipk` aus dem
+validierten Build-Verzeichnis mit GNU tar/ar. Das Format enthält `debian-binary`,
+`control.tar.gz`, `data.tar.gz` und die webOS-App-/Paketmetadaten.
+Die offizielle CLI ist hier mangels npm-Netzzugriff nicht installiert.
+Mit separat bereits vorhandenem `ares-package` ist diese Alternative vorbereitet:
 
 ```bash
-mkdir -p release
-./node_modules/.bin/ares-package --no-minify ./dist -o ./release
+npm run package:ares
 ```
 
 Versionsnummer im Manifest festlegen und mit dem tatsächlich erzeugten Dateinamen
@@ -54,7 +55,7 @@ Alle folgenden Fälle sind aktuell **offen**. Die Phase benennt die früheste Ab
 | TV-01 | P0 | Paket installieren, Kaltstart: Diagnose/Spiel sichtbar, keine leere Fläche oder fehlenden Ressourcen |
 | TV-02 | P0 | Vier Pfeile, OK und Zurück drücken: Zuordnung und tatsächliche Events protokollieren |
 | TV-03 | P0 | Halten, loslassen, schnelle Tastenfolge: Repeat und keyup prüfen; kein doppeltes OK durch Klick |
-| TV-04 | P0 | Hauptmenü → Unterseite → Zurück; Hauptmenü → Zurück: korrekte Navigation und System-Beenden |
+| TV-04 | P0 | Hauptmenü → Unterseite → Zurück; Hauptmenü → Zurück: eigener Beenden-Dialog, Abbrechen und bestätigtes Schließen prüfen |
 | TV-05 | P0 | Home, andere App, Rückkehr: Diagnosebewegung pausiert; keine Zeitlücke nachgeholt, keine zweite Loop |
 | TV-06 | P0 | Testwert speichern, App schließen/öffnen: Persistenz prüfen; Fehler des Speichers dürfen App nicht blockieren |
 | TV-07 | P0 | Audio erst nach Nutzeraktion: Wiedergabe/Mute prüfen; Hintergrund stoppt Audio |

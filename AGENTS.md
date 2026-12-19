@@ -14,9 +14,9 @@ Zu Beginn jeder Aufgabe lesen:
 3. [Roadmap](docs/ROADMAP.md) und die zur Aufgabe passenden technischen Dokumente.
 4. Bei Fremdcode zusätzlich [Recherche](docs/RESEARCH.md) und [THIRD_PARTY.md](THIRD_PARTY.md).
 
-**Aktueller Stand:** ausschließlich Planung. Kein Spielcode, keine npm-Skripte,
-kein `.ipk`. Das Vorhandensein einer geplanten Funktion ist kein Implementierungsnachweis.
-Nutzerauftrag dieser ersten Etappe ist Planung und Repository-Einrichtung.
+**Aktueller Stand (19.12.2026):** P0-Diagnose implementiert. Ein lokal gebautes
+`.ipk` und Browser-/Verhaltenstests sind vorhanden. Classic-Spielkern und TV-Abnahme
+stehen aus. Details und aktuelle Grenzen in MEMORY.md lesen.
 
 ## Arbeitsweise
 
@@ -34,7 +34,8 @@ Nutzerauftrag dieser ersten Etappe ist Planung und Repository-Einrichtung.
 - Öffentliche Modulzugänge verwenden; keine zyklischen Imports oder Zugriffe in fremde Modul-Interna.
 - Abhängigkeiten über kleine Schnittstellen übergeben; keine globalen Singletons oder zentrale Klasse für alle Aufgaben.
 - Plattformziel webOS 24 / Chromium 108, neuere Versionen zusätzlich prüfen.
-- Geplant: TypeScript, Canvas 2D, DOM-Menüs, esbuild; kein Frontend-Framework nötig.
+- Vorhanden: TypeScript, Canvas 2D, DOM-Menüs und esbuild; kein Frontend-Framework.
+- `npm run check` prüft Importkanten in `scripts/check.mjs`; beim Ergänzen neuer Module die Regeln bewusst pflegen.
 - Spielkern unabhängig von DOM, Uhr, Canvas, Speicher und webOS halten.
 - Fester Simulationstakt, begrenzter Richtungspuffer, deterministisch testbarer Zufall.
 - Absolute Steuerung per Steuerkreuz; OK und Zurück kontextabhängig gemäß Projektplan.
@@ -46,20 +47,34 @@ Nutzerauftrag dieser ersten Etappe ist Planung und Repository-Einrichtung.
 
 ## Befehle und Verifikation
 
+Setup mit Node ab 22.18, npm und Linux GNU tar/ar; getestete Versionen siehe README.
 Heute vorhanden und ausführbar:
 
 ```bash
-git status --short --branch
-git diff --check
-git log -1 --oneline
+npm ci
+npm run dev
+npm run check
+npm test
+npm run test:browser
+npm run package
 ```
 
-Es gibt aktuell **keine** Lint-, Typecheck-, Build- oder Spieltests. Bei Änderungen
-an Dokumenten lokale Links, Fakten, Statuskonsistenz und Whitespace kontrollieren.
-Keine Implementierungstests nur für Dokumentationsänderungen anlegen.
+`check` umfasst Typecheck, Modulgrenzen/Importzyklen, JS-Syntax und Manifest.
+Tests laufen mit Node statt zusätzlichem Vitest; Browserprüfungen mit Playwright
+und vorhandenem Chrome/Chromium. Abweichenden Browserpfad über `BROWSER_EXECUTABLE` setzen.
+`npm run package:ares` ist eine optionale Alternative mit separat vorhandenem CLI;
+der CLI-Vergleich wurde bisher nicht durchgeführt. Standardpaketierung nutzt GNU tar/ar.
+`.npmrc` deaktiviert Lifecycle-Skripte, esbuild wird durch den echten Build geprüft.
+Keine globalen Werkzeuge oder Browser ungefragt installieren.
 
-Geplante npm-Befehle erst nach P0.1 verwenden und hier als tatsächlich verfügbar
-eintragen. Versionen dann bewusst wählen, Lockfile einchecken und `npm ci` prüfen.
+Builds/Tests, die `dist/` neu erzeugen, nacheinander ausführen. In dieser verwalteten
+Umgebung die npm-Prüfbefehle einzeln aufrufen: zusammengesetzte Shell-Kommandos
+können andere Prozess-/Browserbeschränkungen erhalten. Fehler nicht als Erfolg werten.
+`npm run dev` durfte hier Port 5173 nicht binden (`EPERM`); HTTP- und Datei-URL-
+Browserprüfungen liefen im freigegebenen Testkontext erfolgreich. Dies ist kein
+Nachweis eines gestarteten dauerhaften Vorschau-Servers.
+Bei reiner Dokumentation lokale Links, Fakten, Status und Whitespace prüfen;
+keine Implementierungstests nur für Dokumentationsänderungen anlegen.
 Keine erfolgreichen Tests oder TV-Prüfungen behaupten, die nicht ausgeführt wurden.
 
 Nach Implementierungsänderungen passende vorhandene Tests und Build ausführen.

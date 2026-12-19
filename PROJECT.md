@@ -1,6 +1,7 @@
 # Projekt: Snake on LG
 
-Stand: 18.12.2026. Phase: Planung. Arbeitstitel: **Snake on LG**.
+Stand: 19.12.2026. Phase: P0-Diagnose lokal umgesetzt, Geräteabnahme offen.
+Arbeitstitel: **Snake on LG**.
 
 ## 1. Auftrag und Zielgerät
 
@@ -19,7 +20,7 @@ Eingaben, Menüs und Plattformanbindung müssen getrennt weiterentwickelbar sein
 | Kompatibilitätsziel | webOS 24 / Chromium 108 als Untergrenze; neuere Firmware am Gerät mitprüfen |
 | Bedienung | Steuerkreuz, OK, Zurück; keine Maus, kein Smartphone und kein Gamepad nötig |
 | Verteilung | Vollständig paketierte, offline spielbare Web-App, Installation per Dev Manager |
-| Projektstand | Dokumentation und lokales Git-Repository; noch keine Spielimplementierung |
+| Projektstand | Modulare Plattformprobe und `.ipk` vorhanden; Classic-Spielkern und TV-Abnahme offen |
 
 Technische Nachweise und Grenzen: [Recherche](docs/RESEARCH.md).
 
@@ -142,5 +143,9 @@ Engine- und Browser-Arbeiten möglich. Ein fehlender TV-Test bleibt als offen ma
 `docs/ARCHITECTURE.md` nachtragen. Nach jeder Etappe Ergebnis, ausgeführte Checks,
 offene Geräteprüfungen und den nächsten konkreten Arbeitsschritt festhalten.
 
-Die jetzige Aufgabe endet mit geprüfter Planung und initialem Git-Commit.
-Implementierung, TV-Installation und Veröffentlichung sind spätere Schritte.
+Am 18.12.2026 wurden Planung und initialer Git-Commit abgeschlossen; der Nutzer
+beauftragte am 19.12.2026 die Fortsetzung. Jetzt ist die P0-Diagnose lokal umgesetzt:
+Steuerung, Bewegungsprobe, Speicher-/Audioprobe, Plattformadapter und Paketierung.
+Die Bewegungsprobe erlaubt Randdurchgang und direkte Richtungswechsel zum Prüfen
+der Eingabe; die oben beschriebenen Classic-Regeln gelten erst ab P1.
+Tatsächliche TV-Installation, CLI-Vergleich und Geräteabnahme bleiben offen.

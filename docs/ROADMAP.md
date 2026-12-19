@@ -1,6 +1,6 @@
 # Roadmap und Arbeitsstand
 
-Stand: 18.12.2026. Aufgabenstatus: **offen**, **in Arbeit**, **erledigt**,
+Stand: 19.12.2026. Aufgabenstatus: **offen**, **in Arbeit**, **erledigt**,
 oder **wartet auf Gerätetest**. Nur tatsächlich ausgeführte Arbeit abhaken.
 
 ## P – Projektvorbereitung
@@ -16,29 +16,36 @@ oder **wartet auf Gerätetest**. Nur tatsächlich ausgeführte Arbeit abhaken.
 ## P0 – Minimale Plattformprobe
 
 Ziel: technische Unsicherheiten vor größerer Spielimplementierung prüfen.
-Aktuell **nicht begonnen**.
+**P0.1 lokal umgesetzt; P0.2 wartet auf Gerätetest.** Ein offizieller CLI-Vergleich
+bleibt wegen fehlenden npm-Netzzugriffs offen. Das erzeugte Diagnosepaket nutzt
+den dokumentierten, lokal geprüften GNU-tar/ar-Weg.
 
 ### P0.1 – Gerüst und Paketierung
 
 Abhängigkeit: abgeschlossene Planung. Keine TV-Zugangsdaten erforderlich.
 
-- `package.json`, projektlokales Tooling und Lockfile anlegen; Node-/Toolversionen prüfen.
-- TypeScript, esbuild und geeignete Tests einrichten; Skriptvertrag aus der Architektur erfüllen.
-- Modulgerüst mit öffentlichen Schnittstellen anlegen; App-Verdrahtung von Eingabe, Loop und Plattform trennen.
-- OSS-Kurzentscheidung dokumentieren: patorjk-Dateien konkret prüfen; nur bei klarer Lizenz und geringerem Aufwand übernehmen. Sonst kleine eigene Engine vorbereiten.
-- Einfaches Diagnosebild mit Titel, Versionsnummer, Tasteneventanzeige und bewegtem Objekt.
-- Kleines Diagnosemenü mit Unterseite, Speicherprobe, Audio-Test und Hintergrundpause für die P0-Pflichtfälle ergänzen.
-- FHD-Manifest, stabiles App-ID-Schema, gültiges Icon und relative Ressourcen bereitstellen.
-- Aktuelle `@webos-tools/cli` projektlokal erproben und Version festhalten.
-- Erzeugtes Paket und referenzierte Dateien prüfen; Build-/Paketierungsanleitung an realen Stand anpassen.
+- [x] Manifest, Tooling und Lockfile; Node-/Toolversionen prüfen, frisches `npm ci` erproben.
+- [x] TypeScript, esbuild und Node-/Browsertests samt dokumentierten npm-Skripten einrichten.
+- [x] Öffentliche Modulzugänge; Verdrahtung von Eingabe, Loop und Plattform trennen und automatisch prüfen.
+- [x] OSS-Kurzentscheidung: eigenständige Plattformprobe; patorjk bietet dafür keine passende Abkürzung. Keine ungeprüfte Übernahme; Details in der Recherche.
+- [x] Diagnosebild mit Titel, Version, Tastenevents und steuerbarer Bewegung erstellen.
+- [x] Unterseiten, Speicherprobe, Audio-Test, Hintergrundpause und Beenden-Dialog ergänzen.
+- [x] FHD-Manifest, stabile App-ID, eigenes gültiges PNG-Icon und relative Assets bereitstellen.
+- [x] Standard-IPK mit GNU tar/ar erzeugen, Struktur und bytegleiche Wiederholbarkeit testen.
+- [x] Build-/Paketierungsanleitung und Fortsetzungsdokumentation aktualisieren.
+- [x] 17 Verhaltenstests, 3 Browserabläufe und beide unabhängigen aktuellen Reviews mit 0 Findings abschließen.
+- [ ] Offiziellen `@webos-tools/cli`-Vergleich nachholen, sobald Netzwerk/CLI verfügbar; kein installierter CLI-Stand behauptet.
 
 Abnahme: frischer Installationslauf aus Lockfile sowie Check, Tests, Build und
 `.ipk`-Paketierung erfolgreich. Browser zeigt Diagnosebild ohne Remote-Ressourcen.
-Die Existenz einer `.ipk` allein zählt noch nicht als TV-Kompatibilität.
+Lokal sind diese Kriterien erfüllt. Die Existenz einer `.ipk` allein zählt noch
+nicht als TV-Kompatibilität. Konkrete Prüfergebnisse stehen unter
+[lokale Prüfung 19.12.2026](test-runs/2026-12-19-local.md).
 
 ### P0.2 – Diagnose auf dem OLED55G49LS
 
 Abhängigkeit: P0.1 und TV-Zugriff beziehungsweise Installation durch Nutzer.
+Status: **offen**. Bereitgestelltes Paket: `release/de.local.snakeonlg_0.0.1_all.ipk`.
 
 - Paket mit webOS Dev Manager installieren und starten.
 - webOS-/Firmware-Version, App-Version, CLI-Version und Remote-Typ protokollieren.
