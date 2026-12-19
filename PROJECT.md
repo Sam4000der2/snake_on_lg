@@ -33,7 +33,9 @@ ursprünglichen Chat. Projektplan, AGENTS und MEMORY sind deshalb Teil des Produ
 
 ## Spielkonzept und Regeln
 
-Verbindliche Beschreibung: [Spielregeln](docs/GAMEPLAY.md).
+Verbindliche Beschreibung: [Spielregeln](docs/GAMEPLAY.md). Der
+[Quellenvergleich mit Snake III](docs/SNAKE-III-COMPARISON.md) trennt grobe
+Übereinstimmungen, Abweichungen und noch ungeklärte Originaldetails.
 
 | Modus | Umgesetzter Umfang |
 | --- | --- |
@@ -100,8 +102,12 @@ Browser- und Hardware-Ergebnisse strikt trennen. [TV-Testplan](docs/TV-TESTPLAN.
 
 Die Beschreibung von Snake III belegt die Grundmodi und Mechaniken, kein
 vollständiges Original-Regelhandbuch. Insbesondere Abenteuer-Selbstbissdetails
-sind nicht verifiziert. Unsere Auslegung steht in GAMEPLAY.md. Originalkarten,
-3D-Verfolgerkamera und Bluetooth-Mehrspieler werden nicht als vorhanden ausgegeben.
+sind nicht verifiziert. Ein rückblickender Nutzerbeitrag beschreibt Verkürzung
+und Benommenheit nach Kollisionen ohne Moduszuordnung; diese Reaktion fehlt hier.
+Eine gerätebezogene Upload-Beschreibung nennt weitere Itemwirkungen, aber keine
+vollständige Liste oder genaue Parameter. Belege und Grenzen stehen im Vergleich.
+Unsere Auslegung steht in GAMEPLAY.md. Originalkarten, 3D-Verfolgerkamera,
+Positionsaudio und Bluetooth-Mehrspieler werden nicht als vorhanden ausgegeben.
 
 ## Fortsetzung und Veröffentlichung
 

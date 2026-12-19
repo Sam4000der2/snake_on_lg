@@ -50,8 +50,23 @@ Vom Nutzer vorgezogen: alle drei Spielmodi schon in 0.2.0 lokal umgesetzt.
 - [ ] Alle sechs Abenteuerkarten und ausgewählte Custom-Kombinationen auf dem TV spielen.
 - [ ] Original-Abenteuer-Selbstbissdetails und vollständige Itemliste bei zusätzlichem Referenzmaterial abgleichen.
 
-Regeln/Abweichungen: [GAMEPLAY.md](GAMEPLAY.md). Originalkarten, 3D-Verfolgerkamera
-und Bluetooth-Mehrspieler werden nicht als implementiert ausgegeben.
+Regeln: [GAMEPLAY.md](GAMEPLAY.md). Der neue
+[Snake-III-Vergleich](SNAKE-III-COMPARISON.md) dokumentiert Abweichungen und
+Originaldetails mit unterschiedlicher Belegstärke. Originalkarten,
+3D-Verfolgerkamera, Positionsaudio und Bluetooth-Mehrspieler fehlen weiterhin.
+
+## Vertiefter Originalvergleich – Recherche abgeschlossen, Detailnachweise offen
+
+- [x] Mehrsprachige Recherche und tatsächlichen Quelltext von 0.2.0 (`0d6f2ce`) vergleichen.
+- [x] Grundprinzipien, fehlende Merkmale, eigene Parameter und ungesicherte Originaldetails getrennt dokumentieren.
+- [x] Quellenqualität und Unterschiede zwischen 3D-/Sprite-Fassungen sowie fremden Snake-Titeln festhalten.
+- [ ] Original-Spielhilfe/Gerätefassung für Schrumpfen, Stun und Selbstbiss eindeutig nachweisen.
+- [ ] Itemwirkungen Umkehr/Boost/Verlangsamen visuell prüfen; vollständige Typen, Werte, Spawn und Wechselwirkungen belegen.
+- [ ] Beschleunigen durch Halten und automatische Tempokurve gegen Originalhilfe prüfen.
+- [ ] Kampagnenstruktur, Freischaltung und Fortschrittsregeln belegen; einzelne Community-Angabe nicht als gesichert übernehmen.
+- [ ] Danach Regeländerungen und optionalen Kamera-/Audio-/Mehrspielerausbau konkret priorisieren.
+
+Der Rechercheauftrag selbst verändert keine Spiellogik und erhöht die Version nicht.
 
 ## Öffentliche Ausgabe 0.2.0
 

@@ -1,5 +1,21 @@
 # Recherche und Quellen
 
+## Vertiefter Snake-III-Abgleich vom 19.12.2026
+
+Auf Nutzerauftrag wurden weitere mehrsprachige Quellen und der tatsächliche
+0.2.0-Quelltext (Commit `0d6f2ce`) verglichen. Vollständige Matrix, Quellenregister,
+Gerätevarianten, Unsicherheiten und Fortsetzungsplan:
+[SNAKE-III-COMPARISON.md](SNAKE-III-COMPARISON.md).
+
+Neu berücksichtigt sind ein zeitgenössischer Gerätetest zur Kamera,
+Katalogangaben zu Positionsaudio/Übersichtskarte, rückblickende Kollisionshinweise
+und eine gerätebezogene Upload-Beschreibung zu weiteren Itemwirkungen. Letztere
+ist ein Textbeleg; Videos/Originalspiel wurden nicht angesehen bzw. ausgeführt.
+Eine Community-Angabe zum Kampagnenumfang bleibt unbestätigt. Vollständige
+Originalhilfe, Itemliste, Zahlen und Karten sind weiterhin nicht verifiziert.
+Die bisherige Orientierung ist deshalb kein Nachweis vollständiger Originaltreue.
+Dieser Schritt ändert Dokumentation, keine Spielmechaniken oder Releaseversion.
+
 ## Ergänzung 0.2.0 vom 19.12.2026
 
 Die Nutzeranforderung umfasst jetzt ausdrücklich drei Modi, Snake-III-Charme,

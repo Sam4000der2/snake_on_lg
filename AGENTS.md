@@ -13,6 +13,8 @@ Zu Beginn jeder Aufgabe lesen:
 2. [MEMORY.md](MEMORY.md): aktueller Stand und nächster Schritt.
 3. [Roadmap](docs/ROADMAP.md) und die zur Aufgabe passenden technischen Dokumente.
 4. Bei Fremdcode zusätzlich [Recherche](docs/RESEARCH.md) und [THIRD_PARTY.md](THIRD_PARTY.md).
+5. Bei Originaltreue/Regeländerungen den [Snake-III-Vergleich](docs/SNAKE-III-COMPARISON.md)
+   lesen: Quellenstärke, Gerätevarianten und unbestätigte Zahlen nicht vermischen.
 
 **Aktueller Stand (19.12.2026):** Garten 0.2.0 mit Classic, Abenteuer, Custom und P0-Diagnose implementiert,
 lokales `.ipk` und Browser-/Verhaltenstests vorhanden. TV-Abnahme bleibt offen.

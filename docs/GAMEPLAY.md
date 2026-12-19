@@ -4,6 +4,8 @@ Stand: Version 0.2.0, 19.12.2026. Ziel ist das farbige, verspielte Nokia Snake I
 Die drei Spielmodi, Früchte, Kartenwahl, Power-ups und Abenteuerziele orientieren
 sich an den zugänglichen Spielbeschreibungen. Karten, Grafik und genaue Zahlen
 sind eigenständige Umsetzungen; ein vollständiger Original-Nachbau ist nicht belegt.
+Der [ausführliche Vergleich mit Snake III](SNAKE-III-COMPARISON.md) dokumentiert
+den Abgleich mit dem Quelltext von 0.2.0, Quellenstärke und offene Originalregeln.
 
 ## Gemeinsame Regeln
 
@@ -42,9 +44,11 @@ Automatisierte Spielzüge prüfen, dass alle sechs Gärten im Zeitbudget abschli
 
 ## Items
 
-Zusatzitems erscheinen bei jeder dritten erreichten Zehnerpunktstufe, wenn Platz
-vorhanden ist; es liegt höchstens eines gleichzeitig. Die Folge ist Pilz,
-Schnecke, Stern und beginnt danach erneut. Früchte haben Vorrang bei knappem Platz.
+Zusatzitems können nach Fruchtaufnahme bei durch 30 teilbarem Punktestand
+erscheinen, wenn Platz vorhanden ist; es liegt höchstens eines gleichzeitig.
+Der Typ wird aus dem Score berechnet: bei einfachen Zehnerschritten Pilz,
+Schnecke, Stern und erneut von vorn. Doppelwertung oder liegenbleibende Items
+können Teile der Folge überspringen. Früchte haben Vorrang bei knappem Platz.
 
 | Symbol | Effekt |
 | --- | --- |
@@ -102,3 +106,11 @@ Insbesondere ist die tolerante Abenteuer-Kollision unsere dokumentierte
 Auslegung der Beschreibung; Original-Selbstbiss-/Schrumpfdetails sind nicht
 verifiziert. Die Kamera bleibt in Draufsicht. Bluetooth-Mehrspieler und eine
 3D-Verfolgerkamera werden nicht als implementiert ausgegeben.
+
+Die vertiefte Recherche ergänzt einen rückblickenden Hinweis auf Verkürzung und
+Benommenheit nach Kollisionen sowie eine gerätebezogene Upload-Beschreibung von
+Umkehr-, Beschleunigungs- und Verlangsamungsitems. Das sind keine selbst
+beobachteten Gameplay-Befunde; genaue Regeln bleiben offen. Körperverkürzung,
+Stun, Umkehr und beschleunigende Items fehlen in 0.2.0. Der
+[Vergleich](SNAKE-III-COMPARISON.md) enthält Quellen und Folgefragen. Die Angaben
+oben beschreiben weiterhin ausschließlich das tatsächlich implementierte Spiel.
