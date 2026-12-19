@@ -1,10 +1,10 @@
 {
   "name": "snake-on-lg",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Modular offline Snake Classic for LG webOS TV",
+  "description": "Modular offline Snake with Classic, Adventure and Custom modes for LG webOS TV",
   "engines": { "node": ">=22.18.0" },
   "scripts": {
     "dev": "node scripts/dev.mjs",

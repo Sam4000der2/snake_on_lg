@@ -1,17 +1,19 @@
-import type { AudioPort } from '../audio/index.ts';
-import type { GameConfig, RandomSource } from '../game/index.ts';
+import type { GameAudioPort } from '../audio/index.ts';
+import type { GameConfig, GameMode, RandomSource } from '../game/index.ts';
 import type { Direction } from '../game/index.ts';
 import type { InputAction } from '../input/index.ts';
-import type { PlatformPort } from '../platform/index.ts';
+import type { FullscreenPort, PlatformPort } from '../platform/index.ts';
 import { createClassicSession } from '../play/index.ts';
 import type { PlaySnapshot } from '../play/index.ts';
-import { DIFFICULTIES, POINTER_SENSITIVITIES } from '../settings/index.ts';
+import { CONTROL_MODES, DIFFICULTIES, POINTER_SENSITIVITIES, SNAKE_COLORS, SNAKE_PATTERNS, VOLUME_STEPS } from '../settings/index.ts';
 import type { SavedData, StoragePort } from '../storage/index.ts';
+import { LEVELS, randomCustom } from '../levels/index.ts';
 
-export type ClassicRoute = 'home' | 'game' | 'settings' | 'help' | 'discard' | 'exit';
+export type ClassicRoute = 'home' | 'game' | 'settings' | 'presentation' | 'custom' | 'help' | 'discard' | 'exit';
 export type ClassicCommand = 'start' | 'pause' | 'resume' | 'restart' | 'home' |
   'settings' | 'difficulty' | 'controls' | 'sensitivity' | 'mute' | 'help' | 'diagnostics' | 'exit' |
-  'confirmExit' | 'confirmDiscard' | 'cancel';
+  'confirmExit' | 'confirmDiscard' | 'cancel' | 'presentation' | 'music' | 'musicVolume' | 'effectsVolume' | 'snakeColor' | 'snakePattern' | 'fullscreen' |
+  'adventure' | 'newAdventure' | 'nextLevel' | 'custom' | 'startCustom' | 'customLayout' | 'customFruits' | 'customObstacles' | 'customItems' | 'customWrap' | 'customTime' | 'customRandom';
 export interface ClassicSnapshot {
   readonly route: ClassicRoute;
   readonly round: PlaySnapshot;
@@ -26,13 +28,14 @@ export interface ClassicViewPort {
   selectedCommand(): ClassicCommand | undefined;
 }
 export interface ClassicDrawingPort {
-  drawGame(snapshot: ClassicSnapshot): void;
+  drawGame(snapshot: ClassicSnapshot, elapsedMs: number): void;
 }
 export interface ClassicDependencies {
   readonly view: ClassicViewPort;
   readonly drawing: ClassicDrawingPort;
   readonly storage: StoragePort;
-  readonly audio: AudioPort;
+  readonly audio: GameAudioPort;
+  readonly display: FullscreenPort;
   readonly platform: PlatformPort;
   readonly random: RandomSource;
   readonly config?: GameConfig;
@@ -48,9 +51,19 @@ export function createClassicApp(ports: ClassicDependencies) {
   let route: ClassicRoute = 'home';
   let pending: ClassicSnapshot['pending'] = null;
   let message = '';
+  let audioRun = 0;
+  let disposed = false;
+  let displayRun = 0;
   const snapshot = (): ClassicSnapshot => ({ route, round: session.snapshot(), saved, storageMessage, message, pending });
   const refresh = () => ports.view.update(snapshot());
-  const silence = () => { ports.audio.stop(); ports.resetTiming(); };
+  const silence = () => { audioRun++; ports.audio.stop(); ports.resetTiming(); };
+  const beginAudio = () => {
+    if (saved.muted) return;
+    const request = audioRun;
+    void ports.audio.begin(saved).then(() => {
+      if (request === audioRun && !disposed && session.snapshot().phase === 'ready') ports.audio.cue('countdown');
+    });
+  };
   const save = (data: SavedData) => {
     const result = ports.storage.save(data);
     saved = result.data;
@@ -58,16 +71,23 @@ export function createClassicApp(ports: ClassicDependencies) {
   };
   const recordScore = () => {
     const round = session.snapshot();
+    if (round.mode !== 'classic') {
+      if (round.game.score > saved.modeHighScores[round.mode]) save({ ...saved, modeHighScores: { ...saved.modeHighScores, [round.mode]: round.game.score } });
+      return;
+    }
     if (round.game.score > saved.highScores[round.difficulty]) {
       save({ ...saved, highScores: { ...saved.highScores, [round.difficulty]: round.game.score } });
     }
   };
-  const start = () => {
+  const start = (mode: GameMode = session.snapshot().mode,
+    levelIndex = session.snapshot().phase === 'idle' ? saved.adventureLevel : session.snapshot().levelIndex, carryScore = 0) => {
     silence();
-    session.start(saved.difficulty);
+    session.start(saved.difficulty, { mode, levelIndex, custom: saved.custom }, carryScore);
     route = 'game';
     pending = null;
     message = '';
+    beginAudio();
+    if (saved.fullscreen) void ports.display.setFullscreen(true);
     refresh();
   };
   const pause = (reason: string) => {
@@ -91,11 +111,34 @@ export function createClassicApp(ports: ClassicDependencies) {
   };
   const command = (value: ClassicCommand): void => {
     switch (value) {
-      case 'start': if (route === 'home' || (route === 'game' && session.snapshot().phase === 'over')) start(); return;
+      case 'start': if (route === 'home') start('classic'); else if (route === 'game' && session.snapshot().phase === 'over') start(); return;
+      case 'adventure': if (route === 'home') start('adventure'); return;
+      case 'newAdventure': if (route === 'home') start('adventure', 0); return;
+      case 'nextLevel': {
+        const round = session.snapshot();
+        if (route === 'game' && round.mode === 'adventure' && round.game.status === 'won' && round.levelIndex < LEVELS.length - 1) start('adventure', round.levelIndex + 1, round.game.score);
+        return;
+      }
+      case 'custom': if (route === 'home') { route = 'custom'; refresh(); } return;
+      case 'startCustom': if (route === 'custom') start('custom'); return;
+      case 'customLayout': case 'customFruits': case 'customObstacles': case 'customItems': case 'customWrap': case 'customTime': case 'customRandom': {
+        if (route !== 'custom') return;
+        const current = saved.custom;
+        const cycle = (values: readonly number[], currentValue: number) => values[(values.indexOf(currentValue) + 1) % values.length]!;
+        const custom = value === 'customRandom' ? randomCustom(ports.random) : { ...current,
+          ...(value === 'customLayout' ? { layout: (current.layout + 1) % LEVELS.length } : {}),
+          ...(value === 'customFruits' ? { fruits: cycle([1, 3, 5], current.fruits) } : {}),
+          ...(value === 'customTime' ? { seconds: cycle([0, 60, 120, 180], current.seconds) } : {}),
+          ...(value === 'customObstacles' ? { obstacles: !current.obstacles } : {}),
+          ...(value === 'customItems' ? { items: !current.items } : {}),
+          ...(value === 'customWrap' ? { wrap: !current.wrap } : {}),
+        };
+        save({ ...saved, custom }); refresh(); return;
+      }
       case 'pause': if (route === 'game' && isLive()) pause('Runde pausiert.'); return;
       case 'resume':
         if (route !== 'game' || session.snapshot().phase !== 'paused') return;
-        silence(); session.resume(); message = ''; refresh(); return;
+        silence(); session.resume(); message = ''; beginAudio(); refresh(); return;
       case 'restart':
       case 'home':
         if (route === 'game' && isLive()) {
@@ -115,6 +158,8 @@ export function createClassicApp(ports: ClassicDependencies) {
         else if (route === 'exit') home();
         return;
       case 'settings':
+        if (route !== 'home' && route !== 'presentation') return;
+        route = 'settings'; message = ''; refresh(); return;
       case 'help':
         if (route !== 'home') return;
         route = value; message = ''; refresh(); return;
@@ -129,7 +174,35 @@ export function createClassicApp(ports: ClassicDependencies) {
         ports.audio.stop(); save({ ...saved, muted: !saved.muted }); refresh(); return;
       case 'controls':
         if (route !== 'settings') return;
-        save({ ...saved, controlMode: saved.controlMode === 'dpad' ? 'pointer' : 'dpad' }); refresh(); return;
+        save({ ...saved, controlMode: CONTROL_MODES[(CONTROL_MODES.indexOf(saved.controlMode) + 1) % CONTROL_MODES.length] ?? 'dpad' }); refresh(); return;
+      case 'presentation':
+        if (route !== 'settings') return;
+        route = 'presentation'; message = ''; refresh(); return;
+      case 'music':
+        if (route !== 'presentation') return;
+        save({ ...saved, music: !saved.music }); refresh(); return;
+      case 'musicVolume':
+      case 'effectsVolume': {
+        if (route !== 'presentation') return;
+        const index = VOLUME_STEPS.findIndex(level => level === saved[value]);
+        save({ ...saved, [value]: VOLUME_STEPS[(index + 1) % VOLUME_STEPS.length] ?? 40 }); refresh(); return;
+      }
+      case 'snakeColor':
+        if (route !== 'presentation') return;
+        save({ ...saved, snakeColor: SNAKE_COLORS[(SNAKE_COLORS.indexOf(saved.snakeColor) + 1) % SNAKE_COLORS.length] ?? 'coral' }); refresh(); return;
+      case 'snakePattern':
+        if (route !== 'presentation') return;
+        save({ ...saved, snakePattern: SNAKE_PATTERNS[(SNAKE_PATTERNS.indexOf(saved.snakePattern) + 1) % SNAKE_PATTERNS.length] ?? 'rings' }); refresh(); return;
+      case 'fullscreen': {
+        if (route !== 'presentation' && !(route === 'game' && session.snapshot().phase === 'paused')) return;
+        save({ ...saved, fullscreen: !saved.fullscreen });
+        const requestedRoute = route;
+        const request = ++displayRun;
+        void ports.display.setFullscreen(saved.fullscreen).then(result => {
+          if (!disposed && request === displayRun && route === requestedRoute) { message = result; refresh(); }
+        });
+        ports.resetTiming(); refresh(); return;
+      }
       case 'sensitivity': {
         if (route !== 'settings') return;
         const index = POINTER_SENSITIVITIES.indexOf(saved.pointerSensitivity);
@@ -158,7 +231,9 @@ export function createClassicApp(ports: ClassicDependencies) {
     },
     input(action: InputAction): void {
       const phase = session.snapshot().phase;
-      if (action.kind === 'direction') {
+      if (action.kind === 'target') {
+        if (saved.controlMode === 'follow') session.setTarget(action.position);
+      } else if (action.kind === 'direction') {
         if (route === 'game' && (phase === 'playing' || phase === 'ready')) {
           const source = action.source === 'pointer' ? 'pointer' : 'dpad';
           if (saved.controlMode === source) session.turn(action.direction, action.repeat ?? false);
@@ -173,7 +248,7 @@ export function createClassicApp(ports: ClassicDependencies) {
         if (route === 'home') command('exit');
         else if (route === 'discard' || route === 'exit') command('cancel');
         else if (route === 'game') command(phase === 'paused' ? 'resume' : phase === 'over' ? 'home' : 'pause');
-        else command('home');
+        else command(route === 'presentation' ? 'settings' : 'home');
       }
     },
     inactive(reason: string): void {
@@ -186,12 +261,25 @@ export function createClassicApp(ports: ClassicDependencies) {
       const events = session.advance(elapsedMs);
       const after = session.snapshot();
       if (events.length) recordScore();
+      if (events.some(event => event.type === 'levelCompleted')) {
+        save({ ...saved, adventureLevel: Math.max(saved.adventureLevel, Math.min(LEVELS.length - 1, after.levelIndex + 1)) });
+      }
+      if (!saved.muted) {
+        if (before.countdown !== after.countdown && after.phase === 'ready') ports.audio.cue('countdown');
+        if (before.phase === 'ready' && after.phase === 'playing') ports.audio.cue('start');
+        for (const event of events) {
+          if (event.type === 'foodEaten' || event.type === 'itemCollected') ports.audio.cue('eat');
+          else if (event.type === 'gameOver') ports.audio.cue('lose');
+          else if (event.type === 'boardCompleted' || event.type === 'levelCompleted') ports.audio.cue('win');
+        }
+      }
       if (after.phase === 'paused' && before.phase !== 'paused') {
         silence(); ports.clearInput(); message = 'Bildunterbrechung. Bitte ausdrücklich fortsetzen.';
       }
-      if (before.game !== after.game || before.phase !== after.phase || before.countdown !== after.countdown || events.length) refresh();
-      ports.drawing.drawGame(snapshot());
+      if (before.game !== after.game || before.phase !== after.phase || before.countdown !== after.countdown ||
+          Math.ceil((before.remainingMs ?? 0) / 1000) !== Math.ceil((after.remainingMs ?? 0) / 1000) || before.freezeMs !== after.freezeMs || events.length) refresh();
+      ports.drawing.drawGame(snapshot(), elapsedMs);
     },
-    dispose(): void { session.pause(); silence(); ports.clearInput(); },
+    dispose(): void { disposed = true; session.pause(); silence(); ports.clearInput(); },
   };
 }

@@ -58,3 +58,56 @@ button:hover { border-color: #d8edae; }
 [data-mode="classic"] .diagnostics { display: none; }
 [data-mode="classic"] #fps { display: none; }
 [data-mode="classic"] #panel-detail { font-size: 24px; }
+
+/* A warm, independently drawn garden. Diagnostics retain their compact layout. */
+#stage[data-mode="classic"] {
+  color: #35503b;
+  background: radial-gradient(ellipse at 8% 0%, #fff8cc 0%, transparent 50%),
+    radial-gradient(ellipse at 100% 100%, #b8cf8e 0%, transparent 55%), #edf0cc;
+  padding-top: 40px;
+}
+[data-mode="classic"] .header { margin-bottom: 27px; }
+[data-mode="classic"] h1 { color: #df7350; text-shadow: 0 3px #fff3cc, 0 5px #b65b3c18; font-size: 78px; }
+[data-mode="classic"] h1 span { color: #648047; font-size: 51px; letter-spacing: -2px; }
+[data-mode="classic"] .eyebrow { color: #7c8f4d; letter-spacing: 2px; }
+[data-mode="classic"] .dot { background: #e4a449; }
+[data-mode="classic"] .build-info { color: #7d8f63; }
+[data-mode="classic"] .build-info strong { color: #5d774b; border-color: #b7c48a; background: #fff8dd90; }
+[data-mode="classic"] .workspace { grid-template-columns: 992px 1fr; gap: 46px; }
+[data-mode="classic"] .board-panel { border: 1px solid #9cac68; border-radius: 22px; background: #fff6d8; box-shadow: 0 9px 0 #89995525, 0 18px 45px #6c7d4120; }
+[data-mode="classic"] .board-heading { background: #fff6d8; color: #627745; }
+[data-mode="classic"] #board-title { font-weight: bold; color: #c06a47; }
+[data-mode="classic"] #game-hud { color: #7c8a55; gap: 19px; }
+[data-mode="classic"] #game-hud strong { color: #3e6042; }
+[data-mode="classic"] #motion-status { color: #899866; }
+[data-mode="classic"] #motion-status.active { color: #629240; }
+[data-mode="classic"] .board-heading { border-bottom: 4px solid #b68b53; }
+#round-info { padding: 9px 24px 0; color: #7d8b5a; font-size: 17px; }
+[data-mode="diagnostics"] #round-info { display: none; }
+[data-mode="classic"] .board-footer { color: #7d8b5a; font-size: 18px; }
+[data-mode="classic"] .control-panel h2 { color: #3d603e; margin: 11px 0 17px; font-size: 41px; }
+[data-mode="classic"] #panel-description { color: #718258; font-size: 24px; min-height: 87px; margin-bottom: 17px; }
+[data-mode="classic"] #menu { gap: 9px; }
+[data-mode="classic"] button { border: 1px solid #c5cca0; border-radius: 14px; padding: 14px 23px; color: #546d44; background: #fff8dfc9; box-shadow: 0 3px 0 #a9b87f24; }
+[data-mode="classic"] button.selected, [data-mode="classic"] button:focus-visible { background: #f2bc64; color: #694421; border-color: #e7a951; outline: 3px solid #fff9db; box-shadow: 0 0 0 5px #c88d48, 0 5px 0 #a4733c25; }
+[data-mode="classic"] button:hover { border-color: #c88d48; }
+[data-mode="classic"] #panel-detail { color: #7b8b59; font-size: 22px; margin-top: 21px; }
+[data-mode="classic"][data-route="settings"] #panel-description,
+[data-mode="classic"][data-route="presentation"] #panel-description { min-height: 60px; font-size: 22px; }
+[data-mode="classic"][data-route="presentation"] button { padding: 11px 23px; font-size: 24px; }
+[data-mode="classic"][data-route="presentation"] #panel-detail { font-size: 19px; }
+[data-mode="classic"][data-route="home"] button { padding: 10px 23px; font-size: 24px; }
+[data-mode="classic"][data-route="custom"] button { padding: 7px 20px; font-size: 22px; }
+[data-mode="classic"][data-route="custom"] #panel-description { min-height: 55px; font-size: 21px; }
+[data-mode="classic"][data-route="custom"] #panel-detail { font-size: 18px; }
+[data-mode="classic"][data-route="help"] #panel-detail { font-size: 21px; }
+[data-mode="classic"][data-expanded="true"] .header { display: none; }
+[data-mode="classic"][data-expanded="true"] .workspace { display: block; }
+[data-mode="classic"][data-expanded="true"] .board-panel { position: absolute; width: 1442px; left: 239px; top: 50px; }
+[data-mode="classic"][data-expanded="true"] canvas { width: 1440px; height: 864px; }
+[data-mode="classic"][data-expanded="true"] .board-heading { height: 62px; padding: 12px 25px; }
+[data-mode="classic"][data-expanded="true"] .board-footer { padding: 12px 25px; }
+[data-mode="classic"][data-expanded="true"] .control-panel { position: absolute; z-index: 2; width: 680px; left: 620px; top: 180px; background: #fff5ddee; padding: 34px 40px; border: 2px solid #c3ad72; border-radius: 25px; box-shadow: 0 12px 60px #37512d40; }
+[data-mode="classic"][data-expanded="true"][data-phase="playing"] .control-panel,
+[data-mode="classic"][data-expanded="true"][data-phase="ready"] .control-panel { visibility: hidden; }
+[data-mode="classic"][data-expanded="true"] .control-panel h2 { font-size: 35px; }

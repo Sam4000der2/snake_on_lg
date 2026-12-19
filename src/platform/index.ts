@@ -54,3 +54,5 @@ export function createPlatform(win: Window, doc: Document): PlatformPort & {
     },
   };
 }
+export { createFullscreen } from './fullscreen.ts';
+export type { FullscreenPort } from './fullscreen.ts';

@@ -1,4 +1,4 @@
-import type { Direction } from '../game/index.ts';
+import type { Cell, Direction } from '../game/index.ts';
 import { POINTER_THRESHOLDS } from '../settings/index.ts';
 import type { PointerSensitivity } from '../settings/index.ts';
 
@@ -39,6 +39,7 @@ export function createPointerSteering() {
 }
 
 export interface PointerOptions {
+  readonly follow?: boolean;
   readonly enabled: boolean;
   readonly sensitivity: PointerSensitivity;
 }
@@ -47,16 +48,17 @@ export function attachPointer(
   options: () => PointerOptions,
   turn: (direction: Direction) => void,
   now: () => number,
+  target?: (position: Cell | null) => void,
 ) {
   const steering = createPointerSteering();
   let activeKey = '';
   const sync = () => {
     const current = options();
-    const key = String(current.enabled) + ':' + current.sensitivity;
-    if (key !== activeKey) { steering.clear(); activeKey = key; }
+    const key = String(current.enabled) + ':' + current.sensitivity + ':' + current.follow;
+    if (key !== activeKey) { steering.clear(); target?.(null); activeKey = key; }
     return current;
   };
-  const clear = () => steering.clear();
+  const clear = () => { steering.clear(); target?.(null); };
   const move = (event: MouseEvent) => {
     const current = sync();
     const rect = canvas.getBoundingClientRect();
@@ -64,6 +66,10 @@ export function attachPointer(
         event.clientX < rect.left || event.clientX > rect.right ||
         event.clientY < rect.top || event.clientY > rect.bottom) {
       clear(); return;
+    }
+    if (current.follow) {
+      target?.({ x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height });
+      return;
     }
     const direction = steering.move({
       x: (event.clientX - rect.left) * canvas.width / rect.width,

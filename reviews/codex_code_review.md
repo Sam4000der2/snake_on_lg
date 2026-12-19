@@ -1,55 +1,74 @@
-# Codex Code Review
+# Codex Code Review – Garten 0.2.0
 
-Datum: 19.12.2026. Reviewer: unabhängiger Codex-Subagent `code_review_release`.
-Basis: `6529876`; vollständiger zweiter Review der aktuellen staged und unstaged
-Änderungen für Classic 0.1.0, Pointer-Steuerung und Release-Vorbereitung.
+Datum: 19.12.2026. Unabhängiger Reviewer: `garden_code_review`.
+Basis: `4b8c060`; erneuter vollständiger Review der aktuellen staged und unstaged
+Änderungen für 0.2.0 nach Behebung der beiden ursprünglichen Findings.
 
-**Ergebnis nach Korrektur: 0 Findings.**
+**Ergebnis des abgeschlossenen zweiten Durchgangs: 0 Findings.**
 
 ## Prüfumfang
 
-- Reiner Rasterkern: unveränderliche Schritte, endliche Fruchtwahl,
-  Wachstum/Punkte, Wand/Körper, freigegebene Schwanzzelle und vollständige Belegung.
-- Spielsitzung: Countdown, fester Rastertakt, begrenzter FIFO-Puffer,
-  Wiederholungen, Gegenrichtung, Pause und Zeitunterbrechung.
-- Eingabe und Verdrahtung: Quellenfilter, Pointer-Schwellen und Skalierung,
-  Cursor-/Fokuswechsel, OK-/Klick-Quarantäne, aktiver Controller und Listener-Abbau.
-- Speicher: Diagnose-v1 und ältere v2-Daten, Validierung, getrennte Bestwerte,
-  nicht verfügbarer Speicher und gemeinsame Sitzung mit Diagnose.
-- Canvas/DOM-Menüs, sichtbarer Fokus, Steuerungshinweise, bestehende
-  Diagnose-Rückkehr und zugehörige Unit-/Browser-Regressionsfälle.
-- Manifest, Tooling/Lockfile, Modulgrenzen, Paket-Whitelist, Lizenzmitnahme,
-  Release-Prüfsummen und GitHub-Workflow samt Schreibrechte-Trennung.
-- Dokumentation: Modularität, Vibe-Coding-Hinweis, MIT, reproduzierbarer
-  Veröffentlichungsablauf und offene Geräte-/GitHub-Grenzen.
+- Gemeinsamer Rasterkern, Classic/Abenteuer/Custom, endliche Fruchtwahl,
+  mehrere Früchte, Wachstum, Schwanzzelle, Mauern/Randdurchgang, geschlossenes
+  und geöffnetes Tor, Items/Effektreste und Ereignisse.
+- Sechs eigene Karten, Custom-Validierung/Zufall, Countdown, Zeitstopp, Timer,
+  Pause, Puffer, Quellenfilter und direkte Cursorlenkung über legale Kernzüge.
+- Controller-Routen, Verwerfen-Dialoge, Score/Bestwerte, Fortschritt, Neustart
+  desselben Gartens, Diagnose-Rückkehr und gemeinsam gespeicherte Profile.
+- Canvas-Module, Farben/Muster unabhängig von Kollisionen, Zielring, DOM-Menü/HUD,
+  großes Spielfeldlayout, Skalierung und Listener-Lebensdauer.
+- Musik-PCM/Synthese, getrennte Pegel, Stop-/Generationsverhalten, terminale
+  Audioereignisse und verspätete Controller-Callbacks.
+- Manifest-/Paketversionen, Modulgrenzen, Workflow-Änderung und lokale
+  Release-/Lizenz-/Vibe-Coding-Dokumentation.
+- Auftrag und Grenzen der Snake-III-Orientierung: eigene Karten/Zahlen und
+  ungeklärte Originaldetails werden kenntlich gemacht; Hardware-Abnahme und
+  GitHub-Veröffentlichung werden nicht aus lokalen Erfolgen abgeleitet.
 
-Der andere Reviewbericht wurde für diese Beurteilung nicht gelesen.
+Der andere aktuelle Reviewbericht wurde für diese Beurteilung nicht gelesen.
 
-## Behobener Befund und eigene Prüfungen
+## Behobene Findings
 
-Der im ersten Durchgang identifizierte falsche Countdown-Hinweis ist behoben:
-`drawGame` wählt den Text jetzt anhand von `saved.controlMode`. Der Controller
-filtert die Eingabequellen weiterhin entsprechend. Ein eigener ausführbarer
-Renderer-Aufruf mit Canvas-Port-Dummy prüft beide Fälle: `dpad` zeichnet
-„Steuerkreuz lenkt. Gleich geht es los.“, `pointer` zeichnet
-„Zeigerbewegung lenkt. Gleich geht es los.“. Beide Assertions sind erfolgreich.
+1. **Verspäteter Musikstart nach Rundenende:** Terminal-Cues erhöhen nun die
+   Generation bereits vor dem Zustands-Guard. Ein suspendierter, noch ausstehender
+   Start wird ungültig und suspendiert nach verspäteter Freigabe wieder. Laufende
+   Musik wird beendet, während der normale Abschlussklang weiterhin möglich ist.
+   Der Controller liefert einen verspäteten ersten Countdown-Ton nur in `ready`.
+   Meine ursprüngliche Reproduktion wurde für `lose` und `win` erneut mit strikten
+   Assertions ausgeführt: keine Musikquelle startet, der Context bleibt suspendiert.
 
-- Aktuellen Gesamtumfang sowie die Korrektur gegenüber dem ersten Durchgang
-  erneut auf Korrektheit, Edge-Cases, Wartbarkeit und passende Tests geprüft.
-- `git diff HEAD --check` auf dem korrigierten Stand erfolgreich.
-- Im ersten Durchgang fünf unverändert gebliebene reine Testdateien (`game`,
-  `play`, `pointer`, `classic-app`, `storage`) mit Node erfolgreich ausgeführt.
-- Keine dist-mutierenden Checks parallel zum unabhängigen Verifikationslauf
-  gestartet. Vom Hauptagenten beziehungsweise Verifikationsagenten ausgeführte
-  vollständige Tests werden hier nicht als eigene Testausführung dargestellt.
+2. **Überlappende Vollbildwünsche:** Der Adapter hält eine aktuelle Zielwahl und
+   verarbeitet versionierte Anforderungen seriell. Der Abschluss einer älteren
+   Anfrage darf die jüngste Auswahl nicht verlieren. Die zusätzliche äußere
+   Prüfung deckt auch einen bereits erfüllten No-op ab. Veraltete Rückmeldungen
+   werden im Controller über `displayRun` verworfen. Meine ursprüngliche Folge
+   „Eintritt offen → Ausschalten → Eintritt fertig“ endet nun außerhalb des
+   nativen Vollbilds. Eine No-op-/Gegenanforderung im selben Ereignis wurde
+   zusätzlich direkt geprüft. Regressionstests decken auch den dritten Wechsel
+   sowie einen verzögerten Austritt mit erneutem Eintritt ab.
 
-## Grenzen
+## Eigene Prüfungen
 
-Keine echte TV-Installation, Chromium-108-Laufzeit, offizielle Paketierungs-CLI
-oder GitHub-Veröffentlichung geprüft. Fehlender GitHub-API-Zugang und offene
-Hardware-Abnahme bleiben in README, Übergabe und Release-Dokumentation benannt.
-Der GitHub-Workflow ist vorbereitet; ein erfolgreicher Cloud-Lauf wird nicht
-behauptet. Diese externen Grenzen sind keine verdeckten lokalen Testerfolge.
+- Aktuellen Gesamtumfang sowie die Korrekturen erneut auf Korrektheit,
+  Edge-Cases, Wartbarkeit, modulare Zuständigkeiten und Testabdeckung beurteilt.
+- `git diff HEAD --check`: erfolgreich.
+- Folgender reine Node-Testlauf erfolgreich; alle sieben Testdateien bestanden:
+  `node --experimental-strip-types --test tests/unit/game.test.mjs tests/unit/follow.test.mjs tests/unit/modes.test.mjs tests/unit/play.test.mjs tests/unit/presentation.test.mjs tests/unit/storage.test.mjs tests/unit/classic-app.test.mjs`.
+- Ursprüngliche Race-Reproduktionen zusätzlich als eigenes ausführbares
+  Node-Skript ohne Implementierungsänderungen wiederholt. Assertions für beide
+  Terminal-Cues, verzögerten Vollbildeintritt und No-op-Kreuzung bestanden.
+- Keine dist-/release-mutierenden Tests parallel zum Verifikationsagenten.
+  Dessen beziehungsweise des Hauptagenten vollständige Unit-/Browser-/Paketläufe
+  werden hier nicht als eigene vollständige Ausführung dargestellt.
 
-Ausschließlich dieser Reviewbericht wurde geschrieben; keine Implementierung,
-kein Commit und kein Push durch diesen Reviewer.
+## Grenzen und Abschluss
+
+Keine echte TV-Installation, Chromium-108-Laufzeit, Hörprüfung, offizielle CLI,
+native Browser-Race-Messung oder GitHub-Veröffentlichung durchgeführt. Die
+Randfälle wurden deterministisch über passende verzögerte Port-Testdoubles
+belegt. Die offene Geräteabnahme und API-Zugangssperre bleiben dokumentiert.
+
+Dieser Reviewer änderte als Projektdatei ausschließlich diesen Bericht; keine
+Implementierung, kein Commit und kein Push. Nach beiden sauberen aktuellen
+Berichten dürfen MEMORY/Roadmap/Prüfprotokoll den tatsächlich erreichten
+Abschlussstatus nachtragen, ohne externe Abnahmen als erledigt darzustellen.

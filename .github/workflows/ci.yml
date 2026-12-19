@@ -57,7 +57,7 @@ jobs:
       - name: Verify release files
         working-directory: release
         run: sha256sum --check SHA256SUMS
-      - name: Publish Classic beta
+      - name: Publish garden beta
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -67,5 +67,5 @@ jobs:
           release/*.ipk
           release/INSTALL.md release/RELEASE_NOTES.md release/SHA256SUMS
           --verify-tag --prerelease
-          --title "Snake on LG $RELEASE_TAG – Classic Beta"
+          --title "Snake on LG $RELEASE_TAG – Garten Beta"
           --notes-file release/RELEASE_NOTES.md

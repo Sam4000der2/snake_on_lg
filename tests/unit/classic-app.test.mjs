@@ -14,7 +14,8 @@ function fixture(overrides = {}) {
       load: () => ({ data: saved, ok: true, message: 'loaded' }),
       save: value => { saved = value; calls.writes++; return { data: value, ok: true, message: 'saved' }; },
     },
-    audio: { beep: async () => 'tone', stop: () => { calls.stops++; } },
+    audio: { beep: async () => 'tone', begin: async () => 'ready', cue() {}, stop: () => { calls.stops++; } },
+    display: { setFullscreen: async () => 'display changed' },
     platform: { info: () => ({ environment: 'test', userAgent: 'test', viewport: '1920 × 1080' }), requestExit: () => { calls.exits++; return 'exit requested'; } },
     random: () => 277.25 / 536,
     resetTiming: () => { calls.resets++; },
@@ -141,7 +142,7 @@ test('selected controls filter gameplay sources while menus keep directional nav
   app.command('home'); app.command('confirmDiscard'); app.activate();
   assert.equal(app.snapshot().saved.controlMode, 'pointer');
   assert.equal(app.snapshot().saved.pointerSensitivity, 4);
-  app.command('settings'); app.command('controls');
+  app.command('settings'); app.command('controls'); app.command('controls');
   for (let index = 0; index < 5; index++) app.command('sensitivity');
   assert.equal(app.snapshot().saved.pointerSensitivity, 4);
   app.command('home'); app.command('start'); advance(app, 3000);
@@ -149,4 +150,16 @@ test('selected controls filter gameplay sources while menus keep directional nav
   app.input({ kind: 'direction', direction: 'up' });
   advance(app, 180);
   assert.equal(app.snapshot().round.game.direction, 'up');
+});
+
+test('a late audio activation never emits another countdown after the round has ended', async () => {
+  let activate; const cues = [];
+  const { app } = fixture({ audio: {
+    begin: () => new Promise(resolve => { activate = resolve; }), beep: async () => '', stop() {}, cue: sound => cues.push(sound),
+  } });
+  app.command('start'); advance(app, 3000); advance(app, 4000);
+  assert.equal(app.snapshot().round.phase, 'over'); assert.ok(cues.includes('lose'));
+  const before = cues.length;
+  activate('ready'); await Promise.resolve();
+  assert.equal(cues.length, before);
 });

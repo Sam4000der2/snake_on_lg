@@ -2,7 +2,7 @@ import { createClassicApp, createDiagnosticApp } from './app/index.ts';
 import { createAudio } from './audio/index.ts';
 import { attachInput, attachPointer } from './input/index.ts';
 import { createFrameClock } from './loop/index.ts';
-import { createPlatform } from './platform/index.ts';
+import { createFullscreen, createPlatform } from './platform/index.ts';
 import { createRenderer } from './render/index.ts';
 import { createStorage } from './storage/index.ts';
 import { createClassicUi, createUi } from './ui/index.ts';
@@ -16,6 +16,7 @@ function start(): void {
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Die Zeichenfläche fehlt.');
   const clock = createFrameClock();
   const platform = createPlatform(window, document);
+  const display = createFullscreen(document);
   const drawing = createRenderer(canvas);
   const storage = createStorage(() => window.localStorage);
   const audio = createAudio(() => new AudioContext());
@@ -48,7 +49,7 @@ function start(): void {
     },
   });
   classicApp = createClassicApp({
-    view: classicUi, drawing, storage, audio, platform, random: Math.random, resetTiming, clearInput,
+    view: classicUi, drawing, storage, audio, platform, display, random: Math.random, resetTiming, clearInput,
     openDiagnostics: () => {
       mode = 'diagnostics';
       diagnosticUi.invalidate();
@@ -64,10 +65,14 @@ function start(): void {
   pointer = attachPointer(canvas, () => {
     const state = classicApp.snapshot();
     return {
-      enabled: mode === 'classic' && state.route === 'game' && state.round.phase === 'playing' && state.saved.controlMode === 'pointer',
+      enabled: mode === 'classic' && state.route === 'game' && state.round.phase === 'playing' && state.saved.controlMode !== 'dpad',
+      follow: state.saved.controlMode === 'follow',
       sensitivity: state.saved.pointerSensitivity,
     };
-  }, direction => classicApp.input({ kind: 'direction', direction, source: 'pointer' }), () => performance.now());
+  }, direction => classicApp.input({ kind: 'direction', direction, source: 'pointer' }), () => performance.now(), position => {
+    const config = classicApp.snapshot().round.game.config;
+    classicApp.input({ kind: 'target', position: position ? { x: position.x * config.columns - 0.5, y: position.y * config.rows - 0.5 } : null });
+  });
   const pauseFromPointer = () => {
     const state = classicApp.snapshot();
     if (mode === 'classic' && !input?.shouldIgnoreClick() && state.route === 'game' &&
@@ -76,6 +81,12 @@ function start(): void {
   canvas.addEventListener('click', pauseFromPointer);
   const unsubscribe = platform.subscribeInactive(reason => active().inactive(reason));
   const unsubscribePointer = platform.subscribePointerReset(() => pointer?.clear());
+  const fullscreenChanged = () => {
+    if (!document.fullscreenElement) active().inactive('Vollbild verlassen');
+    else resetTiming();
+    resize();
+  };
+  document.addEventListener('fullscreenchange', fullscreenChanged);
   let disposed = false;
   let frameId = 0;
   let samples = 0;
@@ -113,6 +124,7 @@ function start(): void {
     canvas.removeEventListener('click', pauseFromPointer);
     unsubscribe();
     unsubscribePointer();
+    document.removeEventListener('fullscreenchange', fullscreenChanged);
     classicApp.dispose();
     diagnosticApp.dispose();
     window.removeEventListener('resize', resize);

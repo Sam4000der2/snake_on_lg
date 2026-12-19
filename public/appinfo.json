@@ -1,6 +1,6 @@
 {
   "id": "de.local.snakeonlg",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "vendor": "Snake on LG",
   "type": "web",
   "main": "index.html",

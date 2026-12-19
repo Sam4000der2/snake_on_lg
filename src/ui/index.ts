@@ -93,6 +93,7 @@ export function createUi(doc: Document, onPointerCommand: (command: UiCommand) =
     },
     update(state) {
       stage.dataset.mode = 'diagnostics';
+      stage.dataset.expanded = 'false';
       required(doc, 'mode-label').textContent = 'TV-DIAGNOSE';
       required(doc, 'board-title').textContent = 'Bewegungsprobe';
       required(doc, 'control-hint').textContent = 'Steuerkreuz lenkt · OK pausiert · Zurück navigiert';

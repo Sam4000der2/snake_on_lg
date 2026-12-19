@@ -2,9 +2,21 @@
 
 Stand: 19.12.2026.
 
-**Keine Spielquelltexte, Bilder, Sounds oder Fonts anderer Projekte übernommen.**
-Die ausgelieferte App hat keine externe Laufzeitbibliothek. Icon und Testton werden
-aus eigenem Code erzeugt. Die genannten Snake-Projekte sind reine Recherchequellen.
+**Keine Spielquelltexte, Bilder, Audioaufnahmen oder Fonts anderer Projekte übernommen.**
+Die ausgelieferte App hat keine externe Laufzeitbibliothek. Icon, Garten, Schlange,
+Früchte, Items und Spieleffekte entstehen aus eigenem Code. Die genannten
+Snake-Projekte sind Recherchequellen; Karten und konkrete Werte sind eigenständig.
+
+Musik: **Greensleeves**, gemeinfreie englische Traditionsmelodie, als eigene
+vereinfachte Synthese mit eigener Begleitung, Klangfarbe und Loop. Notenfolge und
+Synthesecode: `src/audio/music.ts`. Keine fremde Aufnahme, MIDI- oder Notensatzdatei
+importiert. Nachweis: Mutopia-2008/01/20-1265, Ralf Axel Gehlert,
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1265 und
+https://www.mutopiaproject.org/ftp/Traditional/GreensleevesAcc/GreensleevesAcc-a4.pdf,
+dort ausdrücklich Public Domain; Bedeutung der Freigabe unter
+https://www.mutopiaproject.org/legal.html. Quellen am 19.12.2026 geprüft.
+Die Melodie ist gemeinfrei; die eigene technische Umsetzung steht unter MIT.
+Weiterer Provenienznachweis im Repository: `docs/MUSIC.md`.
 
 Entwicklungswerkzeuge (über `package.json`/Lockfile, nicht im TV-Paket):
 

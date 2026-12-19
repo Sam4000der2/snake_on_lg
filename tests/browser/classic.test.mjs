@@ -27,7 +27,7 @@ async function openPage(target = url) {
   await page.clock.pauseAt(new Date('2026-12-19T12:00:01Z'));
   await page.addInitScript(() => { Math.random = () => 277.25 / 536; });
   await page.goto(target);
-  await page.getByRole('button', { name: 'Spielen', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Classic spielen', exact: true }).waitFor();
   return { page, errors };
 }
 async function phase(page) { return page.locator('#stage').getAttribute('data-phase'); }
@@ -103,7 +103,7 @@ test('settings, help and diagnostic round trips fit FHD and retain the correct m
     await page.getByRole('button', { name: 'Zurück zum Menü', exact: true }).click();
     await page.getByRole('button', { name: 'Zum Spiel', exact: true }).click();
     assert.equal(await page.locator('#stage').getAttribute('data-mode'), 'classic');
-    await page.getByRole('button', { name: 'Spielen', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Classic spielen', exact: true }).waitFor();
     await page.reload();
     assert.match(await page.locator('#game-tempo').innerText(), /Schnell/);
     const boxes = await page.locator('button, #panel-detail, #game-hud, .board-panel').evaluateAll(elements => elements.map(element => {
@@ -136,7 +136,7 @@ test('Classic starts from a local file and remains playable offline with legacy 
 test('pointer controls and sensitivity are selectable, persistent and independent from menu input', async () => {
   const { page, errors } = await openPage();
   try {
-    await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
     await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
     assert.match(await page.locator('[data-command="controls"]').innerText(), /Zeigerbewegung/);
     assert.equal(await page.evaluate(() => document.activeElement.dataset.command), 'controls');
@@ -167,6 +167,7 @@ test('pointer controls and sensitivity are selectable, persistent and independen
     assert.match(await page.locator('[data-command="controls"]').innerText(), /Zeigerbewegung/);
     assert.match(await page.locator('[data-command="sensitivity"]').innerText(), /5\/5/);
     await page.getByRole('button', { name: 'Steuerung: Zeigerbewegung', exact: true }).click();
+    await page.getByRole('button', { name: 'Steuerung: Zeiger folgen', exact: true }).click();
     await page.keyboard.press('Escape'); await page.keyboard.press('Enter');
     await page.clock.runFor(3300);
     await page.mouse.move(x, y); await page.mouse.move(x, y + 100);
@@ -185,7 +186,7 @@ test('low pointer sensitivity ignores small motion and cursor reentry never appl
     for (let count = 0; count < 3; count++) await page.locator('[data-command="sensitivity"]').click();
     assert.match(await page.locator('[data-command="sensitivity"]').innerText(), /1\/5/);
     await page.getByRole('button', { name: 'Hauptmenü', exact: true }).click();
-    await page.getByRole('button', { name: 'Spielen', exact: true }).click();
+    await page.getByRole('button', { name: 'Classic spielen', exact: true }).click();
     await page.clock.runFor(3300);
     const board = await page.locator('canvas').boundingBox();
     const x = board.x + board.width / 2, y = board.y + board.height / 2;
@@ -202,6 +203,130 @@ test('low pointer sensitivity ignores small motion and cursor reentry never appl
     await page.mouse.move(x - 150, y - 80);
     await page.clock.runFor(180);
     assert.equal(await page.locator('#game-direction').innerText(), '↑');
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('garden design, sound preferences and full-screen gameplay remain configurable and persistent', async () => {
+  const { page, errors } = await openPage();
+  try {
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    await page.getByRole('button', { name: 'Bild und Ton', exact: true }).click();
+    await page.getByRole('button', { name: 'Schlange: Koralle', exact: true }).click();
+    await page.getByRole('button', { name: 'Muster: Ringel', exact: true }).click();
+    await page.getByRole('button', { name: 'Musiklautstärke: 40 %', exact: true }).click();
+    await page.getByRole('button', { name: 'Effektlautstärke: 60 %', exact: true }).click();
+    await page.getByRole('button', { name: 'Musik: an', exact: true }).click();
+    const boxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => {
+      const rect = element.getBoundingClientRect(); return { bottom: rect.bottom, right: rect.right };
+    }));
+    assert.ok(boxes.every(rect => rect.bottom <= 1080 && rect.right <= 1920), JSON.stringify(boxes));
+    await page.getByRole('button', { name: 'Vollbild: aus', exact: true }).click();
+    await page.getByRole('button', { name: 'Zurück zu Einstellungen', exact: true }).click();
+    await page.getByRole('button', { name: 'Hauptmenü', exact: true }).click();
+    await page.getByRole('button', { name: 'Classic spielen', exact: true }).click();
+    await page.clock.runFor(3300);
+    assert.equal(await phase(page), 'playing');
+    assert.equal(await page.locator('#stage').getAttribute('data-expanded'), 'true');
+    assert.equal(await page.locator('#stage').getAttribute('data-skin'), 'lime');
+    assert.equal(await page.locator('.control-panel').isVisible(), false);
+    const board = await page.locator('canvas').boundingBox();
+    assert.ok(board.width >= 1439 && board.y + board.height <= 1080, JSON.stringify(board));
+    await page.screenshot({ path: join(projectRoot, 'test-results/fullscreen.png') });
+    await page.keyboard.press('Escape');
+    assert.equal(await phase(page), 'paused');
+    assert.equal(await page.locator('.control-panel').isVisible(), true);
+    await page.reload();
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    await page.getByRole('button', { name: 'Bild und Ton', exact: true }).click();
+    for (const name of ['Schlange: Limette', 'Muster: Punkte', 'Vollbild: an', 'Musik: aus', 'Musiklautstärke: 60 %', 'Effektlautstärke: 80 %']) await page.getByRole('button', { name, exact: true }).waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('direct pointer following keeps steering toward a stationary cursor and resets after pause', async () => {
+  const { page, errors } = await openPage();
+  try {
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    await page.getByRole('button', { name: 'Steuerung: Steuerkreuz', exact: true }).click();
+    await page.getByRole('button', { name: 'Steuerung: Zeigerbewegung', exact: true }).click();
+    await page.getByRole('button', { name: 'Steuerung: Zeiger folgen', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Hauptmenü', exact: true }).click();
+    await page.getByRole('button', { name: 'Classic spielen', exact: true }).click();
+    await page.clock.runFor(3300);
+    const board = await page.locator('canvas').boundingBox();
+    await page.mouse.move(board.x + board.width * 11.5 / 30, board.y + board.height * 3.5 / 18);
+    await page.clock.runFor(540);
+    assert.equal(await page.locator('#game-direction').innerText(), '↑');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(3300);
+    assert.equal(await phase(page), 'playing');
+    assert.equal(await page.locator('#game-direction').innerText(), '↑');
+    await page.reload();
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    await page.getByRole('button', { name: 'Steuerung: Zeiger folgen', exact: true }).waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('Adventure and Custom expose distinct rules, timers, maps and persistent preferences', async () => {
+  const { page, errors } = await openPage();
+  try {
+    await page.getByRole('button', { name: 'Benutzerdefiniert', exact: true }).click();
+    await page.getByRole('button', { name: 'Früchte gleichzeitig: 3', exact: true }).click();
+    await page.locator('[data-command="customLayout"]').click();
+    await page.getByRole('button', { name: 'Randdurchgang: aus', exact: true }).click();
+    await page.getByRole('button', { name: 'Zeitlimit: ohne', exact: true }).click();
+    const boxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
+    assert.ok(boxes.every(bottom => bottom <= 1080), JSON.stringify(boxes));
+    await page.getByRole('button', { name: 'Runde starten', exact: true }).click();
+    await page.clock.runFor(3300);
+    assert.equal(await page.locator('#mode-label').innerText(), 'BENUTZERDEFINIERT');
+    assert.match(await page.locator('#round-info').innerText(), /Zeit/);
+    await page.reload();
+    await page.getByRole('button', { name: 'Benutzerdefiniert', exact: true }).click();
+    for (const name of ['Früchte gleichzeitig: 5', 'Randdurchgang: an', 'Zeitlimit: 60 s', 'Karte: Die alten Mauern']) await page.getByRole('button', { name, exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Hauptmenü', exact: true }).click();
+    await page.getByRole('button', { name: 'Abenteuer · Level 1', exact: true }).click();
+    await page.clock.runFor(3300);
+    assert.equal(await page.locator('#mode-label').innerText(), 'ABENTEUER');
+    assert.match(await page.locator('#round-info').innerText(), /Garten 1\/6.*Länge.*Zeit/);
+    await page.screenshot({ path: join(projectRoot, 'test-results/adventure.png') });
+    await page.clock.runFor(6000);
+    assert.equal(await phase(page), 'playing');
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('snake-on-lg.settings.v2'));
+      localStorage.setItem('snake-on-lg.settings.v2', JSON.stringify({ ...saved, adventureLevel: 5 }));
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Abenteuer von vorne', exact: true }).waitFor();
+    const homeBoxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
+    assert.ok(homeBoxes.every(bottom => bottom <= 1080), JSON.stringify(homeBoxes));
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('the browser starts synthesized music and game effects and suspends audio on pause', async () => {
+  const { page, errors } = await openPage();
+  try {
+    await page.evaluate(() => {
+      const report = { music: 0, effects: 0, contexts: [] }; window.__audioReport = report;
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        constructor() { super(); report.contexts.push(this); }
+        createBufferSource() { const source = super.createBufferSource(), start = source.start.bind(source); source.start = (...args) => { report.music++; start(...args); }; return source; }
+        createOscillator() { report.effects++; return super.createOscillator(); }
+      };
+    });
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(100);
+    const active = await page.evaluate(() => ({ music: window.__audioReport.music, state: window.__audioReport.contexts[0]?.state }));
+    assert.equal(active.music, 1); assert.equal(active.state, 'running');
+    await page.clock.runFor(3300);
+    assert.ok(await page.evaluate(() => window.__audioReport.effects) >= 3);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(50);
+    assert.equal(await page.evaluate(() => window.__audioReport.contexts[0].state), 'suspended');
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

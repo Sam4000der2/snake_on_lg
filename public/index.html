@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'">
-  <title>Snake on LG · Classic</title>
+  <title>Snake on LG · Obstgarten</title>
   <link rel="icon" href="./assets/icon.png">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
@@ -31,13 +31,14 @@
           <span id="motion-status">BEREIT</span>
         </div>
         <canvas id="probe" width="990" height="594" aria-label="Snake-Spielfeld"></canvas>
+        <div id="round-info" aria-label="Rundenstatus"></div>
         <div class="board-footer"><span id="control-hint">Steuerkreuz lenkt · OK pausiert · Zurück navigiert</span><span id="fps">FPS –</span></div>
       </section>
       <section class="control-panel" aria-labelledby="panel-title">
         <p class="eyebrow" id="mode-label">CLASSIC</p>
         <h2 id="panel-title">Die Plattform kennenlernen</h2>
         <p id="panel-description"></p>
-        <nav id="menu" aria-label="Diagnosemenü"></nav>
+        <nav id="menu" aria-label="Spielmenü"></nav>
         <p id="panel-detail"></p>
       </section>
     </div>

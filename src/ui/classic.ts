@@ -1,16 +1,20 @@
 import type { ClassicCommand, ClassicSnapshot, ClassicViewPort } from '../app/index.ts';
-import { CONTROL_NAMES, DIFFICULTY_NAMES, MOVE_INTERVALS } from '../settings/index.ts';
+import { CONTROL_NAMES, DIFFICULTY_NAMES, MOVE_INTERVALS, SNAKE_COLOR_NAMES, SNAKE_PATTERN_NAMES } from '../settings/index.ts';
+import { LEVELS } from '../levels/index.ts';
 
 interface MenuItem { readonly command: ClassicCommand; readonly label: string }
 function section(state: ClassicSnapshot): { title: string; description: string; detail: string; items: readonly MenuItem[] } {
   const back: MenuItem = { command: 'home', label: 'Hauptmenü' };
   switch (state.route) {
     case 'home': return {
-      title: 'Noch ein Apfel. Noch ein Punkt.',
-      description: 'Sammle Früchte, lass die Schlange wachsen und finde deinen Weg. Wähle deine Steuerung in den Einstellungen.',
-      detail: 'Jede Frucht gibt 10 Punkte. Wände und der eigene Körper beenden die Runde.',
+      title: 'Kleiner Garten. Großer Appetit.',
+      description: 'Ein sonniger Obstgarten, saftige Früchte und eine ziemlich hungrige Schlange. Bereit für eine Runde?',
+      detail: 'Frucht für Frucht zum Bestwert.\nDeine Schlange, dein Tempo, deine Steuerung.',
       items: [
-        { command: 'start', label: 'Spielen' }, { command: 'settings', label: 'Einstellungen' },
+        { command: 'start', label: 'Classic spielen' },
+        { command: 'adventure', label: 'Abenteuer · Level ' + (state.saved.adventureLevel + 1) },
+        ...(state.saved.adventureLevel ? [{ command: 'newAdventure' as const, label: 'Abenteuer von vorne' }] : []),
+        { command: 'custom', label: 'Benutzerdefiniert' }, { command: 'settings', label: 'Einstellungen' },
         { command: 'help', label: 'So wird gespielt' }, { command: 'diagnostics', label: 'TV-Diagnose' },
         { command: 'exit', label: 'App verlassen' },
       ],
@@ -18,39 +22,73 @@ function section(state: ClassicSnapshot): { title: string; description: string; 
     case 'game': {
       const phase = state.round.phase;
       if (phase === 'over') return {
-        title: state.round.game.status === 'won' ? 'Das ganze Feld gehört dir.' : 'Eine Runde geht noch.',
-        description: state.round.game.status === 'won' ? 'Alle Felder gefüllt. Geschafft!' :
-          state.round.game.collision === 'wall' ? 'Die Wand war im Weg.' : 'Du hast deinen eigenen Körper getroffen.',
+        title: state.round.game.status === 'won' ? state.round.mode === 'adventure' ? 'Das Gartentor ist offen!' : 'Das ganze Feld gehört dir.' : 'Eine Runde geht noch.',
+        description: state.round.game.status === 'won' ? state.round.mode === 'adventure' ? state.round.levelIndex === LEVELS.length - 1 ? 'Alle sechs Gärten geschafft!' : 'Der nächste Garten wartet auf dich.' : 'Alle Felder gefüllt. Geschafft!' :
+          ({ wall: 'Die Wand war im Weg.', self: 'Du hast deinen eigenen Körper getroffen.', obstacle: 'Eine Gartenmauer war im Weg.', time: 'Die Zeit ist abgelaufen.', trapped: 'Du bist in einer Sackgasse gelandet.' }[state.round.game.collision ?? 'wall']),
         detail: 'Ergebnis: ' + state.round.game.score + ' Punkte.\n' + state.storageMessage,
-        items: [{ command: 'start', label: 'Erneut spielen' }, back],
+        items: [
+          ...(state.round.mode === 'adventure' && state.round.game.status === 'won' && state.round.levelIndex < LEVELS.length - 1 ? [{ command: 'nextLevel' as const, label: 'Nächster Garten' }] : []),
+          { command: 'start', label: 'Erneut spielen' }, back,
+        ],
       };
       return {
-        title: phase === 'paused' ? 'Eine kurze Pause.' : phase === 'ready' ? 'Gleich geht es los.' : 'Immer der nächsten Frucht nach.',
+        title: phase === 'paused' ? 'Eine kurze Pause.' : phase === 'ready' ? 'Gleich geht es los.' : state.round.mode === 'adventure' ? state.round.levelName : 'Immer der nächsten Frucht nach.',
         description: phase === 'paused' ? state.message || 'Die Runde wartet auf dich.' :
-          phase === 'ready' ? 'Drei, zwei, eins. Danach bewegt sich die Schlange.' : state.saved.controlMode === 'pointer' ? 'Zeiger über dem Spielfeld bewegen. OK oder Zurück pausiert.' : 'Steuerkreuz lenkt. OK oder Zurück pausiert.',
+          phase === 'ready' ? 'Drei, zwei, eins. Danach bewegt sich die Schlange.' : state.round.mode === 'adventure' ? 'Wachse auf ' + state.round.game.rules.targetLength + ' Segmente. Erreiche dann das Gartentor, bevor die Zeit abläuft.' : state.saved.controlMode === 'follow' ? 'Die Schlange folgt dem Zeiger im Spielfeld. OK oder Zurück pausiert.' : state.saved.controlMode === 'pointer' ? 'Zeiger über dem Spielfeld bewegen. OK oder Zurück pausiert.' : 'Steuerkreuz lenkt. OK oder Zurück pausiert.',
         detail: phase === 'paused' ? 'Fortsetzen beginnt mit einem neuen Countdown.' :
           'Steuerung: ' + CONTROL_NAMES[state.saved.controlMode] + (state.saved.controlMode === 'pointer' ? ' · Empfindlichkeit ' + state.saved.pointerSensitivity + '/5' : ''),
         items: [
           { command: phase === 'paused' ? 'resume' : 'pause', label: phase === 'paused' ? 'Fortsetzen' : 'Pausieren' },
           { command: 'restart', label: 'Neu starten' }, back,
+          ...(phase === 'paused' ? [{ command: 'fullscreen' as const, label: state.saved.fullscreen ? 'Vollbild: an' : 'Vollbild: aus' }] : []),
         ],
       };
     }
     case 'settings': return {
       title: 'Deine Steuerung. Dein Tempo.',
-      description: 'Steuerkreuz oder Zeigerbewegung wählen. Empfindlichkeit 1 reagiert ruhig, 5 auf kleine Bewegungen.',
+      description: 'Steuerkreuz, Zeigerbewegung oder direkt dem Zeiger folgen. Empfindlichkeit gilt für Zeigerbewegungen.',
       detail: MOVE_INTERVALS[state.saved.difficulty] + ' ms pro Schritt.\n' + state.storageMessage,
       items: [
         { command: 'difficulty', label: 'Tempo: ' + DIFFICULTY_NAMES[state.saved.difficulty] },
         { command: 'controls', label: 'Steuerung: ' + CONTROL_NAMES[state.saved.controlMode] },
         { command: 'sensitivity', label: 'Zeiger-Empfindlichkeit: ' + state.saved.pointerSensitivity + '/5' },
-        { command: 'mute', label: state.saved.muted ? 'Ton: aus' : 'Ton: an' }, back,
+        { command: 'mute', label: state.saved.muted ? 'Ton: aus' : 'Ton: an' },
+        { command: 'presentation', label: 'Bild und Ton' }, back,
+      ],
+    };
+    case 'presentation': return {
+      title: 'Mach den Garten zu deinem.',
+      description: 'Farbe und Muster ändern nur das Aussehen. Im Vollbild gehört die Bühne dem Spielfeld.',
+      detail: 'Musik: Greensleeves · Traditional (gemeinfrei).\n' + (state.saved.muted ? 'Gesamter Ton ist ausgeschaltet.\n' : '') + (state.message || state.storageMessage),
+      items: [
+        { command: 'snakeColor', label: 'Schlange: ' + SNAKE_COLOR_NAMES[state.saved.snakeColor] },
+        { command: 'snakePattern', label: 'Muster: ' + SNAKE_PATTERN_NAMES[state.saved.snakePattern] },
+        { command: 'fullscreen', label: state.saved.fullscreen ? 'Vollbild: an' : 'Vollbild: aus' },
+        { command: 'music', label: state.saved.music ? 'Musik: an' : 'Musik: aus' },
+        { command: 'musicVolume', label: 'Musiklautstärke: ' + state.saved.musicVolume + ' %' },
+        { command: 'effectsVolume', label: 'Effektlautstärke: ' + state.saved.effectsVolume + ' %' },
+        { command: 'settings', label: 'Zurück zu Einstellungen' },
+      ],
+    };
+    case 'custom': return {
+      title: 'Dein Garten. Deine Regeln.',
+      description: 'Karte, Früchte, Mauern und Extras einstellen – oder eine zufällige Kombination ausprobieren.',
+      detail: 'Classic-Kollisionen: Wand und Körper beenden die Runde.\nPilz: Zeitstopp · Schnecke: langsamer · Stern: doppelte Punkte.',
+      items: [
+        { command: 'startCustom', label: 'Runde starten' },
+        { command: 'customLayout', label: 'Karte: ' + LEVELS[state.saved.custom.layout]!.name },
+        { command: 'customFruits', label: 'Früchte gleichzeitig: ' + state.saved.custom.fruits },
+        { command: 'customObstacles', label: 'Hindernisse: ' + (state.saved.custom.obstacles ? 'an' : 'aus') },
+        { command: 'customItems', label: 'Power-ups: ' + (state.saved.custom.items ? 'an' : 'aus') },
+        { command: 'customWrap', label: 'Randdurchgang: ' + (state.saved.custom.wrap ? 'an' : 'aus') },
+        { command: 'customTime', label: 'Zeitlimit: ' + (state.saved.custom.seconds ? state.saved.custom.seconds + ' s' : 'ohne') },
+        { command: 'customRandom', label: 'Zufällige Einstellungen' }, back,
       ],
     };
     case 'help': return {
       title: 'Vier Richtungen reichen.',
-      description: 'Steuerung in Einstellungen wählen. Beim Zeiger eine deutliche Bewegung über dem Spielfeld machen; die erste Position dient als Ausgangspunkt.',
-      detail: 'Direktes Umdrehen ist gesperrt.\nFrucht: +10 Punkte, +1 Segment.\nWand oder Körper: Game over.\nOK / Zurück: Pause oder Fortsetzen.\nMenüs: immer per Steuerkreuz oder Zeiger.',
+      description: 'Bei „Zeiger folgen“ wird die Cursorposition zum Ziel. Die Schlange fährt weiter und kreist nach Ankunft; keine Garantie für einen freien Weg.',
+      detail: 'Classic: Frucht +10 Punkte / +1 Segment.\nAbenteuer: Ziellänge erreichen, dann ins Tor.\nMauern/Körper blockieren; Sackgasse oder Zeitablauf beendet Abenteuer.\nPilz: Zeitstopp · Schnecke: langsamer · Stern: doppelte Punkte.\nBenutzerdefiniert: deine Regeln wählen.\nOK / Zurück: Pause oder Fortsetzen.',
       items: [back],
     };
     case 'discard': return {
@@ -106,27 +144,38 @@ export function createClassicUi(doc: Document, onPointerCommand: (command: Class
       stage.dataset.route = state.route;
       stage.dataset.phase = state.round.phase;
       stage.dataset.running = String(state.round.phase === 'playing');
-      required(doc, 'mode-label').textContent = 'CLASSIC';
-      required(doc, 'board-title').textContent = 'Classic';
-      required(doc, 'control-hint').textContent = state.saved.controlMode === 'pointer'
+      stage.dataset.expanded = String(state.saved.fullscreen && (state.route === 'game' || state.route === 'discard'));
+      stage.dataset.skin = state.saved.snakeColor;
+      const modeName = state.round.mode === 'classic' ? 'Classic' : state.round.mode === 'adventure' ? 'Abenteuer' : 'Benutzerdefiniert';
+      required(doc, 'mode-label').textContent = state.route === 'home' ? 'DREI WEGE DURCH DEN GARTEN' : modeName.toUpperCase();
+      required(doc, 'board-title').textContent = modeName;
+      required(doc, 'control-hint').textContent = state.saved.controlMode === 'follow' ? 'Zeiger folgen · OK pausiert · Zurück navigiert' : state.saved.controlMode === 'pointer'
         ? 'Zeigerbewegung über dem Spielfeld lenkt · OK pausiert'
         : 'Steuerkreuz lenkt · OK pausiert · Zurück navigiert';
-      required(doc, 'environment').textContent = 'Classic · ' + DIFFICULTY_NAMES[state.saved.difficulty];
+      required(doc, 'environment').textContent = modeName + ' · ' + DIFFICULTY_NAMES[state.saved.difficulty];
       title.textContent = page.title;
       description.textContent = page.description;
       detail.textContent = page.detail;
       const difficulty = state.round.phase === 'idle' ? state.saved.difficulty : state.round.difficulty;
       score.textContent = String(state.route === 'game' || state.route === 'discard' ? state.round.game.score : 0);
-      best.textContent = String(state.saved.highScores[difficulty]);
+      best.textContent = String(state.round.mode === 'classic' ? state.saved.highScores[difficulty] : state.saved.modeHighScores[state.round.mode]);
       tempo.textContent = DIFFICULTY_NAMES[difficulty];
       required(doc, 'game-direction').textContent = { up: '↑', down: '↓', left: '←', right: '→' }[state.round.game.direction];
       const phase = state.round.phase;
+      const seconds = Math.ceil((state.round.remainingMs ?? 0) / 1000);
+      const remaining = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+      required(doc, 'round-info').textContent = state.route === 'game' || state.route === 'discard' ? [
+        state.round.mode === 'adventure' ? 'Garten ' + (state.round.levelIndex + 1) + '/' + LEVELS.length + ' · Länge ' + state.round.game.snake.length + '/' + state.round.game.rules.targetLength : 'Länge ' + state.round.game.snake.length,
+        state.round.remainingMs !== null ? 'Zeit ' + remaining : '',
+        state.round.freezeMs > 0 ? 'Zeitstopp' : state.round.game.effect === 'slow' ? 'Schneckentempo' : state.round.game.effect === 'double' ? 'Doppelte Punkte' : '',
+      ].filter(Boolean).join(' · ') : 'Äpfel, Birnen & Kirschen · Ein sonniger Garten voller Möglichkeiten';
       status.textContent = phase === 'ready' ? 'START IN ' + state.round.countdown :
         phase === 'playing' ? 'SPIELT' : phase === 'paused' ? 'PAUSE' :
           phase === 'over' ? state.round.game.status === 'won' ? 'GESCHAFFT' : 'GAME OVER' : 'BEREIT';
       status.classList.toggle('active', phase === 'playing');
-      const next = [state.route, phase, state.saved.difficulty, state.saved.muted, state.pending].join(':');
-      const nextKey = next + ':' + state.saved.controlMode + ':' + state.saved.pointerSensitivity;
+      const next = [state.route, phase, state.saved.difficulty, state.saved.muted, state.pending, state.round.mode, state.saved.adventureLevel, JSON.stringify(state.saved.custom)].join(':');
+      const nextKey = next + ':' + state.saved.controlMode + ':' + state.saved.pointerSensitivity + ':' +
+        [state.saved.snakeColor, state.saved.snakePattern, state.saved.music, state.saved.musicVolume, state.saved.effectsVolume, state.saved.fullscreen].join(':');
       if (nextKey === key) return;
       key = nextKey;
       const nextPage = [state.route, phase, state.pending].join(':');

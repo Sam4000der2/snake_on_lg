@@ -1,5 +1,7 @@
-import { DIFFICULTIES } from '../settings/index.ts';
-import type { ControlMode, Difficulty, PointerSensitivity } from '../settings/index.ts';
+import { DIFFICULTIES, SNAKE_COLORS, SNAKE_PATTERNS, VOLUME_STEPS } from '../settings/index.ts';
+import type { ControlMode, Difficulty, PointerSensitivity, SnakeColor, SnakePattern } from '../settings/index.ts';
+import { defaultCustom, LEVELS, validCustom } from '../levels/index.ts';
+import type { CustomSettings } from '../levels/index.ts';
 
 export interface SavedData {
   readonly version: 2;
@@ -9,6 +11,15 @@ export interface SavedData {
   readonly highScores: Readonly<Record<Difficulty, number>>;
   readonly controlMode: ControlMode;
   readonly pointerSensitivity: PointerSensitivity;
+  readonly music: boolean;
+  readonly musicVolume: number;
+  readonly effectsVolume: number;
+  readonly snakeColor: SnakeColor;
+  readonly snakePattern: SnakePattern;
+  readonly fullscreen: boolean;
+  readonly custom: CustomSettings;
+  readonly adventureLevel: number;
+  readonly modeHighScores: Readonly<{ adventure: number; custom: number }>;
 }
 export interface StorageResult {
   readonly data: SavedData;
@@ -26,7 +37,9 @@ interface KeyValueStore {
 const KEY = 'snake-on-lg.settings.v2';
 const LEGACY_KEY = 'snake-on-lg.diagnostics.v1';
 export function defaultData(): SavedData {
-  return { version: 2, probeCount: 0, muted: false, difficulty: 'normal', highScores: { easy: 0, normal: 0, fast: 0 }, controlMode: 'dpad', pointerSensitivity: 3 };
+  return { version: 2, probeCount: 0, muted: false, difficulty: 'normal', highScores: { easy: 0, normal: 0, fast: 0 }, controlMode: 'dpad', pointerSensitivity: 3,
+    music: true, musicVolume: 40, effectsVolume: 60, snakeColor: 'coral', snakePattern: 'rings', fullscreen: false,
+    custom: defaultCustom(), adventureLevel: 0, modeHighScores: { adventure: 0, custom: 0 } };
 }
 function isCounter(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value < Number.MAX_SAFE_INTEGER;
@@ -40,9 +53,16 @@ function isSavedData(value: unknown): value is SavedData {
   return value.version === 2 && typeof value.muted === 'boolean' &&
     isCounter(value.probeCount) && DIFFICULTIES.some(difficulty => value.difficulty === difficulty) &&
     DIFFICULTIES.every(difficulty => Object.hasOwn(scores, difficulty) && isCounter(scores[difficulty])) &&
-    (value.controlMode === 'dpad' || value.controlMode === 'pointer') &&
+    (value.controlMode === 'dpad' || value.controlMode === 'pointer' || value.controlMode === 'follow') &&
     typeof value.pointerSensitivity === 'number' && Number.isInteger(value.pointerSensitivity) &&
-    value.pointerSensitivity >= 1 && value.pointerSensitivity <= 5;
+    value.pointerSensitivity >= 1 && value.pointerSensitivity <= 5 &&
+    typeof value.music === 'boolean' && typeof value.fullscreen === 'boolean' &&
+    SNAKE_COLORS.some(color => color === value.snakeColor) &&
+    SNAKE_PATTERNS.some(pattern => pattern === value.snakePattern) &&
+    VOLUME_STEPS.some(volume => volume === value.musicVolume) &&
+    VOLUME_STEPS.some(volume => volume === value.effectsVolume) && validCustom(value.custom) &&
+    Number.isInteger(value.adventureLevel) && Number(value.adventureLevel) >= 0 && Number(value.adventureLevel) < LEVELS.length &&
+    isRecord(value.modeHighScores) && isCounter(value.modeHighScores.adventure) && isCounter(value.modeHighScores.custom);
 }
 export function createStorage(getStore: () => KeyValueStore): StoragePort {
   let volatile: SavedData | undefined;
@@ -59,6 +79,8 @@ export function createStorage(getStore: () => KeyValueStore): StoragePort {
             ...parsed,
             controlMode: Object.hasOwn(parsed, 'controlMode') ? parsed.controlMode : 'dpad',
             pointerSensitivity: Object.hasOwn(parsed, 'pointerSensitivity') ? parsed.pointerSensitivity : 3,
+            ...Object.fromEntries(['music', 'musicVolume', 'effectsVolume', 'snakeColor', 'snakePattern', 'fullscreen', 'custom', 'adventureLevel', 'modeHighScores'].map(key =>
+              [key, Object.hasOwn(parsed, key) ? parsed[key] : defaultData()[key as keyof SavedData]])),
           } : parsed;
           if (!isSavedData(value)) return { data: defaultData(), ok: false, message: 'Ungültige Speicherdaten. Standardwerte werden verwendet.' };
           return { data: value, ok: true, message: 'Lokale Werte geladen.' };

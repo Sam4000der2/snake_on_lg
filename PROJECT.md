@@ -1,164 +1,114 @@
 # Projekt: Snake on LG
 
-Stand: 19.12.2026. Phase: Classic 0.1.0 lokal umgesetzt, Geräteabnahme offen.
-Arbeitstitel: **Snake on LG**.
+Stand: 19.12.2026, Version **0.2.0**. Lokal implementiert, echte Geräteabnahme offen.
 
-## 1. Auftrag und Zielgerät
+## Auftrag und Zielgerät
 
-Ein Snake-Spiel für den privaten LG Smart TV entwickeln, das sich vom Sofa aus
-ausschließlich mit der TV-Fernbedienung bedienen lässt. Später liefert das Projekt
-eine lokal installierbare `.ipk` für den webOS Dev Manager.
-Die Planung soll ohne den ursprünglichen Chat fortsetzbar sein.
-Der Nutzer fordert ausdrücklich **Modularität**: Spiellogik, Darstellung,
-Eingaben, Menüs und Plattformanbindung müssen getrennt weiterentwickelbar sein.
+Snake auf dem **LG OLED55G49LS (G4, Modelljahr 2024)** vollständig mit der TV-Remote
+spielen und als offlinefähige `.ipk` über den webOS Dev Manager installieren.
+Der Nutzer fordert ausdrücklich Modularität und gute Fortsetzbarkeit ohne den
+ursprünglichen Chat. Projektplan, AGENTS und MEMORY sind deshalb Teil des Produkts.
 
 | Punkt | Kenntnisstand |
 | --- | --- |
-| Konkretes Gerät | Nutzer bestätigt: **LG OLED55G49LS** |
-| Baureihe | OLED evo G4, 55 Zoll, Modelljahr 2024; siehe [LG-Produktseite](https://www.lg.com/de/tvs-und-soundbars/oled-evo/oled55g49ls/) |
-| Plattformbasis | LG nennt webOS 24 und Magic Remote; tatsächliche installierte Version noch unbekannt |
-| Kompatibilitätsziel | webOS 24 / Chromium 108 als Untergrenze; neuere Firmware am Gerät mitprüfen |
-| Bedienung | Wählbar Steuerkreuz oder Magic-Remote-Zeigerbewegung, Empfindlichkeit einstellbar; OK und Zurück |
-| Verteilung | Vollständig paketierte, offline spielbare Web-App, Installation per Dev Manager |
-| Projektstand | Classic 0.1.0 und Diagnose mit lokalem `.ipk` vorhanden; TV-Abnahme offen |
+| Gerät | Nutzer bestätigt OLED55G49LS; [LG-Modellseite](https://www.lg.com/de/tvs-und-soundbars/oled-evo/oled55g49ls/) nennt G4, webOS 24 und Magic Remote |
+| Laufzeitziel | webOS 24 / Chromium 108, neuere Firmware zusätzlich prüfen |
+| Tatsächliche Firmware | Noch nicht am Gerät ausgelesen |
+| App-Fläche | 1920 × 1080, auf dem 4K-Panel skaliert; keine Verzerrung des Rasters |
+| Installation | Lokales `.ipk`, stabile App-ID `de.local.snakeonlg`, Dev Manager |
+| Veröffentlichung | Öffentliches GitHub-Repository samt fertigem Release und Vibe-Coding-Hinweis ausdrücklich beauftragt; API-Zugang derzeit blockiert |
 
-Technische Nachweise und Grenzen: [Recherche](docs/RESEARCH.md).
+## Nutzeranforderungen im aktuellen Ausbau
 
-## 2. Bezug zu Snake III
+- Farbiger, verspielter Charme von **Nokia Snake III**: plastische Schlange mit
+  Gesicht, Garten, Äpfel/Birnen/Kirschen, Schatten und kleine Animationen.
+- Drei Modi wie bei Snake III: **Classic**, **Abenteuer**, **Benutzerdefiniert**;
+  Regeln, Items und Level an den verfügbaren Beschreibungen orientieren.
+- Remote-Steuerung wählbar: Steuerkreuz, relative Zeigerbewegung mit gespeicherter
+  Empfindlichkeit und ein weiterer Modus, der der Cursorposition direkt folgt.
+- Anpassbares Schlangendesign: drei Farben und drei Muster mit unveränderten Kollisionsflächen.
+- Ton, gemeinfreie Musik, getrennte Lautstärken und Haupt-Stummschaltung.
+- Per Remote erreichbarer Vollbildmodus mit großem Spielfeld und zugänglicher Pause.
+- Eigenständige Grafiken/Karten, keine übernommenen Originalassets; Quellen/Lizenzen dokumentieren.
 
-Arbeitsannahme: Gemeint ist **Nokia Snake III**, das farbige Spiel mit Classic-,
-Custom- und Adventure-Modus. Diese Zuordnung ist noch nicht ausdrücklich bestätigt.
-Die [Spielbeschreibung](https://www.mobygames.com/game/247722/snake-iii/) nennt
-Früchte, Hindernisse, verschiedene Schlangenfarben und einen Adventure-Fortschritt
-über Levelziele. Es existieren unterschiedliche Darstellungen.
+## Spielkonzept und Regeln
 
-Unsere gestalterische Richtung: eine freundliche, plastisch gezeichnete Schlange
-mit erkennbarem Kopf, farbige Früchte, klar lesbare Spielfeldbegrenzungen und
-weiche Schatten. Anfangs feste Draufsicht mit räumlicher Anmutung durch 2D-Grafik.
-Das Steuerkreuz entspricht dabei immer den sichtbaren Bildschirmrichtungen.
+Verbindliche Beschreibung: [Spielregeln](docs/GAMEPLAY.md).
 
-Eine bewegliche 3D-Verfolgerkamera ist eine spätere Option. Sie braucht einen
-gesonderten Steuerungsentwurf und ist kein Ziel der ersten Version.
-Grafik, Sounds, Titel und Level werden eigenständig erstellt. Originalmaterial
-von Nokia wird durch die Referenz auf das Spiel nicht zum Projektbestandteil.
-
-## 3. Geplantes Spielerlebnis
-
-### Erste spielbare Version: Classic
-
-- Startmenü mit „Spielen“, „Einstellungen“, „Hilfe“ und sichtbarer Auswahl.
-- Rechteckiges Raster, Vorschlag **30 × 18 Zellen**; erst am TV verbindlich abstimmen.
-- Die Schlange bewegt sich automatisch. Richtungseingaben ändern ihren Kurs.
-- Eine Frucht gleichzeitig, Fressen verlängert die Schlange um ein Segment und gibt 10 Punkte.
-- Äußere Begrenzung und eigener Körper beenden die Runde; kein Randdurchgang im Standardmodus.
-- Drei feste Geschwindigkeiten als Startwerte: 250 / 180 / 130 ms pro Rasterzug.
-- Zu Beginn 3–2–1-Countdown; nach Pause ebenfalls Countdown, keine Bewegung im Menü.
-- Anzeige von Punkten, Bestwert und Schwierigkeit; Bestwerte getrennt je Schwierigkeit.
-- Game-over-Ansicht mit „Erneut spielen“ und „Hauptmenü“; erneuter Start setzt den Rundenzustand zurück.
-- Lokale Speicherung von Einstellungen und Bestwerten, bei Speicherfehlern weiter spielbar.
-- Deutsche Oberfläche, dezente stummschaltbare Sounds nach der spielbaren Basis.
-
-Diese Werte sind in 0.1.0 umgesetzt und bleiben vorläufig bis zur Abstimmung am TV.
-Sie sind eigene Designentscheidungen, keine behaupteten Originalregeln.
-Schlangenfarbe zunächst Grün; weitere Farben kommen mit der visuellen Ausarbeitung.
-
-### Erweiterung: Adventure
-
-Nach der Classic-Abnahme folgt ein eigener, von Snake III angeregter Adventure-Modus:
-zunächst drei eigenständige Karten, Hindernisse, Sammelziel und Ausgang.
-Ein Timer und ausgewählte Power-ups werden erst ergänzt, wenn Levelwechsel und
-Erreichbarkeit zuverlässig funktionieren. Die endgültigen Kollisionsregeln werden
-vor Beginn dieser Etappe festgelegt; der Modus ist kein zugesagter Original-Nachbau.
-
-### Später möglich
-
-Konfigurierbarer Custom-Modus, weitere Karten und Schlangenfarben, alternative
-Darstellung und ein Übungsmodus. Mehrspieler, Bluetooth, Cloud-Highscores,
-Konten, Werbung und Store-Veröffentlichung liegen außerhalb der ersten Version.
-
-## 4. Fernbedienung und Navigation
-
-| Eingabe | Im Menü | In der Runde | In der Pause |
-| --- | --- | --- | --- |
-| Steuerkreuz | Auswahl bewegen | Im Steuerkreuz-Modus absolute Bildschirmrichtung wählen | Auswahl bewegen |
-| Zeigerbewegung | Sichtbaren Eintrag anfahren/anklicken | Im Zeiger-Modus Richtung aus relativer Bewegung wählen | Sichtbaren Eintrag anfahren/anklicken |
-| OK, Code 13 | Ausgewählten Eintrag bestätigen | Pausenmenü öffnen | Gewählten Eintrag bestätigen |
-| Zurück, Code 461 | Untermenü verlassen; am Hauptmenü System-Beenden anbieten | Pausenmenü öffnen | Zum laufenden Spiel mit Countdown zurückkehren |
-| Home / langes Zurück | Betriebssystemfunktion | Betriebssystemfunktion | Betriebssystemfunktion |
-
-Das Pausenmenü enthält „Fortsetzen“, „Neu starten“ und „Hauptmenü“.
-Neu starten und Hauptmenü fragen bei einer laufenden Runde nach, ob sie verworfen
-werden soll. Zurück bricht diesen Dialog ab. Game-over: Zurück führt zum Hauptmenü.
-In der Bereitschaftsphase/Countdown führt Zurück zur Pause.
-
-Die Steuerungsart ist ausdrücklich wählbar: Steuerkreuz (Standard) oder relative
-Magic-Remote-Zeigerbewegung. Im Zeiger-Modus lenkt eine Bewegung innerhalb des
-Spielfelds in ihre dominante Bildschirmrichtung; Gegenrichtungen bleiben gesperrt.
-Empfindlichkeit 1–5, Standard 3: höhere Stufen benötigen weniger Bewegung.
-Beide Werte werden gespeichert. Die erste Position nach Ein-/Austritt,
-Cursorwechsel oder Pause setzt nur die Ausgangsbasis; keine alte Bewegung nachholen.
-Menüs sind in beiden Modi mit dem Steuerkreuz und sichtbarem Pointer bedienbar.
-Ein OK-Druck darf nicht über ein zusätzliches Klickereignis doppelt auslösen.
-Farbtasten, Zahlentasten, Scrollrad und Medientasten sind keine Pflichtbedienung.
-Im Desktop-Browser: Pfeile und Enter, Escape als Ersatz für Zurück.
-
-Wichtige Eingaberegeln: Gegenrichtung sperren, schnelle zulässige Kurven puffern,
-Tastenwiederholungen beherrschen und nach Pause/App-Wechsel den Puffer leeren.
-Details: [Architektur](docs/ARCHITECTURE.md).
-
-## 5. TV-Darstellung und Verhalten
-
-- App-Fläche **1920 × 1080**, auch auf dem 4K-Panel. LG führt FHD als unterstützte App-Auflösung auf; siehe [appinfo-Referenz](https://webostv.developer.lge.com/develop/references/appinfo-json).
-- Seitenverhältnis erhalten; zunächst rund 5 % Innenabstand als Designwert.
-- Menüs aus typischer Sitzentfernung lesbar, Startwert 32 px für Fließtext bei FHD.
-- Kopf, Körper, Früchte und Hindernisse auch durch Form unterscheiden.
-- Rendering-Ziel 60 Bilder/s; Spielgeschwindigkeit unabhängig von Bildwiederholrate.
-- Bei Hintergrundwechsel oder Fokusverlust pausieren, Audio anhalten und keine Züge nachholen.
-- Rückkehr zeigt die Pause; Fortsetzen erfolgt ausdrücklich durch den Spieler.
-- Alle für das Spielen benötigten Ressourcen lokal, ohne CDN, Netzwerkzugriff oder Backend.
-- Austauschbare Module mit expliziten Schnittstellen; der Spielkern läuft und wird getestet ohne Browser oder TV.
-
-## 6. Etappen und Abnahme
-
-| Etappe | Ergebnis | Abnahme |
-| --- | --- | --- |
-| P0 – Plattformprobe | Kleines TV-Diagnosepaket mit bewegter Grafik | `.ipk` startet am G4, alle Pflichttasten und Hintergrundpause geprüft |
-| P1 – Classic | Vollständige erste Spielrunde mit Menüs und Speicherung | Nur mit Remote startbar, spielbar, pausierbar und neu startbar; Kernregeln getestet |
-| P2 – Gestaltung | Eigenständige Snake-III-inspirierte Grafik, Farben und Ton | Gut lesbar am TV, stummschaltbar, stabil bei längerer Runde |
-| P3 – Adventure | Drei Karten und Fortschritt über Ausgang | Alle Level abschließbar, Fortschritt gespeichert, keine unerreichbaren Pflichtfrüchte |
-
-Arbeitspakete und konkrete nächste Schritte: [Roadmap](docs/ROADMAP.md).
-P0-Geräteprüfung kann Mitarbeit des Nutzers benötigen; währenddessen sind lokale
-Engine- und Browser-Arbeiten möglich. Ein fehlender TV-Test bleibt als offen markiert.
-
-## 7. Offene Informationen und Risiken
-
-| Thema | Umgang / Zeitpunkt |
+| Modus | Umgesetzter Umfang |
 | --- | --- |
-| Tatsächliche webOS- und Firmware-Version | Im ersten TV-Test erfassen; Produktmodell allein reicht dafür nicht |
-| Genaue Snake-III-Variante | Vor visueller Ausarbeitung abgleichen; bis dahin dokumentierte Nokia-Annahme |
-| Developer Mode und Zugang zum TV | Aktuell unbekannt; später Installation durch den Nutzer über Dev Manager möglich |
-| Remote-Latenz und Tastenevents | P0-Diagnose vor Feintuning; Geschwindigkeiten veränderbar lassen |
-| Paketierte Dateiressourcen | IIFE-Bundle und relative Pfade; das installierte Paket zusätzlich zum lokalen HTTP-Test prüfen |
-| Browser-Speicherung | Fehler abfangen; Installation, Update und erneuten Start getrennt testen |
-| Open-Source-Übernahme | Kandidaten geprüft, bisher nichts importiert; Lizenzkonflikte siehe Recherche |
-| Lizenz / externer Repository-Host | MIT festgelegt; öffentliche GitHub-Veröffentlichung samt Release und Vibe-Coding-Hinweis beauftragt, Netzzugriff derzeit blockiert |
+| Classic | 30 × 18, Startlänge 4, eine Frucht, +10 Punkte/+1 Segment, Wände/Körper tödlich, voller Spielplan gewinnt, drei Tempi und getrennte Bestwerte |
+| Abenteuer | Sechs eigene Karten, je drei Früchte, Ziel-Länge und anschließend geöffnetes Tor, Timer, tolerante Kollisionen, Verlust bei Sackgasse/Zeitablauf, Items, Fortschritt und eigener Bestwert |
+| Benutzerdefiniert | Sechs Karten, 1/3/5 Früchte, Hindernisse/Items an/aus, Randdurchgang, optional 60/120/180 s, Zufallskonfiguration, eigener Bestwert |
 
-## 8. Fortsetzung und Pflege
+Pilz friert den Timer 5 Sekunden ein, Schnecke verlangsamt 30 Züge, Stern verdoppelt
+Fruchtpunkte für 30 Züge. Dauer, Punkte, Karten und die beiden letzten Itemtypen
+sind dokumentierte eigene Startwerte; vollständige Originalwerte sind nicht belegt.
+Alle sechs Gärten werden auf zusammenhängende freie Felder und legal erreichbare
+Levelabschlüsse geprüft. Die Schlange kann durch ihren Körper Wege selbst versperren.
 
-`PROJECT.md` hält den Produktumfang, `docs/ROADMAP.md` den Arbeitsstand und
-`MEMORY.md` die kurze Übergabe. Architekturänderungen mit Datum und Begründung in
-`docs/ARCHITECTURE.md` nachtragen. Nach jeder Etappe Ergebnis, ausgeführte Checks,
-offene Geräteprüfungen und den nächsten konkreten Arbeitsschritt festhalten.
+Start und Fortsetzen mit 3–2–1; begrenzter Richtungspuffer, kein 180°-Wenden.
+Pause/Hintergrund stoppt Timer, Bewegung und Audio; Rückkehr startet nicht automatisch.
+Neu starten oder zum Hauptmenü wechseln benötigt bei laufender Runde eine Bestätigung.
+Menüs, Hilfe, Pause, Game-over, Diagnose und Beenden sind mit Remote erreichbar.
 
-Planung und P0 wurden abgeschlossen; nach erneuter Fortsetzung ist Classic 0.1.0
-mit den beschriebenen Regeln, Menüs, Countdown, Eingabepuffer und Bestwerten lokal
-spielbar. Die vorhandene Diagnose bleibt getrennt erreichbar. Ihre Bewegungsprobe
-erlaubt weiterhin Randdurchgang und direkte Richtungswechsel zum Prüfen der Eingabe.
-TV-Installation, CLI-Vergleich und Geräteabnahme bleiben offen. P2 umfasst die
-weitere grafische Ausarbeitung und Spiel-Soundeffekte; Adventure bleibt P3.
+## Eingaben und Vollbild
 
-Die öffentliche Ausgabe enthält einen sichtbaren Hinweis auf Vibe Coding mit
-OpenAI Codex. Erstes Release `v0.1.0` mit IPK, Anleitung, Release Notes und Prüfsummen;
-wegen der offenen Geräteabnahme als Pre-release. Ablauf und Zugangssperre:
-[GitHub-Veröffentlichung](docs/RELEASING.md).
+| Eingabe | Verhalten |
+| --- | --- |
+| Steuerkreuz | Menüs in allen Steuerungsarten; im D-pad-Modus absolute Spielrichtung |
+| Relative Zeigerbewegung | Kurzer Impuls lenkt nach dominanter Achse, Schwelle abhängig von Empfindlichkeit 1–5 |
+| Cursor direkt folgen | Zielposition pro Rasterzug erneut auswerten, erlaubten Nachbar wählen; kein vollständiger Wegfinde-Autopilot |
+| OK / Canvas-Klick | Bestätigen oder pausieren; Doppelereignisse/Repeat unterdrücken |
+| Zurück / Browser-Escape | Menüebene zurück, Pause/Fortsetzen; am Hauptmenü Beenden-Dialog |
+| Home / langes Zurück | Betriebssystemfunktion; Hintergrundpause beachten |
+
+Zeiger-Ziel/Basis bei Ein-/Austritt, Cursorwechsel, Resize, Pause und Hintergrund
+zurücksetzen. Zielring und Hinweise erklären die aktive Steuerung. Nach Ankunft
+fährt die Schlange weiter; Eingaberegeln und räumliche Grenzen bleiben gültig.
+
+Vollbild blendet Titel/Seitenmenü während einer Runde aus. Pause und Game-over
+zeigen ein Menü über dem Feld. Browser-Fullscreen zusätzlich versuchen, bei
+Ablehnung bleibt das große Layout nutzbar. Verlassen der Browser-Vollansicht pausiert.
+
+## Darstellung, Ton und Modularität
+
+Feste Draufsicht mit räumlich gezeichneter 2D-Grafik. Die Schlange ist in drei
+Paletten (Koralle, Limette, Sonnengelb) und Ringel/Punkte/einfarbig anpassbar.
+Gartenhintergrund wird gecacht; keine Regelberechnung im Renderer.
+Rendering-Ziel 60 Bilder/s; echte Leistung und Lesbarkeit aus Sitzentfernung am TV prüfen.
+
+Musik: gemeinfreie Traditionsmelodie **Greensleeves**, eigene synthetische
+Wiedergabe und Begleitung. Herkunft: [MUSIC.md](docs/MUSIC.md), im IPK
+`THIRD_PARTY.txt`. Spielereignisse haben eigene Effekte, getrennte Lautstärken
+und Haupt-Mute. Kein Netzwerk oder Backend beim Spielen.
+
+`game` ist unabhängig von DOM/Uhr/Audio/Storage. `levels` liefert Daten,
+`play` steuert Countdown/Timer/Takt, `input` übersetzt Eingaben. Controller,
+Canvas, DOM, Audio, Plattform und Speicher bleiben getrennte Module mit kleinen
+Ports und automatischer Importprüfung. Drei Modi verwenden denselben Kern.
+
+## Abnahme und offene Grenzen
+
+Lokal: Check, Verhaltenstests, Browserabläufe, sichtbare Screenshots, deterministisches
+IPK und Release-Prüfsummen; zwei unabhängige Reviews nach AGENTS vor Commit.
+Aktuelle Ergebnisse im [Prüfprotokoll](docs/test-runs/2026-12-19-garden.md).
+
+Offen: Installation/Update am G4, tatsächliche Firmware, echte Remote-Latenz,
+Audio/Lesbarkeit und 20-Minuten-Leistungstest; offizieller CLI-Vergleich.
+Browser- und Hardware-Ergebnisse strikt trennen. [TV-Testplan](docs/TV-TESTPLAN.md).
+
+Die Beschreibung von Snake III belegt die Grundmodi und Mechaniken, kein
+vollständiges Original-Regelhandbuch. Insbesondere Abenteuer-Selbstbissdetails
+sind nicht verifiziert. Unsere Auslegung steht in GAMEPLAY.md. Originalkarten,
+3D-Verfolgerkamera und Bluetooth-Mehrspieler werden nicht als vorhanden ausgegeben.
+
+## Fortsetzung und Veröffentlichung
+
+README enthält Einstieg/Befehle, AGENTS Arbeitsregeln, MEMORY aktuelle Übergabe.
+Roadmap und Architektur nach jeder Etappe aktualisieren. Eigener Code unter MIT;
+Vibe-Coding-Hinweis in README, Installationsanleitung und Release Notes erhalten.
+
+Aktuelles Releaseziel `v0.2.0` mit IPK, Anleitung, Release Notes und Prüfsummen,
+wegen offener Hardwareprüfung als Pre-release. Die Veröffentlichung ist autorisiert;
+bei verfügbarem Zugang nach [RELEASING.md](docs/RELEASING.md) ausführen.

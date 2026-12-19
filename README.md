@@ -1,28 +1,60 @@
 # Snake on LG
 
-Ein modular aufgebautes Snake-Projekt für den **LG OLED55G49LS (G4, Modelljahr 2024)**.
-Ziel: vollständig per TV-Fernbedienung spielen, offline als `.ipk` installieren
-und sich gestalterisch an Nokia Snake III orientieren.
+Ein modulares Snake-Spiel für den **LG OLED55G49LS (G4, Modelljahr 2024)**.
+Offline als `.ipk` über den webOS Dev Manager installieren und mit der
+Fernbedienung spielen. Farbiger Gartenstil, angelehnt an Nokia Snake III.
 
-**Stand: 19.12.2026 – Classic 0.1.0 ist spielbar und lokal geprüft.**
-Früchte sammeln, wachsen, Wänden und dem eigenen Körper ausweichen und den Bestwert
-verbessern. Drei Tempi, Countdown, Pause und Neustart sind vorhanden. Die Installation
-und Abnahme auf dem echten TV stehen aus.
+**Version 0.2.0:** Classic, Abenteuer mit sechs Gärten und Benutzerdefiniert;
+drei Steuerungen, anpassbare Schlange, Musik, Effekte und Vollbildansicht.
+Lokale Verifikation vorhanden; die echte LG-Geräteabnahme steht aus.
 
-**Vibe Coding:** Dieses Projekt entsteht im Dialog mit dem Nutzer mit **OpenAI
+**Vibe Coding:** Das Projekt entsteht im Dialog mit dem Nutzer mit **OpenAI
 Codex**. Planung, Code, Dokumentation und Tests wurden mit KI-Unterstützung
-erstellt. Automatisierte Checks und dokumentierte Reviews begleiten die Arbeit;
-die Geräteabnahme steht weiterhin aus. Eigenständiges Fanprojekt ohne Verbindung
-zu LG oder Nokia, unter [MIT-Lizenz](LICENSE).
+erstellt. Automatisierte Checks und dokumentierte Reviews begleiten die Arbeit.
+Eigenständiges Fanprojekt ohne Verbindung zu LG oder Nokia, eigener Code und
+eigene Grafik unter [MIT-Lizenz](LICENSE).
 
-GitHub-Veröffentlichung und erstes Release sind beauftragt und vorbereitet;
-aktuell blockiert der GitHub-Netzzugriff die Veröffentlichung.
-[Release Notes 0.1.0](docs/releases/v0.1.0.md),
-[Installationsanleitung](docs/INSTALL.md) und [Veröffentlichungsablauf](docs/RELEASING.md).
+Die öffentliche GitHub-Veröffentlichung samt Release ist beauftragt. Sie bleibt
+bis zu einem erreichbaren GitHub-API-Zugang offen.
+[Release Notes](docs/releases/v0.2.0.md), [Installation](docs/INSTALL.md),
+[Veröffentlichungsablauf](docs/RELEASING.md).
 
-## Starten
+## Spielen
 
-Benötigt: Node.js ab 22.18, npm; für die Paketierung unter Linux GNU `tar` und `ar`.
+| Modus | Aufgabe |
+| --- | --- |
+| Classic | Eine Frucht sammeln, wachsen, Wände und Körper meiden; Bestwert je Tempo |
+| Abenteuer | In sechs eigenen Gärten Ziellänge erreichen und das Tor vor Zeitablauf betreten; Fortschritt gespeichert |
+| Benutzerdefiniert | Kartenwahl, 1/3/5 Früchte, Hindernisse, Power-ups, Randdurchgang, Zeitlimit und Zufallskonfiguration |
+
+Pilz: 5 Sekunden Zeitstopp. Schnecke: 30 Züge langsamer. Stern: 30 Züge doppelte
+Fruchtpunkte. In Abenteuer blockieren Wand-/Körperberührungen die Bewegung;
+Sackgasse oder Zeitablauf beenden die Runde. Die genauen Regeln, Karten und
+eigenen Designwerte stehen unter [Spielregeln](docs/GAMEPLAY.md).
+
+Einstellungen → Steuerung: **Steuerkreuz**, **Zeigerbewegung** oder **Zeiger folgen**.
+Der letzte Modus steuert bei jedem Zug zur Cursorposition und beachtet die
+erlaubten Nachbarzellen. Die Schlange fährt nach Ankunft weiter; lokale Lenkung
+garantiert keinen vollständigen sicheren Weg. Zeiger-Modi brauchen den sichtbaren
+Cursor innerhalb des Spielfelds. Empfindlichkeit 1–5 gilt für relative Zeigerbewegung.
+Menüs bleiben in allen Modi mit dem Steuerkreuz bedienbar.
+
+**OK** bestätigt oder pausiert, **Zurück** navigiert beziehungsweise öffnet die
+Pause. Start/Fortsetzen beginnen mit 3–2–1. Neustart und Verlassen einer laufenden
+Runde benötigen eine Bestätigung. Nach Home oder Fokusverlust bleibt die Runde
+pausiert. Im Browser: Pfeile, Enter und Escape.
+
+Einstellungen → **Bild und Ton**: drei Farben und drei Muster, Vollbild,
+Musikschalter sowie getrennte Musik-/Effektlautstärken. „Ton“ ist der gemeinsame
+Hauptschalter. Musik ist eine eigene synthetische Wiedergabe der gemeinfreien
+Melodie **Greensleeves**; [Herkunft und Nachweis](docs/MUSIC.md). Alle Ressourcen
+bleiben lokal. Im Vollbild verschwinden Titel/Seitenmenü während des Spiels;
+Pause und Game-over bleiben per Remote erreichbar. Im Browser wird zusätzlich
+die Fullscreen-API genutzt, wenn verfügbar.
+
+## Entwickeln und prüfen
+
+Benötigt: Node.js ab 22.18, npm; für die Linux-Paketierung GNU `tar` und `ar`.
 Geprüfte Umgebung: Node 22.21.1 / npm 11.21.1.
 
 ```bash
@@ -30,101 +62,58 @@ npm ci
 npm run dev
 ```
 
-Browser-Vorschau: **http://127.0.0.1:5173**. Änderungen an `src/` und `public/`
-werden neu gebaut; danach den Browser neu laden. Der Server lauscht standardmäßig
-nur lokal und liefert ausschließlich die gebaute App aus.
-In der verwalteten Agent-Umgebung wurde das direkte Binden von Port 5173 mit
-`EPERM` blockiert. Die Browser-Testumgebung konnte denselben Server erfolgreich
-starten. Alternativ lässt sich nach `npm run build` die Datei `dist/index.html`
-direkt öffnen; auch dieser Startweg ist getestet.
-
-`.npmrc` deaktiviert Dependency-Lifecycle-Skripte. Die fest versionierten
-Entwicklungswerkzeuge benötigen sie hier nicht; der Build prüft esbuild praktisch.
-Es werden keine globalen Werkzeuge oder TV-Zugänge eingerichtet.
-
-## Prüfen und paketieren
+Vorschau unter **http://127.0.0.1:5173**; nach Änderungen neu laden. Der Server
+lauscht nur lokal und liefert die gebaute App. In der verwalteten Agent-Umgebung
+war direktes Binden von Port 5173 mit `EPERM` blockiert, innerhalb der Browsertests
+erfolgreich. Nach `npm run build` funktioniert auch `dist/index.html` als Datei-URL.
 
 ```bash
 npm run check
 npm test
 npm run test:browser
-npm run package
 npm run release:prepare
 ```
 
-- `check`: TypeScript, Modulgrenzen, zyklische Imports, JS-Syntax und Manifest.
-- `test`: Node-Verhaltenstests für Spielkern, Richtungspuffer, Countdown, Controller, Speicher und Paketformat.
-- `test:browser`: echte Chromium-/Chrome-Prüfung inklusive lokaler Datei-URLs und Offline-Bedienung.
-- `package`: baut `dist/` und erzeugt `release/de.local.snakeonlg_0.1.0_all.ipk`.
-- `release:prepare`: baut das Paket samt Installationsanleitung, Release Notes und SHA-256-Prüfsummen.
+`check` prüft TypeScript, Modulgrenzen, Importzyklen, JS-Syntax und Manifest.
+Verhaltenstests decken alle Modi, abschließbare Karten, Pause/Timer, Steuerung,
+Musik, Speicher und Paketformat ab. Browsertests prüfen auch echte Audioquellen,
+Vollbild, Offline-Datei-URL und Screenshots unter dem ignorierten `test-results/`.
+Browserpfad bei Bedarf über `BROWSER_EXECUTABLE` setzen; sonst vorhandenes
+Chrome/Chromium oder einen installierten Playwright-Browser nutzen.
 
-Browser-Tests verwenden vorhandenes Chrome/Chromium oder einen installierten
-Playwright-Browser. Alternativer Pfad: Umgebungsvariable `BROWSER_EXECUTABLE`.
-Falls kein Browser vorhanden ist: `npx playwright install chromium`.
-Die Tests erzeugen Bildschirmbilder unter `test-results/classic.png` und
-`test-results/diagnostics.png`. Classic-Timer werden dabei gezielt mit Playwright
-Clock gesteuert; die Browserläufe ersetzen keinen TV-Test.
+`release:prepare` erzeugt `release/de.local.snakeonlg_0.2.0_all.ipk`,
+`INSTALL.md`, `RELEASE_NOTES.md` und `SHA256SUMS`. `npm run package` erzeugt nur
+das IPK. `.npmrc` deaktiviert Dependency-Lifecycle-Skripte; der echte Build prüft
+esbuild. Keine globale Installation oder Runtime-Abhängigkeit erforderlich.
 
-Die Paketierung verwendet Linux-Werkzeuge und erzeugt die standardmäßigen
-IPK-Archive samt webOS-Metadaten. LGs CLI ließ sich hier wegen fehlenden
-npm-Netzzugriffs nicht installieren. Ein Vergleich mit `ares-package` und die
-tatsächliche TV-Installation bleiben offen. Falls eine CLI bereits im PATH steht,
-ist alternativ `npm run package:ares` vorbereitet.
-
-## Auf dem TV prüfen
-
-Das erzeugte `.ipk` im webOS Dev Manager installieren und **Snake on LG** starten.
-Details: [TV-Testplan](docs/TV-TESTPLAN.md).
-
-- Steuerkreuz: Menüauswahl; im Standardmodus absolute Spielrichtung.
-- Optional „Zeigerbewegung“: Zeiger im Spielfeld kurz in die gewünschte Richtung bewegen.
-- OK: Auswahl bestätigen; laufendes Spiel oder Countdown pausieren.
-- Zurück: Unterseite verlassen; im Spiel Pause/Fortsetzen; am Hauptmenü Beenden-Dialog.
-- Browser-Ersatz: Pfeile, Enter und Escape.
-- Home/Fokusverlust hält Runde und Audio an. Rückkehr setzt nicht automatisch fort.
-
-Jede Frucht gibt 10 Punkte und ein Segment. Wände oder der Körper beenden die
-Runde. Direktes Umdrehen ist gesperrt; zwei schnelle gültige Kurven werden in
-Reihenfolge ausgeführt. Start und Fortsetzen beginnen mit 3–2–1. Neustart oder
-Hauptmenü aus einer laufenden Runde benötigen eine Bestätigung.
-
-Unter „Einstellungen“ wechselt OK das Tempo: Leicht (250 ms), Normal (180 ms),
-Schnell (130 ms). Bestwerte bleiben getrennt je Tempo erhalten.
-
-„Steuerung“ wechselt zwischen Steuerkreuz und relativer Zeigerbewegung. Die
-Zeiger-Empfindlichkeit ist in fünf Stufen einstellbar: 1 benötigt größere,
-5 kleinere Bewegungen; Standard 3. Nach Zeiger-Eintritt oder Wiedererscheinen
-setzt die erste Position nur die Ausgangsbasis. Der sichtbare Zeiger muss innerhalb
-des Spielfelds bleiben. Beide Einstellungen werden gespeichert, Menüs bleiben
-mit dem Steuerkreuz bedienbar. Klick auf das Spielfeld pausiert ebenfalls.
-
-Die bisherigen Diagnosefunktionen sind über „TV-Diagnose“ erreichbar; „Zum Spiel“
-oder Zurück im Diagnose-Hauptmenü kehrt zu Classic zurück. Dort stehen auch
-Testton, Geräteinfo, Speicher-Testzähler und die Tasteneventanzeige bereit.
-Bestwerte, Tempo und Stummschaltung werden gemeinsam gespeichert; vorhandene
-P0-Daten werden übernommen. Bei nicht verfügbarem Speicher bleibt die Sitzung spielbar.
-Tatsächliche Firmware, TV-Tastenevents und Persistenz müssen am G4 geprüft werden.
+Die Paketierung verwendet GNU tar/ar. Die offizielle LG-CLI ließ sich hier wegen
+fehlenden npm-Netzzugriffs nicht installieren. CLI-Vergleich und TV-Installation
+bleiben offen; bei separat vorhandener CLI ist `npm run package:ares` vorbereitet.
+Buildziel Chromium 108, Browserprüfungen mit modernem Chrome. Ein Browsererfolg
+belegt keine TV-Framerate oder echte Magic-Remote-Latenz.
 
 ## Orientierung und Weiterarbeit
 
 | Datei | Inhalt |
 | --- | --- |
-| [PROJECT.md](PROJECT.md) | Produktziel, Spielkonzept, Umfang und offene Fragen |
-| [AGENTS.md](AGENTS.md) | Arbeitsregeln und verbindlicher Reviewprozess |
-| [MEMORY.md](MEMORY.md) | Übergabe und konkrete nächste Schritte |
-| [Roadmap](docs/ROADMAP.md) | Status, Abhängigkeiten und Abnahmekriterien |
-| [Architektur](docs/ARCHITECTURE.md) | Module, Schnittstellen und Build |
-| [Recherche](docs/RESEARCH.md) | Plattformquellen und Open-Source-Entscheidung |
-| [Fremdbestandteile](THIRD_PARTY.md) | Abhängigkeiten und Übernahmestatus |
-| [Veröffentlichung](docs/RELEASING.md) | GitHub-Zugang, CI und Release mit IPK |
+| [PROJECT.md](PROJECT.md) | Produktziel, Umfang und Gerät |
+| [AGENTS.md](AGENTS.md) | Arbeitsregeln und verbindliche unabhängige Reviews |
+| [MEMORY.md](MEMORY.md) | Aktueller Stand und nächste Aufgaben |
+| [Roadmap](docs/ROADMAP.md) | Arbeitsstand und Geräteabnahme |
+| [Architektur](docs/ARCHITECTURE.md) | Module, Verträge und Build |
+| [Spielregeln](docs/GAMEPLAY.md) | Modi, Level, Items und belegte Snake-III-Orientierung |
+| [Musik](docs/MUSIC.md) | Gemeinfreies Werk, Bearbeitung und Audioverhalten |
+| [TV-Testplan](docs/TV-TESTPLAN.md) | Offene Hardware-Pflichtfälle |
+| [Fremdbestandteile](THIRD_PARTY.md) | Lizenz-/Herkunftshinweise, auch im IPK |
 
-Die Module unter `src/` bleiben getrennt: reiner Spielkern (`game`), Spielsitzung
-mit Zeitsteuerung (`play`), Eingabe, App-Controller, Canvas, DOM-Menüs, Speicher,
-Audio und Plattform. Die P0-Bewegungsprobe bleibt ein eigenständiges Diagnosemodell.
-`npm run check` prüft erlaubte Importkanten und verbietet zyklische Abhängigkeiten.
-Als Nächstes folgen die Geräteabnahme und P2-Gestaltung/Sound. Das lokale Ergebnis
-ist im [Classic-Prüfprotokoll](docs/test-runs/2026-12-19-classic.md) dokumentiert.
+`game` besitzt Regeln und Kollisionen, `levels` Kartendaten, `play` Countdown und
+Timer, `input` die austauschbaren Eingaben. Canvas, DOM-Menüs, Audio, Speicher
+und Plattformzugriff liegen in eigenen Modulen. Ein geteilter Kern bedient alle
+drei Modi; automatisch geprüfte Importkanten erhalten die Modularität.
+Die bisherige „TV-Diagnose“ bleibt mit Testton, Geräteinfo, Speicher und
+Tasteneventanzeige erreichbar. Speicherformat v2 ergänzt alte Profile um Defaults
+und übernimmt ursprüngliche Diagnose-v1-Werte.
 
-Lokales Git-Repository auf `main`, derzeit ohne Remote. Eigener Code unter MIT;
-Lizenztext und Fremdhinweise werden im IPK mitgeliefert. Keine Spielquelltexte
-oder Assets aus anderen Snake-Projekten übernommen.
+Nächste Schritte: echte Geräteabnahme und öffentliche Veröffentlichung bei
+verfügbarem GitHub-Zugang. Das aktuelle lokale Ergebnis steht im
+[Prüfprotokoll 0.2.0](docs/test-runs/2026-12-19-garden.md).

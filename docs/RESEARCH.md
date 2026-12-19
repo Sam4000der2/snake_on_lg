@@ -1,5 +1,31 @@
 # Recherche und Quellen
 
+## Ergänzung 0.2.0 vom 19.12.2026
+
+Die Nutzeranforderung umfasst jetzt ausdrücklich drei Modi, Snake-III-Charme,
+Items/Level, gemeinfreie Musik, Vollbild und direktes Cursor-Folgen.
+[GAMEPLAY.md](GAMEPLAY.md) hält belegte Grundmechaniken und eigene Zahlen/Karten
+getrennt fest. [MobyGames](https://www.mobygames.com/game/247722/snake-iii/)
+beschreibt Classic/Custom/Adventure, Custom-Optionen und Abenteuer mit Ziel-Länge,
+Tor, Zeit und Verlust bei Sackgasse/Zeitablauf.
+[Giocattoleria, 01.12.2008](https://www.giocattoleria.it/articoli-bambino/giochi-cellulare-online/giochi-nokia/gioco-per-cellulare-nokia-snake-iii.html)
+nennt den zeitstoppenden Pilz und bunte wählbare Schlangendesigns. Originaldetails
+zu Selbstbiss/Schrumpfung, alle Itemtypen und exakte Karten sind nicht verifiziert.
+
+Musik: [Mutopia 1265](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1265)
+führt Greensleeves ausdrücklich als Public Domain. Die
+[Lizenzseite](https://www.mutopiaproject.org/legal.html) erläutert die freie
+Änderung/Aufführung/Aufnahme. Das Spiel erzeugt eine eigene vereinfachte Fassung
+der gemeinfreien Traditionsmelodie; keine fremde Aufnahme übernommen.
+Provenienz: [MUSIC.md](MUSIC.md) und THIRD_PARTY.md. Download per lokalem curl
+scheiterte weiter an DNS; die Webseiten/Notensatzanzeige wurden über Recherchetool geprüft.
+
+[MDN requestFullscreen](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen)
+dokumentiert Nutzeraktivierung und mögliche Ablehnung. Das große Spielfeldlayout
+funktioniert auch ohne freigegebene Browser-Fullscreen-API. Echte TV-Abnahme offen.
+
+Die folgenden Abschnitte dokumentieren die ursprüngliche Planung und 0.1.0-Recherche.
+
 Recherchetag: **18.12.2026**. Aussagen beziehen sich auf die verlinkten Seiten;
 die installierte Firmware des Nutzergeräts wurde nicht ausgelesen.
 Ergänzung **19.12.2026** zu Zeigersteuerung und öffentlicher Ausgabe:

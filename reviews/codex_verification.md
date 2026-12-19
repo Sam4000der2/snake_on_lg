@@ -1,77 +1,95 @@
-# Unabhängige Auftragsverifikation – Classic und Release-Vorbereitung
+# Unabhängige Auftragsverifikation – Garten 0.2.0
 
-Datum: 19.12.2026. Zweiter Review nach Korrektur. Ergebnis: **0 Findings**
-im lokal prüfbaren Umfang. Externe Veröffentlichung und TV-Abnahme bleiben offen.
-Prüfstand: aktuelle uncommitted changes auf Basis von `6529876`, einschließlich
-Zeigersteuerung, MIT-Lizenz, Release-Skript und GitHub-Workflow. Der aktuelle
-Code-Review-Bericht wurde nicht gelesen. Dies ersetzt den früheren P0-Bericht.
+Datum: 19.12.2026. Reviewer: `garden_verification`.
+Basis: `4b8c060`; zweiter vollständiger Durchgang auf dem korrigierten
+staged/unstaged Stand einschließlich der zusätzlichen Fullscreen-No-op-Härtung.
+**Ergebnis: 0 Findings im lokal verifizierbaren Umfang.**
 
-## Vorheriger Befund geschlossen
+Der andere aktuelle Reviewbericht wurde nicht gelesen. Frühere abgebrochene
+Versuche zählen nicht; die unten aufgeführten finalen Prüfungen wurden in
+diesem erfolgreichen Durchgang tatsächlich erneut ausgeführt.
 
-`src/render/index.ts:79` wählt den Countdown-Hinweis jetzt anhand von
-`saved.controlMode`. Der ehemalige falsche Steuerkreuz-Hinweis im Zeigermodus
-ist behoben. Unabhängige direkte Prüfung mit Canvas-Testdouble und strikten
-Assertions auf die aufgezeichneten `fillText`-Werte:
+## Vorherige Findings geschlossen
 
-- `pointer` → `3` / „Zeigerbewegung lenkt. Gleich geht es los.“
-- `dpad` → `3` / „Steuerkreuz lenkt. Gleich geht es los.“
+1. **Verspäteter Musikstart nach Game-over/Sieg:** Terminal-Cues erhöhen jetzt
+   die Generation vor dem frühen Rücksprung und entwerten ausstehende Starts.
+   Nach einer späten Audiofreigabe entstehen weder Musikloop noch Countdown.
+   Der Controller lässt den späten Countdown nur während `ready` zu.
+   Eigene direkte Assertion mit verzögertem Resume: nach Terminal-Cue **0**
+   Musikstarts und suspendierter Context. Die Regressionstests decken Verlust
+   und Sieg sowie verspätete Fehler gegenüber einer neueren Anfrage ab.
+2. **Überholte Vollbildwahl:** `desired`, Revision und abgearbeitete Revision
+   bestimmen das letzte Ziel; native Übergänge werden seriell abgeschlossen.
+   Die zusätzliche Schleife erfasst auch eine noch ausstehende Folgeanfrage
+   nach einem bereits synchron erledigten No-op. Eigene direkte Assertion:
+   verzögerter Einstieg gefolgt von Ausschalten endet ohne native Vollansicht;
+   die erste native Anfrage erfolgt weiterhin synchron zur Nutzeraktion.
+   Tests prüfen beide No-op-Richtungen und einen dritten Wechsel während
+   laufendem Ein-/Ausstieg. Veraltete Controller-Meldungen sind über `displayRun` gesperrt.
 
-Start und Fortsetzen verwenden denselben `ready`-Zeichenzweig. Die Korrektur
-ändert ausschließlich den Hinweis; Eingaberegeln und Zeitsteuerung sind unverändert.
-Den gesamten Nutzerauftrag und die dokumentierten Grenzen nochmals abgeglichen;
-kein weiterer lokal reproduzierbarer Befund.
-
-## Abgleich mit dem Auftrag
+## Abgleich mit dem Nutzerauftrag
 
 | Anforderung | Verifizierter Stand |
 | --- | --- |
-| Konkretes Zielgerät und Offline-Paket | OLED55G49LS dokumentiert, FHD-Manifest und Chrome-108-Buildziel; vollständiges IPK vorhanden, echte Installation weiterhin offen |
-| Erste Classic-Runde | Früchte, Wachstum, Score/Bestwerte, Wand-/Körperkollision, voller Spielplan, Countdown, Pause und Neustart implementiert und lokal geprüft |
-| Modulare Fortsetzbarkeit | DOM-freier `game`-Kern und getrennte `play`-Sitzung; explizite Ports, öffentliche Modulzugänge und automatisch geprüfte Importkanten; PROJECT/AGENTS/MEMORY/Roadmap vorhanden |
-| Fernbedienung | Steuerkreuz, OK, Zurück, Menüfokus, Wiederholungsregeln, Klick-Deduplizierung und Hintergrundpause geprüft |
-| Zeigersteuerung | Relative Bewegung und Quellenfilter, fünf gespeicherte Empfindlichkeiten, skalierte Koordinaten und Cursor-/Pause-Reset geprüft; Countdown-Hinweis folgt jetzt der gewählten Steuerung |
-| Snake-III-Bezug und Fremdcode | Eigenständige Classic-Basis; gestalterische Ausarbeitung und Adventure ausdrücklich spätere Etappen; keine Originalassets oder fremden Spielquelltexte übernommen |
-| Vibe Coding und Lizenz | Hinweis in README, Installationsanleitung und Release Notes; MIT-Lizenz und Fremdhinweise im TV-Paket |
-| GitHub und fertiges Release | IPK, Anleitung, Release Notes, Prüfsummen und CI vorbereitet; tatsächliche Veröffentlichung wegen API-Zugangssperre weiterhin unerledigt, kein Remote konfiguriert |
+| LG OLED55G49LS, Offline-IPK, Remote | Konkretes Gerät/FHD/Chrome-108-Buildziel dokumentiert; lokales Paket vorhanden, Remote-/Lebenszyklusregressionen bestanden; echte TV-Installation offen |
+| Drei Spielmodi | Gemeinsamer Kern für Classic, Abenteuer und Custom; Menüauswahl, eigene Bestwerte und persistente Custom-Regeln geprüft |
+| Abenteuer, Items und Level | Sechs verbundene eigene Gärten, legale Abschlüsse im Zeitbudget, Ziellänge/Tor/Timer, Zeitstopp/Slow/Bonus, Fortschritt, Scoreübernahme und Neustart derselben Karte geprüft |
+| Steuerungswahl | D-pad, relative Bewegung mit gespeicherter Empfindlichkeit und direktes Cursor-Folgen über legale Nachbarzellen; Quellenfilter, Skalierung und Zielreset geprüft |
+| Schlangendesign/Charme | Heller Garten, plastische Schlange, drei Farben/drei Muster, Früchte, Schatten und Animationen; Designwahl/Persistenz und Screenshots geprüft |
+| Musik und Effekte | Gemeinfreie Greensleeves-Melodie neu synthetisiert, getrennte Pegel/Master-Mute, echte Browserquellen und Suspendierung; Terminal-Race geschlossen |
+| Vollbild | Großes Spielfeld ohne Seitenmenü während der Runde, erreichbare Pause, API-Fallback und zuletzt gewählte Einstellung einschließlich Race-/No-op-Fällen geprüft |
+| Modularität/Fortsetzung | DOM-freier Kern, getrennte Level-/Sitzungs-/Input-/Renderer-/Audio-/Plattformmodule, explizite Ports und automatisch geprüfte Importkanten; PROJECT/AGENTS/MEMORY und Spielregeln vorhanden |
+| Veröffentlichung/Herkunft | Vibe-Coding-Hinweis, MIT und Musikherkunft in Dokumenten/Paket; fertige lokale Release-Dateien und CI vorbereitet. Tatsächlicher GitHub-Release bleibt wegen externer Zugriffssperre offen |
 
-## Unabhängig ausgeführte Prüfungen
+Die Beschreibung von Snake III belegt die Grundmodi/Mechaniken. Eigene Karten,
+Zahlen und die Auslegung toleranter Abenteuer-Kollisionen sind ausdrücklich
+ausgewiesen. Ein vollständiger Original-Nachbau, 3D-Kamera oder Bluetooth-Modi
+werden nicht als implementiert ausgegeben.
 
-Alle `dist/` und `release/` verändernden Prüfungen nacheinander ausgeführt.
-Die vollständigen Prüfungen der folgenden Tabelle hat dieser Reviewer im ersten
-Review dieser Arbeitseinheit unabhängig ausgeführt. Danach wurde ausschließlich
-der genannte Countdown-Text korrigiert. Im zweiten Review wurden beide Textzweige
-direkt geprüft, die aktuellen Prüfsummen erneut kontrolliert und beide
-Whitespace-Prüfungen erneut ausgeführt; die 44/9-Läufe wurden nicht unnötig wiederholt.
+## Unabhängig ausgeführte finale Prüfungen
+
+Alle `dist/` und `release/` verändernden Prüfungen wurden einzeln und
+nacheinander auf dem korrigierten finalen Stand ausgeführt.
 
 | Prüfung | Ergebnis |
 | --- | --- |
 | `npm run check` | Typecheck, Modulgrenzen, Importzyklen, JS-Syntax und Manifest erfolgreich |
-| `npm test` | **44 von 44** Verhaltenstests bestanden; unter anderem Spielregeln, Puffer, Zeit/Pause, Speicher/Migration, Zeiger und deterministisches IPK mit vollständigem Lizenztext |
-| `npm run test:browser` | **9 von 9** Abläufen bestanden; komplette Runde, Bestwert/Reload, Menü-/Dialognavigation, Pointer-Einstellungen, Quellenfilter, Cursor-Reentry, Offline-Datei-URL und P0-Regressionen |
-| `npm run release:prepare` | IPK 0.1.0, INSTALL.md, RELEASE_NOTES.md und SHA256SUMS erfolgreich neu erzeugt |
-| `sha256sum --check SHA256SUMS` | Alle drei enthaltenen Nutzdateien erfolgreich geprüft; nach korrigiertem Release-Build erneut bestätigt |
-| Dokumentationsprüfung | 14 Markdown-Dokumente außerhalb der Reviewberichte, 44 lokale Links sowie UTF-8/LF/abschließender Zeilenumbruch ohne Fehler |
-| Workflow-Prüfung | YAML erfolgreich geparst; Lesezugriff im Prüfjob und gesonderte Schreibrechte im Release-Job bestätigt; keine Cloud-Ausführung |
-| `git diff --cached --check` | Erfolgreich |
-| `git diff --check` | Erfolgreich, auch nach Korrektur |
-| `git remote -v` | Keine Remotes; Projekt bisher nicht auf GitHub veröffentlicht |
+| `npm test` | **65 von 65** Verhaltenstests bestanden, einschließlich aller sechs Levelabschlüsse, Timer/Items/Fortschritt und vier neuer Race-/No-op-Regressionen |
+| `npm run test:browser` | **13 von 13** Abläufen bestanden: komplette Classic-Runde, bestehende P0-/Remote-/Blur-Fälle, Design/Persistenz, Follow, Modi, Vollbildlayout, echte Audioquellen und Offline-Datei-URL |
+| `npm run release:prepare` | IPK 0.2.0, Anleitung, Release Notes und SHA256SUMS frisch erzeugt |
+| `sha256sum --check SHA256SUMS` | Alle drei Nutzdateien erfolgreich geprüft |
+| Eigene Python-IPK-Auswertung | 3 ar-Mitglieder, 7 App-Dateien plus packageinfo; alle App-Dateien bytegleich zu finalem `dist`, Metadaten/App-ID/FHD/Version 0.2.0 und Epoch-Zeitstempel korrekt |
+| Paketierte Hinweise | Vollständige MIT-Lizenz und Musikherkunft/PD-Hinweis bytegleich zu Repository-Quellen; Anleitung und Release Notes ebenfalls bytegleich zu Quelldokumenten |
+| Eigene direkte Race-Prüfung | Kein verspäteter Terminal-Musikstart; letzter Fullscreen-Wunsch wird eingehalten, erste native Anfrage synchron zur Nutzeraktion |
+| Dokumentation | 18 Markdown-Dateien außerhalb der Reviews, 52 lokale Links, UTF-8/LF/abschließender Zeilenumbruch ohne Fehler |
+| Workflow | YAML geparst, Prüfjob mit Leserechten und abhängiger Release-Job mit Schreibrechten; Pre-release-Flag bestätigt, kein Cloud-Lauf |
+| Whitespace | `git diff --cached --check` und `git diff --check` erfolgreich |
+| GitHub-Stand | `git remote -v` leer; keine öffentliche Veröffentlichung durch diesen Lauf verifiziert |
 
-## Grenzen
+Classic-, Vollbild- und Abenteuer-Screenshots wurden im Rahmen des vollständigen
+eigenen Browserprüfumfangs visuell geprüft. Der finale Browserlauf erzeugte diese
+erneut. Die tatsächliche TV-Hörbarkeit oder Framerate wird daraus nicht abgeleitet.
 
-Kein Zugriff auf den tatsächlichen LG-TV, kein Dev-Manager-Installations-/Update-
-Nachweis, kein Chromium-108-Laufzeitnachweis, keine echte Remote-Latenz-/Framerate-
-Messung und kein Vergleich mit der offiziellen LG-Paketierungs-CLI. Moderne
-Chrome-Browserläufe und Simulation der Cursorereignisse ersetzen diese Abnahme
-nicht. P2-Grafik/Spiel-Sounds und P3-Adventure bleiben geplant.
+Musikquellen wurden unabhängig aufgerufen: [Mutopia 1265](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1265)
+bezeichnet den datierten Notensatz als Public Domain; die
+[Mutopia-Lizenzseite](https://www.mutopiaproject.org/legal.html) erläutert freie
+Änderung, Aufführung und Aufnahme. Die App importiert keine fremde Audioaufnahme.
 
-Die in der Elternaufgabe protokollierte GitHub-Netz-/Authentifizierungssperre
-wurde hier nicht erneut abgefragt. GitHub-Repository, öffentlicher Pre-release,
-Cloud-CI und erneut heruntergeladene öffentliche Assets konnten deshalb nicht
-verifiziert werden. Diese externen Anforderungen bleiben offen; der Bericht
-bestätigt ausschließlich lokale Implementierung und Release-Vorbereitung.
+## Grenzen und Abschluss
 
-Dieser Reviewer änderte nur diesen Bericht als Projektdatei; Prüfungen erzeugten
-ausschließlich ignorierte Build-/Release-/Browserartefakte.
-Die anschließenden Abschlussnotizen in MEMORY/Roadmap/Prüfprotokoll dürfen den
-tatsächlich erreichten Reviewstatus dokumentieren; sie dürfen Veröffentlichung
-oder Geräteabnahme weiterhin nicht als erledigt darstellen.
+Keine echte LG-Installation/Update, keine Messung der Remote-Latenz/TV-Framerate,
+keine abgehörte TV-Musik, kein Chromium-108-Laufzeitnachweis und kein offizieller
+CLI-Vergleich. Moderne Chrome-Tests und simulierte Cursor-/Lifecycle-Ereignisse
+ersetzen die Geräteabnahme nicht. Exakte Original-Selbstbiss-/Schrumpfdetails,
+vollständige Itemliste und Originalkarten sind unbestätigt; eigene Auslegungen
+sind ausdrücklich dokumentiert.
+
+GitHub-Netz-/Authentifizierungssperre wurde hier nicht erneut abgefragt.
+Repository, Cloud-CI und öffentliche Release-Assets bleiben unerledigt. Dieser
+Reviewer hat nur diesen Bericht als Projektdatei geschrieben, keine
+Implementierung geändert und nichts committed oder veröffentlicht.
+
+Nach beiden erfolgreichen unabhängigen Reports dürfen die Abschlussnotizen in
+MEMORY/Roadmap/Prüfprotokoll den tatsächlich erreichten Status bestätigen.
+Geräteabnahme und öffentliche Veröffentlichung dürfen dabei weiterhin nicht
+als erledigt dargestellt werden.

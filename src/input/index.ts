@@ -1,8 +1,10 @@
-import type { Direction } from '../game/index.ts';
+import type { Cell, Direction } from '../game/index.ts';
+export { followTarget } from './follow.ts';
 export { createTurnBuffer } from './turn-buffer.ts';
 export { createPointerSteering, attachPointer } from './pointer.ts';
 
 export type InputAction =
+  | { readonly kind: 'target'; readonly position: Cell | null }
   | { readonly kind: 'direction'; readonly direction: Direction; readonly repeat?: boolean; readonly source?: 'pointer' }
   | { readonly kind: 'confirm' }
   | { readonly kind: 'back' };
