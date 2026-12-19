@@ -16,6 +16,7 @@ export async function buildApp() {
   for (const file of ['index.html', 'styles.css', 'appinfo.json']) await copyFile(join(projectRoot, 'public', file), join(dist, file));
   await writeFile(join(dist, 'assets/icon.png'), makeIcon());
   await copyFile(join(projectRoot, 'THIRD_PARTY.md'), join(dist, 'THIRD_PARTY.txt'));
+  await copyFile(join(projectRoot, 'LICENSE'), join(dist, 'LICENSE.txt'));
   await build({
     entryPoints: [join(projectRoot, 'src/main.ts')], outfile: join(dist, 'app.js'),
     bundle: true, format: 'iife', target: 'chrome108', platform: 'browser',

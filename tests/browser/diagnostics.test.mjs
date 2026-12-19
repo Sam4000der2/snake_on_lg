@@ -27,6 +27,7 @@ async function openPage(target = url) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(target);
+  await page.getByRole('button', { name: 'TV-Diagnose', exact: true }).click();
   await page.getByRole('button', { name: 'Bewegungsprobe starten' }).waitFor();
   return { page, errors };
 }
@@ -81,6 +82,7 @@ test('storage survives reload, audio controls work and all menu content fits FHD
     await page.getByRole('button', { name: 'Testwert speichern (+1)', exact: true }).click();
     assert.match(await page.locator('#panel-detail').innerText(), /Testzähler: 1/);
     await page.reload();
+    await page.getByRole('button', { name: 'TV-Diagnose', exact: true }).click();
     await page.getByRole('button', { name: 'Speicher prüfen' }).click();
     assert.match(await page.locator('#panel-detail').innerText(), /Testzähler: 1/);
     await page.getByRole('button', { name: 'Zurück zum Menü' }).click();

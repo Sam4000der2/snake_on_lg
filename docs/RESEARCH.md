@@ -2,6 +2,21 @@
 
 Recherchetag: **18.12.2026**. Aussagen beziehen sich auf die verlinkten Seiten;
 die installierte Firmware des Nutzergeräts wurde nicht ausgelesen.
+Ergänzung **19.12.2026** zu Zeigersteuerung und öffentlicher Ausgabe:
+
+- LG beschreibt Zeiger-/5-Wege-Modus der [Magic Remote](https://webostv.developer.lge.com/develop/guides/magic-remote)
+  und die Cursorereignisse unter [System UI Visibility](https://webostv.developer.lge.com/develop/guides/system-ui-visibility)
+  sowie [webOS Events](https://webostv.developer.lge.com/develop/references/webos-event).
+  Der Adapter verwendet relative Mauskoordinaten und setzt seine Basis bei
+  `cursorStateChange` beziehungsweise `webOSMouse` zurück. Die Schwellen sind
+  eigene Startwerte; die Funktion auf dem konkreten Gerät bleibt ungeprüft.
+- [GitHub CLI release create](https://cli.github.com/manual/gh_release_create)
+  dokumentiert Asset-Uploads, `--verify-tag`, `--notes-file` und `--prerelease`.
+  Unser erster Release bleibt bis zur Geräteabnahme ein Pre-release.
+- Die offiziellen READMEs von [checkout](https://github.com/actions/checkout),
+  [setup-node](https://github.com/actions/setup-node) und
+  [upload-artifact](https://github.com/actions/upload-artifact) wurden für den
+  vorbereiteten Workflow konsultiert. Noch kein Cloud-Lauf oder öffentlicher Release.
 
 ## Zielgerät und webOS
 
@@ -88,3 +103,10 @@ online gesichtet. Kein Kandidat wurde geklont, installiert oder ausgeführt.
 - Eigener Beenden-Dialog mit `window.close()` gemäß
   [LG Back Button](https://webostv.developer.lge.com/develop/guides/back-button) gewählt;
   der SDK-gestützte `webOS.platformBack()`-Weg wird aktuell nicht benötigt.
+
+### Classic 0.1.0
+
+Der Rasterkern wurde eigenständig implementiert und mit deterministisch
+injiziertem Zufall getestet. Es wurden weiterhin keine fremden Spielquelltexte
+oder Assets übernommen und keine neuen Bibliotheken ergänzt. `game` und `play`
+sind ohne DOM ausführbar; die vorhandenen Plattformadapter werden weiter genutzt.

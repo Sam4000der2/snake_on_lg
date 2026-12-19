@@ -18,7 +18,8 @@ Die Werkzeuglizenzen liegen in den installierten npm-Paketen. Sie werden nicht a
 TV-Laufzeit mitgeliefert. Dieses Dokument wird als `THIRD_PARTY.txt` im Build gebündelt.
 
 Vergleich und Lizenzbeobachtungen: [docs/RESEARCH.md](docs/RESEARCH.md).
-Für eigenen Code ist MIT vorgeschlagen; eine Projektlizenz ist noch nicht festgelegt.
+Eigener Code steht unter der MIT-Lizenz in `LICENSE`; der Build enthält den
+vollständigen Text als `LICENSE.txt` neben diesem Fremdhinweis.
 
 Bei einer späteren Übernahme pro Bestandteil festhalten:
 

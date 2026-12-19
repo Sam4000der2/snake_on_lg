@@ -1,5 +1,5 @@
-export type Direction = 'up' | 'down' | 'left' | 'right';
-export interface Cell { readonly x: number; readonly y: number }
+import type { Cell, Direction } from '../game/index.ts';
+export type { Cell, Direction } from '../game/index.ts';
 export interface ProbeState {
   readonly direction: Direction;
   readonly trail: readonly Cell[];

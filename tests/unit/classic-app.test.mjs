@@ -1,0 +1,152 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createClassicApp } from '../../src/app/index.ts';
+import { defaultData, createStorage } from '../../src/storage/index.ts';
+
+function fixture(overrides = {}) {
+  let selected = 'start';
+  let saved = defaultData();
+  const calls = { resets: 0, cleared: 0, stops: 0, diagnostics: 0, exits: 0, writes: 0 };
+  const ports = {
+    view: { update() {}, moveFocus() {}, selectedCommand: () => selected },
+    drawing: { drawGame() {} },
+    storage: {
+      load: () => ({ data: saved, ok: true, message: 'loaded' }),
+      save: value => { saved = value; calls.writes++; return { data: value, ok: true, message: 'saved' }; },
+    },
+    audio: { beep: async () => 'tone', stop: () => { calls.stops++; } },
+    platform: { info: () => ({ environment: 'test', userAgent: 'test', viewport: '1920 × 1080' }), requestExit: () => { calls.exits++; return 'exit requested'; } },
+    random: () => 277.25 / 536,
+    resetTiming: () => { calls.resets++; },
+    clearInput: () => { calls.cleared++; },
+    openDiagnostics: () => { calls.diagnostics++; },
+    ...overrides,
+  };
+  return { app: createClassicApp(ports), calls, select: value => { selected = value; }, ports };
+}
+function advance(app, milliseconds) {
+  for (let remaining = milliseconds; remaining > 0; remaining -= Math.min(20, remaining)) app.frame(Math.min(20, remaining));
+}
+test('a complete Classic round counts down, eats, saves a record, ends and restarts', () => {
+  const { app, calls } = fixture();
+  app.input({ kind: 'confirm' });
+  assert.equal(app.snapshot().round.phase, 'ready');
+  advance(app, 3000);
+  assert.equal(app.snapshot().round.phase, 'playing');
+  advance(app, 180);
+  assert.equal(app.snapshot().round.game.score, 10);
+  assert.equal(app.snapshot().round.game.snake.length, 5);
+  assert.equal(app.snapshot().saved.highScores.normal, 10);
+  assert.equal(calls.writes, 1);
+  advance(app, 3600);
+  assert.equal(app.snapshot().round.phase, 'over');
+  assert.equal(app.snapshot().round.game.collision, 'wall');
+  app.command('start');
+  assert.equal(app.snapshot().round.phase, 'ready');
+  assert.equal(app.snapshot().round.game.score, 0);
+  assert.equal(app.snapshot().saved.highScores.normal, 10);
+});
+test('Home and restart require an explicit discard confirmation while a round is live', () => {
+  const { app } = fixture();
+  app.command('start'); advance(app, 3000);
+  app.command('home');
+  assert.equal(app.snapshot().route, 'discard');
+  assert.equal(app.snapshot().pending, 'home');
+  app.input({ kind: 'back' });
+  assert.equal(app.snapshot().route, 'game');
+  assert.equal(app.snapshot().round.phase, 'paused');
+  app.command('restart');
+  assert.equal(app.snapshot().pending, 'restart');
+  app.command('confirmDiscard');
+  assert.equal(app.snapshot().round.phase, 'ready');
+  app.command('home'); app.command('confirmDiscard');
+  assert.equal(app.snapshot().route, 'home');
+  assert.equal(app.snapshot().round.phase, 'idle');
+});
+test('backgrounding clears a queued turn and resumes through a fresh countdown only', () => {
+  const { app, calls } = fixture();
+  app.command('start'); advance(app, 3000);
+  app.input({ kind: 'direction', direction: 'up' });
+  app.frame(100);
+  app.inactive('blur');
+  const previous = app.snapshot().round.game;
+  advance(app, 200);
+  assert.equal(app.snapshot().round.phase, 'paused');
+  assert.deepEqual(app.snapshot().round.game, previous);
+  assert.ok(calls.cleared > 0);
+  app.input({ kind: 'back' });
+  assert.equal(app.snapshot().round.phase, 'ready');
+  advance(app, 3000);
+  app.frame(80);
+  assert.deepEqual(app.snapshot().round.game, previous);
+  app.frame(100);
+  assert.equal(app.snapshot().round.game.direction, 'right');
+});
+test('settings select independent speeds and best scores and stay out of an active round', () => {
+  const { app } = fixture();
+  app.command('settings');
+  app.command('difficulty');
+  assert.equal(app.snapshot().saved.difficulty, 'fast');
+  app.command('mute');
+  assert.equal(app.snapshot().saved.muted, true);
+  app.command('home'); app.command('start'); advance(app, 3000); advance(app, 130);
+  assert.equal(app.snapshot().saved.highScores.fast, 10);
+  assert.equal(app.snapshot().saved.highScores.normal, 0);
+  app.command('settings'); app.command('difficulty');
+  assert.equal(app.snapshot().route, 'game');
+  assert.equal(app.snapshot().saved.difficulty, 'fast');
+});
+test('diagnostics and exit are explicit menu actions and never discard a running round silently', () => {
+  const { app, calls } = fixture();
+  app.command('confirmExit');
+  assert.equal(calls.exits, 0);
+  app.command('diagnostics');
+  assert.equal(calls.diagnostics, 1);
+  app.activate(); app.input({ kind: 'back' });
+  assert.equal(app.snapshot().route, 'exit');
+  app.command('cancel'); assert.equal(app.snapshot().route, 'home');
+  app.command('exit'); app.command('confirmExit');
+  assert.equal(calls.exits, 1);
+  app.command('cancel'); app.command('start'); app.command('diagnostics'); app.command('exit');
+  assert.equal(calls.diagnostics, 1);
+  assert.equal(app.snapshot().route, 'game');
+});
+test('unavailable storage preserves current-session settings and records across diagnostics', () => {
+  const storage = createStorage(() => { throw new Error('Storage disabled'); });
+  const { app } = fixture({ storage });
+  app.command('settings'); app.command('difficulty'); app.command('mute'); app.command('home');
+  app.command('start'); advance(app, 3000); advance(app, 130);
+  assert.equal(app.snapshot().saved.highScores.fast, 10);
+  app.command('home'); app.command('confirmDiscard');
+  app.activate();
+  assert.equal(app.snapshot().saved.difficulty, 'fast');
+  assert.equal(app.snapshot().saved.muted, true);
+  assert.equal(app.snapshot().saved.highScores.fast, 10);
+});
+test('selected controls filter gameplay sources while menus keep directional navigation', () => {
+  const { app, ports } = fixture();
+  let menuMoves = 0;
+  ports.view.moveFocus = () => { menuMoves++; };
+  app.command('settings'); app.command('controls'); app.command('sensitivity');
+  assert.equal(app.snapshot().saved.controlMode, 'pointer');
+  assert.equal(app.snapshot().saved.pointerSensitivity, 4);
+  app.input({ kind: 'direction', direction: 'down' });
+  app.input({ kind: 'direction', direction: 'down', source: 'pointer' });
+  assert.equal(menuMoves, 1);
+  app.command('home'); app.command('start'); advance(app, 3000);
+  app.input({ kind: 'direction', direction: 'down' });
+  app.input({ kind: 'direction', direction: 'up', source: 'pointer' });
+  advance(app, 180);
+  assert.equal(app.snapshot().round.game.direction, 'up');
+  app.command('home'); app.command('confirmDiscard'); app.activate();
+  assert.equal(app.snapshot().saved.controlMode, 'pointer');
+  assert.equal(app.snapshot().saved.pointerSensitivity, 4);
+  app.command('settings'); app.command('controls');
+  for (let index = 0; index < 5; index++) app.command('sensitivity');
+  assert.equal(app.snapshot().saved.pointerSensitivity, 4);
+  app.command('home'); app.command('start'); advance(app, 3000);
+  app.input({ kind: 'direction', direction: 'down', source: 'pointer' });
+  app.input({ kind: 'direction', direction: 'up' });
+  advance(app, 180);
+  assert.equal(app.snapshot().round.game.direction, 'up');
+});

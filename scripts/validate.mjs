@@ -1,7 +1,7 @@
 import { readFile, readdir, lstat } from 'node:fs/promises';
 import { join, resolve, relative, isAbsolute } from 'node:path';
 
-export const appFiles = ['app.js', 'appinfo.json', 'index.html', 'styles.css', 'assets/icon.png', 'THIRD_PARTY.txt'];
+export const appFiles = ['app.js', 'appinfo.json', 'index.html', 'styles.css', 'assets/icon.png', 'THIRD_PARTY.txt', 'LICENSE.txt'];
 export function safeRelativePath(value) {
   return typeof value === 'string' && value.length > 0 && !isAbsolute(value) &&
     !value.includes('\\') && !value.includes(':') &&

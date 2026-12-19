@@ -1,40 +1,81 @@
-import { createDiagnosticApp } from './app/index.ts';
+import { createClassicApp, createDiagnosticApp } from './app/index.ts';
 import { createAudio } from './audio/index.ts';
-import { attachInput } from './input/index.ts';
+import { attachInput, attachPointer } from './input/index.ts';
 import { createFrameClock } from './loop/index.ts';
 import { createPlatform } from './platform/index.ts';
 import { createRenderer } from './render/index.ts';
 import { createStorage } from './storage/index.ts';
-import { createUi } from './ui/index.ts';
+import { createClassicUi, createUi } from './ui/index.ts';
 
 declare const __APP_VERSION__: string;
 
 function start(): void {
   const version = document.getElementById('version');
-  if (version) version.textContent = 'P0 · ' + __APP_VERSION__;
+  if (version) version.textContent = 'v' + __APP_VERSION__;
   const canvas = document.getElementById('probe');
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Die Zeichenfläche fehlt.');
   const clock = createFrameClock();
   const platform = createPlatform(window, document);
+  const drawing = createRenderer(canvas);
+  const storage = createStorage(() => window.localStorage);
+  const audio = createAudio(() => new AudioContext());
   let input: ReturnType<typeof attachInput> | undefined;
-  let app: ReturnType<typeof createDiagnosticApp>;
-  const ui = createUi(document, command => {
-    if (!input?.shouldIgnoreClick()) app.command(command);
+  let pointer: ReturnType<typeof attachPointer> | undefined;
+  let mode: 'classic' | 'diagnostics' = 'classic';
+  let classicApp: ReturnType<typeof createClassicApp>;
+  let diagnosticApp: ReturnType<typeof createDiagnosticApp>;
+  const diagnosticUi = createUi(document, command => {
+    if (mode === 'diagnostics' && !input?.shouldIgnoreClick()) diagnosticApp.command(command);
   });
-  const resize = () => ui.resize(window.innerWidth, window.innerHeight);
+  const classicUi = createClassicUi(document, command => {
+    if (mode === 'classic' && !input?.shouldIgnoreClick()) classicApp.command(command);
+  });
+  const resize = () => {
+    diagnosticUi.resize(window.innerWidth, window.innerHeight);
+    pointer?.clear();
+  };
   resize();
   window.addEventListener('resize', resize);
-  app = createDiagnosticApp({
-    view: ui,
-    drawing: createRenderer(canvas),
-    storage: createStorage(() => window.localStorage),
-    audio: createAudio(() => new AudioContext()),
-    platform,
-    resetTiming: () => clock.reset(),
-    clearInput: () => input?.clear(),
+  const active = () => mode === 'classic' ? classicApp : diagnosticApp;
+  const resetTiming = () => { clock.reset(); pointer?.clear(); };
+  const clearInput = () => { input?.clear(); pointer?.clear(); };
+  diagnosticApp = createDiagnosticApp({
+    view: diagnosticUi, drawing, storage, audio, platform, resetTiming, clearInput,
+    onReturn: () => {
+      mode = 'classic';
+      classicUi.invalidate();
+      classicApp.activate();
+    },
   });
-  input = attachInput(document, { action: action => app.input(action), trace: text => app.trace(text) }, () => performance.now());
-  const unsubscribe = platform.subscribeInactive(reason => app.inactive(reason));
+  classicApp = createClassicApp({
+    view: classicUi, drawing, storage, audio, platform, random: Math.random, resetTiming, clearInput,
+    openDiagnostics: () => {
+      mode = 'diagnostics';
+      diagnosticUi.invalidate();
+      diagnosticApp.command('reload');
+      diagnosticApp.command('home');
+      clock.reset();
+    },
+  });
+  input = attachInput(document, {
+    action: action => active().input(action),
+    trace: text => { if (mode === 'diagnostics') diagnosticApp.trace(text); },
+  }, () => performance.now());
+  pointer = attachPointer(canvas, () => {
+    const state = classicApp.snapshot();
+    return {
+      enabled: mode === 'classic' && state.route === 'game' && state.round.phase === 'playing' && state.saved.controlMode === 'pointer',
+      sensitivity: state.saved.pointerSensitivity,
+    };
+  }, direction => classicApp.input({ kind: 'direction', direction, source: 'pointer' }), () => performance.now());
+  const pauseFromPointer = () => {
+    const state = classicApp.snapshot();
+    if (mode === 'classic' && !input?.shouldIgnoreClick() && state.route === 'game' &&
+        (state.round.phase === 'playing' || state.round.phase === 'ready')) classicApp.command('pause');
+  };
+  canvas.addEventListener('click', pauseFromPointer);
+  const unsubscribe = platform.subscribeInactive(reason => active().inactive(reason));
+  const unsubscribePointer = platform.subscribePointerReset(() => pointer?.clear());
   let disposed = false;
   let frameId = 0;
   let samples = 0;
@@ -42,13 +83,14 @@ function start(): void {
   const frame = (timestamp: number) => {
     if (disposed) return;
     const timing = clock.frame(timestamp);
-    if (timing.interrupted) app.inactive('Längere Bildunterbrechung');
-    app.frame(timing.elapsedMs);
+    if (timing.interrupted) active().inactive('Längere Bildunterbrechung');
+    active().frame(timing.elapsedMs);
+    pointer?.sync();
     if (!document.hidden) {
       sampleStarted ??= timestamp;
       samples++;
       if (timestamp - sampleStarted >= 1000) {
-        app.reportFps(samples * 1000 / (timestamp - sampleStarted));
+        if (mode === 'diagnostics') diagnosticApp.reportFps(samples * 1000 / (timestamp - sampleStarted));
         sampleStarted = timestamp;
         samples = 0;
       }
@@ -61,14 +103,18 @@ function start(): void {
   frameId = window.requestAnimationFrame(frame);
   window.addEventListener('pagehide', event => {
     if (event.persisted) {
-      app.inactive('Seite im Hintergrund');
+      active().inactive('Seite im Hintergrund');
       return;
     }
     disposed = true;
     window.cancelAnimationFrame(frameId);
     input?.dispose();
+    pointer?.dispose();
+    canvas.removeEventListener('click', pauseFromPointer);
     unsubscribe();
-    app.dispose();
+    unsubscribePointer();
+    classicApp.dispose();
+    diagnosticApp.dispose();
     window.removeEventListener('resize', resize);
   });
 }

@@ -1,7 +1,9 @@
-import type { Direction } from '../probe/index.ts';
+import type { Direction } from '../game/index.ts';
+export { createTurnBuffer } from './turn-buffer.ts';
+export { createPointerSteering, attachPointer } from './pointer.ts';
 
 export type InputAction =
-  | { readonly kind: 'direction'; readonly direction: Direction }
+  | { readonly kind: 'direction'; readonly direction: Direction; readonly repeat?: boolean; readonly source?: 'pointer' }
   | { readonly kind: 'confirm' }
   | { readonly kind: 'back' };
 export interface KeyData {
@@ -44,7 +46,7 @@ export function createInputGate() {
       held.add(key);
       if (repeated && action.kind !== 'direction') return null;
       if (action.kind === 'confirm') lastConfirmEventAt = at;
-      return action;
+      return action.kind === 'direction' && repeated ? { ...action, repeat: true } : action;
     },
     keyUp(event: KeyData, at: number): void {
       const action = normalizeKey(event);

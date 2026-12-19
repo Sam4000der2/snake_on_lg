@@ -4,10 +4,12 @@ import type { PlatformInfo, PlatformPort } from '../platform/index.ts';
 import { createProbe, PROBE_INTERVAL_MS, stepProbe } from '../probe/index.ts';
 import type { Direction, ProbeState } from '../probe/index.ts';
 import type { SavedData, StoragePort } from '../storage/index.ts';
+export { createClassicApp } from './classic.ts';
+export type { ClassicSnapshot, ClassicCommand, ClassicViewPort, ClassicDrawingPort } from './classic.ts';
 
 export type Route = 'home' | 'motion' | 'storage' | 'audio' | 'info' | 'exit';
 export type UiCommand = 'start' | 'pause' | 'resume' | 'home' | 'storage' |
-  'save' | 'reload' | 'audio' | 'beep' | 'mute' | 'info' | 'exit' | 'confirmExit';
+  'save' | 'reload' | 'audio' | 'beep' | 'mute' | 'info' | 'exit' | 'confirmExit' | 'classic';
 export interface DiagnosticSnapshot {
   readonly route: Route;
   readonly running: boolean;
@@ -18,6 +20,7 @@ export interface DiagnosticSnapshot {
   readonly events: readonly string[];
   readonly platform: PlatformInfo;
   readonly fps: number;
+  readonly canReturn: boolean;
 }
 export interface ViewPort {
   update(snapshot: DiagnosticSnapshot): void;
@@ -35,6 +38,7 @@ export interface DiagnosticDependencies {
   readonly platform: PlatformPort;
   readonly resetTiming: () => void;
   readonly clearInput: () => void;
+  readonly onReturn?: () => void;
 }
 export function createDiagnosticApp(ports: DiagnosticDependencies) {
   const initial = ports.storage.load();
@@ -42,7 +46,7 @@ export function createDiagnosticApp(ports: DiagnosticDependencies) {
     route: 'home', running: false, message: 'Bereit für die erste TV-Probe.',
     saved: initial.data, storageMessage: initial.message,
     audioMessage: 'OK auf „Testton“ gibt Audio frei.',
-    events: [], platform: ports.platform.info(), fps: 0,
+    events: [], platform: ports.platform.info(), fps: 0, canReturn: Boolean(ports.onReturn),
   };
   let probe = createProbe();
   let accumulatedMs = 0;
@@ -68,6 +72,7 @@ export function createDiagnosticApp(ports: DiagnosticDependencies) {
   };
   const command = (value: UiCommand): void => {
     switch (value) {
+      case 'classic': stop(); ports.onReturn?.(); return;
       case 'start': run(true); return;
       case 'resume': run(false); return;
       case 'pause':
@@ -139,7 +144,7 @@ export function createDiagnosticApp(ports: DiagnosticDependencies) {
           if (selected) command(selected);
         }
       } else {
-        if (state.route === 'home') command('exit');
+        if (state.route === 'home') command(state.canReturn ? 'classic' : 'exit');
         else if (state.route === 'motion') command(state.running ? 'pause' : 'resume');
         else command('home');
       }

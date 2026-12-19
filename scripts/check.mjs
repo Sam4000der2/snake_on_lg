@@ -8,10 +8,10 @@ import { readManifest } from './validate.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const src = join(root, 'src');
 const allowed = {
-  probe: [], loop: [], platform: [], storage: [], audio: [],
-  input: ['probe'], render: ['probe'],
-  app: ['audio', 'input', 'platform', 'probe', 'storage'],
-  ui: ['app'],
+  game: [], settings: [], probe: ['game'], loop: [], platform: [], storage: ['settings'], audio: [],
+  input: ['game', 'settings'], play: ['game', 'input', 'settings'], render: ['probe', 'game', 'app'],
+  app: ['audio', 'game', 'input', 'platform', 'play', 'probe', 'settings', 'storage'],
+  ui: ['app', 'settings'],
 };
 async function walk(directory) {
   const result = [];

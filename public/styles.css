@@ -51,3 +51,10 @@ button:hover { border-color: #d8edae; }
 .diagnostics-label > span:last-child { display: block; }
 #event-log { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 25px; font-family: monospace; font-size: 17px; color: #c4d2be; }
 #event-log li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#game-hud { display: flex; align-items: center; gap: 25px; font-size: 19px; color: #b7c8ac; }
+#game-hud strong { font-size: 30px; color: #ecf1dc; margin-left: 8px; }
+#game-tempo { font-size: 22px; }
+[data-mode="diagnostics"] #game-hud { display: none; }
+[data-mode="classic"] .diagnostics { display: none; }
+[data-mode="classic"] #fps { display: none; }
+[data-mode="classic"] #panel-detail { font-size: 24px; }

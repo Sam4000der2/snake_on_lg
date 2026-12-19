@@ -1,8 +1,8 @@
 # Paketierung und TV-Abnahme
 
 Zielgerät: **LG OLED55G49LS**. Stand: 19.12.2026.
-**Diagnosepaket vorhanden und lokal geprüft; kein TV-Test ausgeführt.**
-Lokale Befunde: [Prüfprotokoll](test-runs/2026-12-19-local.md).
+**Classic-Paket 0.1.0 mit Diagnose vorhanden und lokal geprüft; kein TV-Test ausgeführt.**
+Lokale Befunde: [Classic](test-runs/2026-12-19-classic.md), [frühere P0-Probe](test-runs/2026-12-19-local.md).
 
 ## Vorbereitung
 
@@ -29,7 +29,7 @@ npm run build
 npm run package
 ```
 
-Der letzte Befehl erzeugt `release/de.local.snakeonlg_0.0.1_all.ipk` aus dem
+Der letzte Befehl erzeugt `release/de.local.snakeonlg_0.1.0_all.ipk` aus dem
 validierten Build-Verzeichnis mit GNU tar/ar. Das Format enthält `debian-binary`,
 `control.tar.gz`, `data.tar.gz` und die webOS-App-/Paketmetadaten.
 Die offizielle CLI ist hier mangels npm-Netzzugriff nicht installiert.
@@ -43,12 +43,19 @@ Versionsnummer im Manifest festlegen und mit dem tatsächlich erzeugten Dateinam
 arbeiten. Im Dev Manager das lokale `.ipk` installieren und die App starten.
 Nach Änderungen ein neues Paket mit erhöhter Version und gleicher App-ID installieren.
 Ein TV-Update-Test muss bestehende Einstellungen/Bestwerte berücksichtigen.
-Vor Veröffentlichung eigene Lizenz und eventuell nötige Fremdlizenztexte ergänzen.
+Wenn P0 bereits installiert ist, vor dem Update Probe-Zähler/Mute setzen und
+die gleiche App-ID aktualisieren, ohne die alte App vorher zu deinstallieren.
+Nach dem Update über „TV-Diagnose“ die übernommenen Werte kontrollieren.
+Die native Persistenz beim Update wird dadurch erst auf dem Gerät nachgewiesen.
+Eigene MIT-Lizenz und Fremdhinweise liegen im Paket. Release-Anleitung:
+[INSTALL.md](INSTALL.md); GitHub-Ablauf: [RELEASING.md](RELEASING.md).
 
 ## Pflichtfälle
 
 Statuswerte: offen / bestanden / fehlgeschlagen / nicht ausführbar.
 Alle folgenden Fälle sind aktuell **offen**. Die Phase benennt die früheste Abnahme.
+Die App startet in Classic. P0-Fälle über „TV-Diagnose“ aufrufen; „Zum Spiel“
+oder Zurück am Diagnose-Hauptmenü führt wieder zu Classic.
 
 | ID | Phase | Durchführung und erwartetes Ergebnis |
 | --- | --- | --- |
@@ -70,6 +77,9 @@ Alle folgenden Fälle sind aktuell **offen**. Die Phase benennt die früheste Ab
 | TV-16 | P1 | FHD-Fläche auf dem 4K-TV: kein Beschnitt, keine Verzerrung, Texte aus Sitzentfernung lesbar |
 | TV-17 | P2 | 20 Minuten spielen: stabile Geschwindigkeit, keine Abstürze, Rendering-Ziel 60 Bilder/s messen |
 | TV-18 | P3 | Drei Adventure-Karten abschließen und Fortschritt nach App-Neustart prüfen |
+| TV-19 | P1 | Einstellungen → Zeigerbewegung wählen: vier Richtungen durch relative Bewegung im Spielfeld lenken; Steuerkreuz lenkt dort nicht, Menüs bleiben per Steuerkreuz bedienbar |
+| TV-20 | P1 | Empfindlichkeit 1/3/5 vergleichen: größere/kleinere Bewegungen lösen Kurven aus; Zittern und Diagonalen kontrollieren; Einstellungen nach App-Neustart erhalten |
+| TV-21 | P1 | Pointer aus Spielfeld bewegen, aus-/einblenden, OK/Zurück und Home nutzen: keine alte Bewegung nach Rückkehr; erste Position setzt nur Basis; Klick pausiert genau einmal |
 
 Zusätzlich im Browser automatisiert oder gezielt prüfen: volle Belegung ohne
 Endlosschleife, freigegebene Schwanzzelle, Wachstum, Eingabepuffer-Überlauf,

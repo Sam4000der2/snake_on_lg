@@ -1,4 +1,5 @@
 import type { DiagnosticSnapshot, UiCommand, ViewPort } from '../app/index.ts';
+export { createClassicUi } from './classic.ts';
 
 interface MenuItem { readonly label: string; readonly command: UiCommand }
 const homeItems: readonly MenuItem[] = [
@@ -13,7 +14,7 @@ function content(state: DiagnosticSnapshot): { title: string; description: strin
     case 'home': return {
       title: 'Die Plattform kennenlernen',
       description: 'Prüfe deine Fernbedienung und die TV-Funktionen. Danach bauen wir auf dieser Basis das Spiel.',
-      items: homeItems,
+      items: state.canReturn ? [...homeItems.slice(0, -1), { label: 'Zum Spiel', command: 'classic' }] : homeItems,
     };
     case 'motion': return {
       title: state.running ? 'Die Schlange hört auf dich.' : 'Eine kurze Pause.',
@@ -63,6 +64,7 @@ function required<T extends HTMLElement>(doc: Document, id: string): T {
 }
 export function createUi(doc: Document, onPointerCommand: (command: UiCommand) => void): ViewPort & {
   resize(width: number, height: number): void;
+  invalidate(): void;
 } {
   const stage = required(doc, 'stage');
   const menu = required(doc, 'menu');
@@ -85,10 +87,15 @@ export function createUi(doc: Document, onPointerCommand: (command: UiCommand) =
     buttons[selected]?.focus({ preventScroll: true });
   };
   return {
+    invalidate(): void { menuKey = ''; },
     resize(width, height) {
       stage.style.setProperty('--scale', String(Math.min(width / 1920, height / 1080)));
     },
     update(state) {
+      stage.dataset.mode = 'diagnostics';
+      required(doc, 'mode-label').textContent = 'TV-DIAGNOSE';
+      required(doc, 'board-title').textContent = 'Bewegungsprobe';
+      required(doc, 'control-hint').textContent = 'Steuerkreuz lenkt · OK pausiert · Zurück navigiert';
       const section = content(state);
       title.textContent = section.title;
       description.textContent = section.description;

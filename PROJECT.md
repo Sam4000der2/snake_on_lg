@@ -1,6 +1,6 @@
 # Projekt: Snake on LG
 
-Stand: 19.12.2026. Phase: P0-Diagnose lokal umgesetzt, Geräteabnahme offen.
+Stand: 19.12.2026. Phase: Classic 0.1.0 lokal umgesetzt, Geräteabnahme offen.
 Arbeitstitel: **Snake on LG**.
 
 ## 1. Auftrag und Zielgerät
@@ -18,9 +18,9 @@ Eingaben, Menüs und Plattformanbindung müssen getrennt weiterentwickelbar sein
 | Baureihe | OLED evo G4, 55 Zoll, Modelljahr 2024; siehe [LG-Produktseite](https://www.lg.com/de/tvs-und-soundbars/oled-evo/oled55g49ls/) |
 | Plattformbasis | LG nennt webOS 24 und Magic Remote; tatsächliche installierte Version noch unbekannt |
 | Kompatibilitätsziel | webOS 24 / Chromium 108 als Untergrenze; neuere Firmware am Gerät mitprüfen |
-| Bedienung | Steuerkreuz, OK, Zurück; keine Maus, kein Smartphone und kein Gamepad nötig |
+| Bedienung | Wählbar Steuerkreuz oder Magic-Remote-Zeigerbewegung, Empfindlichkeit einstellbar; OK und Zurück |
 | Verteilung | Vollständig paketierte, offline spielbare Web-App, Installation per Dev Manager |
-| Projektstand | Modulare Plattformprobe und `.ipk` vorhanden; Classic-Spielkern und TV-Abnahme offen |
+| Projektstand | Classic 0.1.0 und Diagnose mit lokalem `.ipk` vorhanden; TV-Abnahme offen |
 
 Technische Nachweise und Grenzen: [Recherche](docs/RESEARCH.md).
 
@@ -58,7 +58,8 @@ von Nokia wird durch die Referenz auf das Spiel nicht zum Projektbestandteil.
 - Lokale Speicherung von Einstellungen und Bestwerten, bei Speicherfehlern weiter spielbar.
 - Deutsche Oberfläche, dezente stummschaltbare Sounds nach der spielbaren Basis.
 
-Diese Werte sind eigene Designvorschläge, keine behaupteten Originalregeln.
+Diese Werte sind in 0.1.0 umgesetzt und bleiben vorläufig bis zur Abstimmung am TV.
+Sie sind eigene Designentscheidungen, keine behaupteten Originalregeln.
 Schlangenfarbe zunächst Grün; weitere Farben kommen mit der visuellen Ausarbeitung.
 
 ### Erweiterung: Adventure
@@ -79,7 +80,8 @@ Konten, Werbung und Store-Veröffentlichung liegen außerhalb der ersten Version
 
 | Eingabe | Im Menü | In der Runde | In der Pause |
 | --- | --- | --- | --- |
-| Steuerkreuz | Auswahl bewegen | Absolute Bildschirmrichtung wählen | Auswahl bewegen |
+| Steuerkreuz | Auswahl bewegen | Im Steuerkreuz-Modus absolute Bildschirmrichtung wählen | Auswahl bewegen |
+| Zeigerbewegung | Sichtbaren Eintrag anfahren/anklicken | Im Zeiger-Modus Richtung aus relativer Bewegung wählen | Sichtbaren Eintrag anfahren/anklicken |
 | OK, Code 13 | Ausgewählten Eintrag bestätigen | Pausenmenü öffnen | Gewählten Eintrag bestätigen |
 | Zurück, Code 461 | Untermenü verlassen; am Hauptmenü System-Beenden anbieten | Pausenmenü öffnen | Zum laufenden Spiel mit Countdown zurückkehren |
 | Home / langes Zurück | Betriebssystemfunktion | Betriebssystemfunktion | Betriebssystemfunktion |
@@ -89,7 +91,13 @@ Neu starten und Hauptmenü fragen bei einer laufenden Runde nach, ob sie verworf
 werden soll. Zurück bricht diesen Dialog ab. Game-over: Zurück führt zum Hauptmenü.
 In der Bereitschaftsphase/Countdown führt Zurück zur Pause.
 
-Magic-Remote-Pointer darf Menüs zusätzlich bedienen, ist aber keine Voraussetzung.
+Die Steuerungsart ist ausdrücklich wählbar: Steuerkreuz (Standard) oder relative
+Magic-Remote-Zeigerbewegung. Im Zeiger-Modus lenkt eine Bewegung innerhalb des
+Spielfelds in ihre dominante Bildschirmrichtung; Gegenrichtungen bleiben gesperrt.
+Empfindlichkeit 1–5, Standard 3: höhere Stufen benötigen weniger Bewegung.
+Beide Werte werden gespeichert. Die erste Position nach Ein-/Austritt,
+Cursorwechsel oder Pause setzt nur die Ausgangsbasis; keine alte Bewegung nachholen.
+Menüs sind in beiden Modi mit dem Steuerkreuz und sichtbarem Pointer bedienbar.
 Ein OK-Druck darf nicht über ein zusätzliches Klickereignis doppelt auslösen.
 Farbtasten, Zahlentasten, Scrollrad und Medientasten sind keine Pflichtbedienung.
 Im Desktop-Browser: Pfeile und Enter, Escape als Ersatz für Zurück.
@@ -134,7 +142,7 @@ Engine- und Browser-Arbeiten möglich. Ein fehlender TV-Test bleibt als offen ma
 | Paketierte Dateiressourcen | IIFE-Bundle und relative Pfade; das installierte Paket zusätzlich zum lokalen HTTP-Test prüfen |
 | Browser-Speicherung | Fehler abfangen; Installation, Update und erneuten Start getrennt testen |
 | Open-Source-Übernahme | Kandidaten geprüft, bisher nichts importiert; Lizenzkonflikte siehe Recherche |
-| Lizenz / externer Repository-Host | MIT vorgeschlagen; derzeit nur lokales Repository ohne Remote |
+| Lizenz / externer Repository-Host | MIT festgelegt; öffentliche GitHub-Veröffentlichung samt Release und Vibe-Coding-Hinweis beauftragt, Netzzugriff derzeit blockiert |
 
 ## 8. Fortsetzung und Pflege
 
@@ -143,9 +151,14 @@ Engine- und Browser-Arbeiten möglich. Ein fehlender TV-Test bleibt als offen ma
 `docs/ARCHITECTURE.md` nachtragen. Nach jeder Etappe Ergebnis, ausgeführte Checks,
 offene Geräteprüfungen und den nächsten konkreten Arbeitsschritt festhalten.
 
-Am 18.12.2026 wurden Planung und initialer Git-Commit abgeschlossen; der Nutzer
-beauftragte am 19.12.2026 die Fortsetzung. Jetzt ist die P0-Diagnose lokal umgesetzt:
-Steuerung, Bewegungsprobe, Speicher-/Audioprobe, Plattformadapter und Paketierung.
-Die Bewegungsprobe erlaubt Randdurchgang und direkte Richtungswechsel zum Prüfen
-der Eingabe; die oben beschriebenen Classic-Regeln gelten erst ab P1.
-Tatsächliche TV-Installation, CLI-Vergleich und Geräteabnahme bleiben offen.
+Planung und P0 wurden abgeschlossen; nach erneuter Fortsetzung ist Classic 0.1.0
+mit den beschriebenen Regeln, Menüs, Countdown, Eingabepuffer und Bestwerten lokal
+spielbar. Die vorhandene Diagnose bleibt getrennt erreichbar. Ihre Bewegungsprobe
+erlaubt weiterhin Randdurchgang und direkte Richtungswechsel zum Prüfen der Eingabe.
+TV-Installation, CLI-Vergleich und Geräteabnahme bleiben offen. P2 umfasst die
+weitere grafische Ausarbeitung und Spiel-Soundeffekte; Adventure bleibt P3.
+
+Die öffentliche Ausgabe enthält einen sichtbaren Hinweis auf Vibe Coding mit
+OpenAI Codex. Erstes Release `v0.1.0` mit IPK, Anleitung, Release Notes und Prüfsummen;
+wegen der offenen Geräteabnahme als Pre-release. Ablauf und Zugangssperre:
+[GitHub-Veröffentlichung](docs/RELEASING.md).

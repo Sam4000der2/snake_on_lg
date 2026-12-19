@@ -14,9 +14,9 @@ Zu Beginn jeder Aufgabe lesen:
 3. [Roadmap](docs/ROADMAP.md) und die zur Aufgabe passenden technischen Dokumente.
 4. Bei Fremdcode zusätzlich [Recherche](docs/RESEARCH.md) und [THIRD_PARTY.md](THIRD_PARTY.md).
 
-**Aktueller Stand (19.12.2026):** P0-Diagnose implementiert. Ein lokal gebautes
-`.ipk` und Browser-/Verhaltenstests sind vorhanden. Classic-Spielkern und TV-Abnahme
-stehen aus. Details und aktuelle Grenzen in MEMORY.md lesen.
+**Aktueller Stand (19.12.2026):** Classic 0.1.0 und P0-Diagnose implementiert,
+lokales `.ipk` und Browser-/Verhaltenstests vorhanden. TV-Abnahme bleibt offen.
+Details und aktuelle Grenzen in MEMORY.md lesen.
 
 ## Arbeitsweise
 
@@ -37,13 +37,18 @@ stehen aus. Details und aktuelle Grenzen in MEMORY.md lesen.
 - Vorhanden: TypeScript, Canvas 2D, DOM-Menüs und esbuild; kein Frontend-Framework.
 - `npm run check` prüft Importkanten in `scripts/check.mjs`; beim Ergänzen neuer Module die Regeln bewusst pflegen.
 - Spielkern unabhängig von DOM, Uhr, Canvas, Speicher und webOS halten.
+- `game` besitzt Rasterregeln/Ereignisse; `play` besitzt Countdown und Simulationstakt.
+- `settings` enthält Tempo- und Steuerungskonstanten. Domänentypen kommen aus `game`, nicht aus der Diagnoseprobe.
 - Fester Simulationstakt, begrenzter Richtungspuffer, deterministisch testbarer Zufall.
-- Absolute Steuerung per Steuerkreuz; OK und Zurück kontextabhängig gemäß Projektplan.
+- Wählbare Steuerung: Steuerkreuz oder relative Zeigerbewegung, Empfindlichkeit 1–5. Menüs in beiden Modi per Steuerkreuz; OK/Zurück gemäß Projektplan.
+- Pointer-Adapter von Spielregeln trennen; skalierte Koordinaten normalisieren. Cursorwechsel, Pause und Lücken setzen die Bewegungsbasis zurück.
 - Beim App-Wechsel pausieren; nach Rückkehr keine automatisch fortlaufende Runde.
+- Richtungswiederholungen im Spiel ignorieren; Menüwiederholungen begrenzen. Alte OK-/Klick-Regressionen auch nach Controller-Wechsel erhalten.
 - Build vollständig lokal paketierbar: relative Assetpfade, kein CDN oder Backend.
 - Plattformzugriff auf `src/platform/` begrenzen; Browser-Vorschau ohne LG-Globals lauffähig halten.
 - Erst Draufsicht mit räumlicher 2D-Gestaltung. Neue 3D-Engine nicht beiläufig einführen.
 - Keine Originalgrafiken, Audiodateien oder Level aus Snake III übernehmen.
+- Gemeinsames Speicherformat v2 migriert Diagnose-v1. Migrations-/Fehlerfälle und Bestwerte pro Tempo bei Änderungen mitprüfen.
 
 ## Befehle und Verifikation
 
@@ -57,6 +62,7 @@ npm run check
 npm test
 npm run test:browser
 npm run package
+npm run release:prepare
 ```
 
 `check` umfasst Typecheck, Modulgrenzen/Importzyklen, JS-Syntax und Manifest.
@@ -105,7 +111,8 @@ Push oder Veröffentlichung nur bei entsprechendem Nutzerauftrag.
 
 ## Git, Fremdcode und Daten
 
-- Eigenständiges Repository auf `main`; aktuell kein Remote und kein externer Host festgelegt.
+- Eigenständiges Repository auf `main`; GitHub-Veröffentlichung samt Release ausdrücklich beauftragt, aktuell durch Netzzugriff blockiert. Ablauf in docs/RELEASING.md.
+- Vibe-Coding-Hinweis in README und Release Notes erhalten; erstes Release bis TV-Abnahme als Pre-release ausweisen.
 - Keine destruktiven Git-Befehle, fremden Änderungen verwerfen oder History umschreiben.
 - Keine Passphrasen, SSH-Schlüssel, TV-Zugänge oder private Netzwerkkonfiguration committen.
 - `dist/`, `release/`, `.ipk`, Abhängigkeiten und lokale Testergebnisse nicht committen.

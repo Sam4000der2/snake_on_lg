@@ -4,9 +4,21 @@ Ein modular aufgebautes Snake-Projekt für den **LG OLED55G49LS (G4, Modelljahr 
 Ziel: vollständig per TV-Fernbedienung spielen, offline als `.ipk` installieren
 und sich gestalterisch an Nokia Snake III orientieren.
 
-**Stand: 19.12.2026 – P0-Diagnose implementiert und lokal geprüft.**
-Das Paket enthält eine steuerbare Bewegungsprobe, noch keinen Classic-Spielmodus
-mit Früchten, Punkten oder Kollisionen. Die Installation auf dem echten TV steht aus.
+**Stand: 19.12.2026 – Classic 0.1.0 ist spielbar und lokal geprüft.**
+Früchte sammeln, wachsen, Wänden und dem eigenen Körper ausweichen und den Bestwert
+verbessern. Drei Tempi, Countdown, Pause und Neustart sind vorhanden. Die Installation
+und Abnahme auf dem echten TV stehen aus.
+
+**Vibe Coding:** Dieses Projekt entsteht im Dialog mit dem Nutzer mit **OpenAI
+Codex**. Planung, Code, Dokumentation und Tests wurden mit KI-Unterstützung
+erstellt. Automatisierte Checks und dokumentierte Reviews begleiten die Arbeit;
+die Geräteabnahme steht weiterhin aus. Eigenständiges Fanprojekt ohne Verbindung
+zu LG oder Nokia, unter [MIT-Lizenz](LICENSE).
+
+GitHub-Veröffentlichung und erstes Release sind beauftragt und vorbereitet;
+aktuell blockiert der GitHub-Netzzugriff die Veröffentlichung.
+[Release Notes 0.1.0](docs/releases/v0.1.0.md),
+[Installationsanleitung](docs/INSTALL.md) und [Veröffentlichungsablauf](docs/RELEASING.md).
 
 ## Starten
 
@@ -37,17 +49,21 @@ npm run check
 npm test
 npm run test:browser
 npm run package
+npm run release:prepare
 ```
 
 - `check`: TypeScript, Modulgrenzen, zyklische Imports, JS-Syntax und Manifest.
-- `test`: Node-Verhaltenstests, einschließlich Pause, Eingabe, Audio, Speicher und Paketformat.
+- `test`: Node-Verhaltenstests für Spielkern, Richtungspuffer, Countdown, Controller, Speicher und Paketformat.
 - `test:browser`: echte Chromium-/Chrome-Prüfung inklusive lokaler Datei-URLs und Offline-Bedienung.
-- `package`: baut `dist/` und erzeugt `release/de.local.snakeonlg_0.0.1_all.ipk`.
+- `package`: baut `dist/` und erzeugt `release/de.local.snakeonlg_0.1.0_all.ipk`.
+- `release:prepare`: baut das Paket samt Installationsanleitung, Release Notes und SHA-256-Prüfsummen.
 
 Browser-Tests verwenden vorhandenes Chrome/Chromium oder einen installierten
 Playwright-Browser. Alternativer Pfad: Umgebungsvariable `BROWSER_EXECUTABLE`.
 Falls kein Browser vorhanden ist: `npx playwright install chromium`.
-Die Tests erzeugen ein Bildschirmbild unter `test-results/diagnostics.png`.
+Die Tests erzeugen Bildschirmbilder unter `test-results/classic.png` und
+`test-results/diagnostics.png`. Classic-Timer werden dabei gezielt mit Playwright
+Clock gesteuert; die Browserläufe ersetzen keinen TV-Test.
 
 Die Paketierung verwendet Linux-Werkzeuge und erzeugt die standardmäßigen
 IPK-Archive samt webOS-Metadaten. LGs CLI ließ sich hier wegen fehlenden
@@ -60,15 +76,34 @@ ist alternativ `npm run package:ares` vorbereitet.
 Das erzeugte `.ipk` im webOS Dev Manager installieren und **Snake on LG** starten.
 Details: [TV-Testplan](docs/TV-TESTPLAN.md).
 
-- Steuerkreuz: Menüauswahl; während der Bewegungsprobe absolute Richtung.
-- OK: Auswahl bestätigen; laufende Bewegung pausieren.
-- Zurück: Unterseite verlassen; in der Bewegung Pause/Fortsetzen; am Hauptmenü Beenden-Dialog.
+- Steuerkreuz: Menüauswahl; im Standardmodus absolute Spielrichtung.
+- Optional „Zeigerbewegung“: Zeiger im Spielfeld kurz in die gewünschte Richtung bewegen.
+- OK: Auswahl bestätigen; laufendes Spiel oder Countdown pausieren.
+- Zurück: Unterseite verlassen; im Spiel Pause/Fortsetzen; am Hauptmenü Beenden-Dialog.
 - Browser-Ersatz: Pfeile, Enter und Escape.
-- Home/Fokusverlust hält die Probe und Audio an. Rückkehr setzt nicht automatisch fort.
+- Home/Fokusverlust hält Runde und Audio an. Rückkehr setzt nicht automatisch fort.
 
-Speicher-Testzähler und Stummschaltung sollen einen App-Neustart überstehen.
-Die letzten Tastenevents werden sichtbar angezeigt. Tatsächliche Firmware,
-TV-Tastenevents, Audiowiedergabe und Speicherpersistenz müssen am G4 geprüft werden.
+Jede Frucht gibt 10 Punkte und ein Segment. Wände oder der Körper beenden die
+Runde. Direktes Umdrehen ist gesperrt; zwei schnelle gültige Kurven werden in
+Reihenfolge ausgeführt. Start und Fortsetzen beginnen mit 3–2–1. Neustart oder
+Hauptmenü aus einer laufenden Runde benötigen eine Bestätigung.
+
+Unter „Einstellungen“ wechselt OK das Tempo: Leicht (250 ms), Normal (180 ms),
+Schnell (130 ms). Bestwerte bleiben getrennt je Tempo erhalten.
+
+„Steuerung“ wechselt zwischen Steuerkreuz und relativer Zeigerbewegung. Die
+Zeiger-Empfindlichkeit ist in fünf Stufen einstellbar: 1 benötigt größere,
+5 kleinere Bewegungen; Standard 3. Nach Zeiger-Eintritt oder Wiedererscheinen
+setzt die erste Position nur die Ausgangsbasis. Der sichtbare Zeiger muss innerhalb
+des Spielfelds bleiben. Beide Einstellungen werden gespeichert, Menüs bleiben
+mit dem Steuerkreuz bedienbar. Klick auf das Spielfeld pausiert ebenfalls.
+
+Die bisherigen Diagnosefunktionen sind über „TV-Diagnose“ erreichbar; „Zum Spiel“
+oder Zurück im Diagnose-Hauptmenü kehrt zu Classic zurück. Dort stehen auch
+Testton, Geräteinfo, Speicher-Testzähler und die Tasteneventanzeige bereit.
+Bestwerte, Tempo und Stummschaltung werden gemeinsam gespeichert; vorhandene
+P0-Daten werden übernommen. Bei nicht verfügbarem Speicher bleibt die Sitzung spielbar.
+Tatsächliche Firmware, TV-Tastenevents und Persistenz müssen am G4 geprüft werden.
 
 ## Orientierung und Weiterarbeit
 
@@ -81,12 +116,15 @@ TV-Tastenevents, Audiowiedergabe und Speicherpersistenz müssen am G4 geprüft w
 | [Architektur](docs/ARCHITECTURE.md) | Module, Schnittstellen und Build |
 | [Recherche](docs/RESEARCH.md) | Plattformquellen und Open-Source-Entscheidung |
 | [Fremdbestandteile](THIRD_PARTY.md) | Abhängigkeiten und Übernahmestatus |
+| [Veröffentlichung](docs/RELEASING.md) | GitHub-Zugang, CI und Release mit IPK |
 
-Die Module unter `src/` bleiben getrennt: App-Controller, Eingabe, Zeitbasis,
-Bewegungsmodell, Canvas, DOM-Menüs, Speicher, Audio und Plattform.
+Die Module unter `src/` bleiben getrennt: reiner Spielkern (`game`), Spielsitzung
+mit Zeitsteuerung (`play`), Eingabe, App-Controller, Canvas, DOM-Menüs, Speicher,
+Audio und Plattform. Die P0-Bewegungsprobe bleibt ein eigenständiges Diagnosemodell.
 `npm run check` prüft erlaubte Importkanten und verbietet zyklische Abhängigkeiten.
-Der eigentliche Spielkern folgt in **P1.1**; die P0-Bewegungsprobe ersetzt ihn nicht.
+Als Nächstes folgen die Geräteabnahme und P2-Gestaltung/Sound. Das lokale Ergebnis
+ist im [Classic-Prüfprotokoll](docs/test-runs/2026-12-19-classic.md) dokumentiert.
 
-Lokales Git-Repository auf `main`, derzeit ohne Remote. Lizenz für eigenen Code
-vor Veröffentlichung festlegen; Vorschlag MIT. Keine Spielquelltexte oder Assets
-aus anderen Snake-Projekten übernommen.
+Lokales Git-Repository auf `main`, derzeit ohne Remote. Eigener Code unter MIT;
+Lizenztext und Fremdhinweise werden im IPK mitgeliefert. Keine Spielquelltexte
+oder Assets aus anderen Snake-Projekten übernommen.

@@ -76,3 +76,18 @@ test('platform events are removable and TV exit uses only the documented window 
   assert.match(platform.requestExit(), /Tab/);
   assert.equal(closes, 1);
 });
+test('cursor visibility and app-pointer crossings reset gestures without treating them as key actions', () => {
+  const doc = new EventTarget(), win = new EventTarget();
+  win.navigator = { userAgent: 'Web0S' };
+  let resets = 0;
+  const remove = createPlatform(win, doc).subscribePointerReset(() => { resets++; });
+  const send = (name, detail) => doc.dispatchEvent(Object.assign(new Event(name), { detail }));
+  send('cursorStateChange', { visibility: false });
+  send('cursorStateChange', { visibility: true });
+  send('webOSMouse', { type: 'Leave' });
+  send('webOSMouse', { type: 'Enter' });
+  send('cursorStateChange', { visibility: 'false' });
+  assert.equal(resets, 4);
+  remove(); send('cursorStateChange', { visibility: true });
+  assert.equal(resets, 4);
+});

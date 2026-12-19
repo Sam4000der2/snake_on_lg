@@ -28,7 +28,7 @@ export async function packageApp(dist = join(root, 'dist'), release = join(root,
       'Package: ' + info.id, 'Version: ' + info.version,
       'Section: misc', 'Priority: optional', 'Architecture: all',
       'Installed-Size: ' + Math.ceil(size / 1024), 'Maintainer: ' + info.vendor,
-      'Description: Snake on LG platform diagnostics',
+      'Description: Snake on LG Classic',
       'webOS-Package-Format-Version: 2', 'webOS-Packager-Version: snake-on-lg-1', '',
     ].join('\n');
     await mkdir(join(temporary, 'control'));

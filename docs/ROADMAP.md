@@ -61,16 +61,31 @@ P0.2 und der Hardware-Nachweis offen; lokale Arbeiten an P1 dürfen weitergehen.
 ## P1 – Erste vollständige Classic-Version
 
 Abhängigkeit: P0.1; finale TV-Abnahme zusätzlich P0.2.
+Status: **P1.1–P1.4 und lokale P1.5-Prüfung umgesetzt; TV-Abnahme offen.**
+Paket: `release/de.local.snakeonlg_0.1.0_all.ipk`.
 
-1. **P1.1 Spielkern:** Raster, Bewegung, Wachstum, Score, Fruchtwahl, Kollision,
+- [x] **P1.1 Spielkern:** Raster, Bewegung, Wachstum, Score, Fruchtwahl, Kollision,
    voller Spielplan und deterministische Tests.
-2. **P1.2 Eingabe und Takt:** Richtungspuffer, Repeat-Regeln, feste Zeitschritte,
+- [x] **P1.2 Eingabe und Takt:** Richtungspuffer, Repeat-Regeln, feste Zeitschritte,
    Start-/Resume-Countdown, Frame-Unterbrechung und Pausentests.
-3. **P1.3 TV-Oberfläche:** Hauptmenü, Einstellungen, Hilfe, Pause, Verwerfen-Dialog,
+- [x] **P1.3 TV-Oberfläche:** Hauptmenü, Einstellungen, Hilfe, Pause, Verwerfen-Dialog,
    Game-over und sichtbarer Fokus. Vollständig per Remote.
-4. **P1.4 Lokale Daten:** Bestwert je Schwierigkeit, Einstellungen, Schema und Fehlerfälle.
-5. **P1.5 Abnahme:** Browserablauf und Gerätetest, Offline-Nachweis, Installations-/Update-Probe,
-   reproduzierbares Paket `0.1.0` und dokumentierte Bedienung.
+- [x] **P1.4 Lokale Daten:** Bestwert je Schwierigkeit, Einstellungen, Schema/Migration und Fehlerfälle.
+- [x] **P1.5 lokal:** Browserablauf, Offline-Nachweis, Paket `0.1.0` und Bedienung dokumentiert.
+- [x] Steuerung wählbar: Steuerkreuz oder relative Magic-Remote-Zeigerbewegung, Empfindlichkeit 1–5 gespeichert; lokal geprüft.
+- [ ] **P1.5 Gerät:** echte Installation/Update und Classic-Abnahme am G4.
+
+Ergebnisse: [Classic-Prüfprotokoll](test-runs/2026-12-19-classic.md).
+
+### Öffentliche Ausgabe 0.1.0
+
+- [x] MIT-Lizenz und sichtbaren Vibe-Coding-Hinweis ergänzen.
+- [x] Installationsanleitung, Release Notes und Release-Vorbereitungsskript erstellen.
+- [x] CI mit Prüfungen und Veröffentlichung der IPK-Assets bei Versionstag vorbereiten.
+- [x] Beide aktuellen unabhängigen Reviews mit 0 Findings nach Korrektur des Countdown-Hinweises abschließen; Berichte in `reviews/`, lokaler Abschlussstand in `git log`.
+- [ ] GitHub-Repository und Pre-release tatsächlich veröffentlichen; API-Netzzugriff aktuell blockiert.
+
+Details: [Veröffentlichungsablauf](RELEASING.md). Fehlender TV-Test bleibt im Release sichtbar.
 
 Abnahme: Starten → Spielen → Fressen → Pausieren → Fortsetzen → Game-over →
 Neustart ohne Maus möglich. Kein 180°-Wenden, keine übersprungenen gültigen

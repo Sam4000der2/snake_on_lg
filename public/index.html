@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'">
-  <title>Snake on LG · Plattformprobe</title>
+  <title>Snake on LG · Classic</title>
   <link rel="icon" href="./assets/icon.png">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
@@ -19,13 +19,22 @@
       <div class="build-info"><span id="version">P0</span><strong id="environment">Plattformprobe</strong></div>
     </header>
     <div class="workspace">
-      <section class="board-panel" aria-label="Bewegungsprobe">
-        <div class="board-heading"><h2>Ein erster Blick aufs Spielfeld.</h2><span id="motion-status">ANGEHALTEN</span></div>
-        <canvas id="probe" width="990" height="594" aria-label="Schlange für den Grafik- und Eingabetest"></canvas>
-        <div class="board-footer"><span>Steuerkreuz lenkt · OK pausiert · Zurück navigiert</span><span id="fps">FPS –</span></div>
+      <section class="board-panel" aria-label="Spielfeld">
+        <div class="board-heading">
+          <h2 id="board-title">Classic</h2>
+          <div id="game-hud" aria-label="Punktestand">
+            <span>Punkte <strong id="score">0</strong></span>
+            <span>Bestwert <strong id="best">0</strong></span>
+            <span id="game-tempo">Normal</span>
+            <span id="game-direction" aria-label="Bewegungsrichtung">→</span>
+          </div>
+          <span id="motion-status">BEREIT</span>
+        </div>
+        <canvas id="probe" width="990" height="594" aria-label="Snake-Spielfeld"></canvas>
+        <div class="board-footer"><span id="control-hint">Steuerkreuz lenkt · OK pausiert · Zurück navigiert</span><span id="fps">FPS –</span></div>
       </section>
       <section class="control-panel" aria-labelledby="panel-title">
-        <p class="eyebrow">01 / PLATTFORMPROBE</p>
+        <p class="eyebrow" id="mode-label">CLASSIC</p>
         <h2 id="panel-title">Die Plattform kennenlernen</h2>
         <p id="panel-description"></p>
         <nav id="menu" aria-label="Diagnosemenü"></nav>

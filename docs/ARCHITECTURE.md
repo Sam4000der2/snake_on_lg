@@ -1,13 +1,14 @@
 # Architektur und Ausbauplan
 
-Stand: 19.12.2026. **P0-Diagnose implementiert; Spielkern und Adventure weiterhin
+Stand: 19.12.2026. **Classic 0.1.0 und P0-Diagnose implementiert; Adventure bleibt
 geplant.** Verbindliche Produktziele: [PROJECT.md](../PROJECT.md).
 
-Vorhandene Module: `app`, `input`, `loop`, `probe`, `render`, `ui`, `platform`,
-`storage`, `audio`. `probe` ist ein reines, browserunabhängiges Bewegungsmodell
-für den Plattformtest. Es implementiert bewusst noch keine Snake-Spielregeln.
-Der Controller erhält View-, Zeichen-, Speicher-, Audio- und Plattform-Ports von
-`main.ts`. Die erlaubten Importkanten und Zyklen prüft `scripts/check.mjs`.
+Vorhandene Module: `game`, `play`, `settings`, `app`, `input`, `loop`, `probe`,
+`render`, `ui`, `platform`, `storage`, `audio`. `game` besitzt Rasterregeln,
+`play` Countdown/Takt und den Richtungspuffer, `settings` Tempo und Steuerungsoptionen.
+`probe` bleibt ein getrenntes Bewegungsmodell für die Diagnose.
+Die Controller erhalten View-, Zeichen-, Speicher-, Audio- und Plattform-Ports
+von `main.ts`. Die erlaubten Importkanten und Zyklen prüft `scripts/check.mjs`.
 
 ## Grundentscheidungen
 
@@ -27,8 +28,8 @@ Der Controller erhält View-, Zeichen-, Speicher-, Audio- und Plattform-Ports vo
 flowchart LR
   Remote[Remote oder Tastatur] --> Input[Eingabeadapter]
   Input --> App[App-Zustand und Menüs]
-  App --> Engine[Reiner Snake-Kern]
-  Loop[Simulationstakt] --> Engine
+  App --> Play[Spielsitzung und Takt]
+  Play --> Engine[Reiner Snake-Kern]
   Engine --> Renderer[Canvas-Renderer]
   App --> Platform[webOS- und Browseradapter]
   App --> Storage[Lokaler Speicher]
@@ -48,6 +49,8 @@ Es bleibt ein einzelnes Projekt; separate Pakete oder ein Monorepo sind dafür n
 | Modul | Öffentliche Aufgabe / Schnittstelle | Darf nicht voraussetzen |
 | --- | --- | --- |
 | `game` | Spiel anlegen, einen Rasterzug ausführen, Zustand und Domänenereignisse liefern | DOM, Canvas, Uhr, Audio, Storage, webOS |
+| `play` | Countdown, feste Zeitschritte, Pause/Fortsetzen und Turn-Puffer koordinieren | DOM, Storage, Canvas, Plattform |
+| `settings` | Tempo-Namen, Intervalle, Steuerungsarten und Empfindlichkeit bereitstellen | Laufzeitdienste oder Spielzustand |
 | `input` | Remote-/Tastaturereignisse in Aktionen übersetzen, Richtungspuffer anbieten | Zeichnung, Score-Persistenz, konkrete Menüelemente |
 | `render` | Unveränderlichen Spielzustand mit Layout/Theme zeichnen | Regeln verändern, Remote-Tasten auswerten, Daten speichern |
 | `ui` | Sichtbaren Fokus und Navigation verwalten, Benutzeraktionen melden | Direkte Mutation von Schlange, Loop oder Speicher |
@@ -57,10 +60,10 @@ Es bleibt ein einzelnes Projekt; separate Pakete oder ein Monorepo sind dafür n
 | `levels` | Typisierte Daten und validierbare Karten liefern | Renderer, Plattform-APIs |
 | `app` / `loop` | Module verdrahten, App-Zustand und Zeitbasis koordinieren | Selbst nochmals Kollisions-, Frucht- oder Zeichenlogik implementieren |
 
-Vorgeschlagener Kernvertrag: `createGame(config, rng)` erstellt den Zustand;
+Implementierter Kernvertrag: `createGame(config, rng)` erstellt den Zustand;
 `step(state, turn, rng)` liefert einen neuen Zustand plus Ereignisse wie
-`foodEaten`, `gameOver` oder `boardCompleted`. Exakte TypeScript-Typen werden in
-P1.1 festgelegt. Nur `game` besitzt die Spielregeln; andere Module bekommen
+`foodEaten`, `gameOver` oder `boardCompleted`. TypeScript-Typen liegen unter
+`game/index.ts`. Nur `game` besitzt die Spielregeln; andere Module bekommen
 unveränderliche Sichten. Der Renderer kann deshalb später ersetzt werden,
 ohne Eingaberegeln oder webOS-Anbindung zu ändern.
 
@@ -78,16 +81,18 @@ Adventure ergänzt Regeln/Kartendaten im Kern und eigene UI-Zustände; dafür da
 kein Fork der kompletten Anwendung entstehen. Zusätzliche Abstraktionen erst
 einführen, wenn die konkrete Erweiterung sie benötigt.
 
-Struktur nach P0; mit „geplant“ markierte Verzeichnisse folgen später:
+Struktur nach 0.1.0; mit „geplant“ markierte Verzeichnisse folgen später:
 
 ```text
 src/
   main.ts             # Verdrahtung
   app/                # App-Controller und Zustandsübergänge
   loop/               # Zeitbasis, Takt und Unterbrechungserkennung
-  probe/              # Reines P0-Bewegungsmodell und Richtungstyp
-  game/               # Geplant P1: Zustand, step, Kollision, Fruchtwahl
-  input/              # Tastencodes, Aktionen, Richtungspuffer
+  probe/              # Reines P0-Bewegungsmodell
+  game/               # Zustand, step, Kollision, Fruchtwahl, gemeinsame Rastertypen
+  play/               # Countdown, Rastertakt, Pause und Spielsitzung
+  settings/           # Tempo-Typen, Namen und Intervalle
+  input/              # Tastencodes, Aktionen, Richtungspuffer, Pointer-Adapter
   render/             # Canvas-Zeichnung und Koordinatenabbildung
   ui/                 # Menüs, Fokus, Dialoge, HUD
   platform/           # Back, Sichtbarkeit, optionale LG-Bibliothek
@@ -106,13 +111,16 @@ release/              # Erzeugte .ipk; nicht versionieren
 
 ## App-Zustand und Pause
 
-Zustände: `menu`, `settings`, `help`, `ready`, `playing`, `paused`, `gameOver`;
-später `levelComplete`. Verwerfen-Dialoge gehören zur UI über dem pausierten Zustand.
-`ready` umfasst den Countdown; erst dessen Ende startet die Simulation.
+Classic trennt UI-Route und Spielphase: UI-Routen `home`, `game`, `settings`,
+`help`, `discard`, `exit`; Spielphasen `idle`, `ready`, `playing`, `paused`, `over`.
+`ready` umfasst den Countdown; erst nach dessen Ende und einem vollen Zugintervall
+bewegt sich die Schlange. Verwerfen-Dialoge liegen über der pausierten Sitzung.
 
-Diese Spielzustände gelten ab P1. Die aktuelle Diagnose verwendet stattdessen
-`home`, `motion`, `storage`, `audio`, `info`, `exit` plus ein Bewegungsflag.
-Pause setzt die P0-Zeitbasis zurück; Fortsetzen erfolgt direkt ohne Countdown.
+Die Diagnose verwendet `home`, `motion`, `storage`, `audio`, `info`, `exit`
+plus ein Bewegungsflag. Pause setzt dort die Zeitbasis zurück; Fortsetzen erfolgt
+direkt ohne Countdown. Der Moduswechsel verwirft keine laufende Classic-Runde:
+Diagnose lässt sich nur vom Hauptmenü aus öffnen. Rückkehr lädt gemeinsame Daten
+neu und invalidiert das jeweilige DOM-Menü. Nur der aktive Controller erhält RAF-Ticks.
 Ein gehaltenes OK/Back bleibt bis zum Loslassen gesperrt, auch über einen
 Menüwechsel hinweg. Hintergrundwechsel leert den Tastenzustand.
 
@@ -144,6 +152,22 @@ vom Home-Menü auf echter Hardware prüfen.
 
 ## Plattform und lokale Daten
 
+Die Eingabequelle ist pro Profil wählbar: `dpad` (Default) oder `pointer`.
+`input/pointer.ts` trennt reine Gestenerkennung von DOM-Ereignissen. Relative
+`mousemove`-Deltas innerhalb des Canvas werden auf dessen logische Pixel
+normalisiert; fünf Schwellen 48/36/24/16/10 und Dominanzfaktor 1,2 reduzieren
+Zittern und diagonale Mehrdeutigkeit. Diese Startwerte müssen am TV abgestimmt werden.
+Ein Event gibt höchstens eine Richtung an denselben Turn-Puffer weiter.
+Keine Richtung zum absoluten Zielpunkt und keine Rohdaten des Bewegungssensors.
+
+Pointer ist nur während `playing` aktiv. Bei Ein-/Austritt, Resize, Pause,
+Empfindlichkeitswechsel, Zeitlücke über 250 ms oder Cursor-Wechsel wird die Basis
+verworfen. Plattformereignisse `cursorStateChange` und `webOSMouse` setzen nur
+die Geste zurück; ein Cursorwechsel allein pausiert das Spiel nicht.
+Die erste neue Position lenkt nicht. Steuerkreuz-Navigation in Menüs bleibt
+unabhängig vom gewählten Spielmodus erhalten. OK/Klick-Deduplizierung gilt auch
+für den neuen Canvas-Klick zum Pausieren.
+
 Back-Steuerung über `disableBackHistoryAPI: true`. In Menüs zurücknavigieren,
 in laufender Bewegung pausieren. P0 verwendet am Hauptmenü einen eigenen
 Bestätigungsdialog und anschließend auf dem TV `window.close()`, wie in der
@@ -152,9 +176,15 @@ Die Browser-Vorschau zeigt einen Hinweis zum Schließen des Tabs. Dadurch ist
 keine zusätzliche LG-SDK-Bibliothek nötig. Echte TV-Funktion bleibt zu prüfen.
 
 `localStorage` hinter einem Adapter mit `try/catch`, Schema-Version und
-Validierung. Defekte/unbekannte Werte auf Defaults zurücksetzen. Nur Einstellungen,
-Bestwerte und später Adventure-Fortschritt speichern. Schreiben bei Änderungen
-und Rundenende, nicht pro Frame; kein Speichern einer laufenden Runde im MVP.
+Validierung. Aktuell Schema 2 unter `snake-on-lg.settings.v2`: Diagnosezähler,
+Mute, Tempo, Steuerungsart, Zeiger-Empfindlichkeit und drei Bestwerte. Bei älteren
+gültigen v2-Daten ergänzen fehlende Steuerungsfelder `dpad`/3; explizit ungültige
+Werte werden abgewiesen. Bei fehlendem neuen Schlüssel werden gültige
+P0-Daten aus `snake-on-lg.diagnostics.v1` übernommen; der alte Schlüssel bleibt
+unverändert. Neue Bestwerte werden bei Verbesserung gespeichert, Einstellungen
+bei Änderung; nicht pro Frame. Keine laufenden Runden speichern.
+Defekte/unbekannte Werte auf Defaults zurücksetzen. Bei Schreibfehlern hält der
+geteilte Adapter Werte in dieser Sitzung vor, auch bei Diagnose-/Classic-Wechseln.
 
 Audio wird erst nach Nutzeraktion freigegeben. Mute speichern, Audio bei Pause
 oder Hintergrundwechsel anhalten. Spiel muss auch bei Audiofehlern funktionieren.
@@ -178,11 +208,12 @@ Vorhandene Befehle:
 | `npm run test:browser` | Browser-Abläufe über HTTP und lokale Datei-URLs, Offline-Probe und Screenshot |
 | `npm run build` | `dist/` mit IIFE-Skript, relativen Pfaden und vollständigen Assets erzeugen |
 | `npm run package` | Build prüfen, `.ipk` mit Linux GNU tar/ar in `release/` erzeugen |
+| `npm run release:prepare` | Paket neu bauen, Anleitung/Release Notes kopieren und SHA256SUMS erzeugen |
 | `npm run package:ares` | Optionale Paketierung mit separat vorhandener LG-CLI; noch nicht ausgeführt |
 
 Build enthält `appinfo.json`, `index.html`, Styles, Script und alle Assets.
-Festgelegte App-ID: `de.local.snakeonlg`; Diagnoseversion `0.0.1`, erste
-Classic-Version geplant als `0.1.0`. App-ID für Updates stabil halten.
+Festgelegte App-ID: `de.local.snakeonlg`; frühere Diagnoseversion `0.0.1`, aktuelle
+Classic-Version `0.1.0`. App-ID für Updates stabil halten.
 
 Die LG-CLI ist mangels npm-Netzzugriff hier nicht installierbar. Der Standardweg
 verwendet GNU tar/ar, standardmäßige IPK-Mitglieder und webOS-Metadaten. Der
@@ -196,6 +227,14 @@ Keine absoluten `/assets/...`-Pfade, Remote-Fonts oder Service Worker voraussetz
 Im Build klassisches `<script defer src="./app.js">`; FHD-Manifest und kleines
 80 × 80-PNG-Icon mitliefern. Paketierung nur aus `dist/`, keine Repo-Dokumente,
 Tests, Abhängigkeiten oder Zugangsdaten versehentlich einpacken.
+Die eigene MIT-Lizenz (`LICENSE.txt`) und `THIRD_PARTY.txt` sind ausdrücklich
+freigegebene Paketdateien. Ein IPK-Regressionstest prüft den vollständigen Lizenztext.
+
+GitHub-CI prüft PRs und `main`; Versionstags müssen zur npm-/App-Version passen.
+Nach denselben Checks wird das lokal reproduzierbare Release erstellt. Ein
+getrennter Job erhält erst dann Schreibrechte und publiziert die geprüften
+Assets als Pre-release. Die Cloud-Ausführung ist noch nicht erprobt, solange
+kein GitHub-Zugang verfügbar ist. Details in [RELEASING.md](RELEASING.md).
 
 ## Entscheidungsänderungen
 
@@ -209,5 +248,10 @@ Tests, Abhängigkeiten oder Zugangsdaten versehentlich einpacken.
 | 19.12.2026 | Node-Test-Runner statt Vitest, eigenes Icon/Testton | Weniger Dev-Abhängigkeiten; keine Runtime-Bibliothek |
 | 19.12.2026 | Eigener Beenden-Dialog und `window.close()` | Ohne zusätzliches SDK implementiert, TV-Test offen |
 | 19.12.2026 | Deterministische GNU-tar/ar-Paketierung als nutzbarer Offline-Weg | Lokal geprüft; CLI-Vergleich und G4-Installation offen |
+| 19.12.2026 | Reiner `game`-Kern und getrennte `play`-Sitzung; Zufall injiziert | Classic-Regeln und Zeitverhalten ohne Browser testbar |
+| 19.12.2026 | Gemeinsames Speicherformat v2 mit Diagnose-v1-Migration | Vorhandene Werte erhalten, drei Bestwerte pro Tempo |
+| 19.12.2026 | Classic als Startansicht, Diagnose separat; eine RAF-Loop | Lokale Browserläufe erfolgreich, TV-Abnahme offen |
+| 19.12.2026 | Wählbare relative Zeigersteuerung mit fünf Empfindlichkeiten | Nutzerauftrag; 44 Verhaltenstests / 9 Browserabläufe lokal bestanden |
+| 19.12.2026 | MIT, Vibe-Coding-Hinweis und GitHub-Release mit IPK/Prüfsummen | Veröffentlichung beauftragt; Netzzugriff blockiert |
 
 Weitere Entscheidungen hier mit Datum, Grund und Auswirkungen nachtragen.

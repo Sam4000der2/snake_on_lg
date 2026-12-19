@@ -1,54 +1,55 @@
-# Unabhängiger Codex-Review der P0-Implementierung
+# Codex Code Review
 
-Datum: 19.12.2026. Basis: Planungscommit `0d4261a`.
-Ergebnis des vollständigen erneuten Reviews nach allen Korrekturen: **0 Findings**.
+Datum: 19.12.2026. Reviewer: unabhängiger Codex-Subagent `code_review_release`.
+Basis: `6529876`; vollständiger zweiter Review der aktuellen staged und unstaged
+Änderungen für Classic 0.1.0, Pointer-Steuerung und Release-Vorbereitung.
+
+**Ergebnis nach Korrektur: 0 Findings.**
 
 ## Prüfumfang
 
-Die gesamten 43 Implementierungs- und Dokumentationsdateien im staged Diff nach
-`0d4261a` erneut geprüft: TypeScript-Module, DOM/Canvas, Manifest, Tooling/Lockfile,
-Build-/Paketierungswerkzeuge, Unit-/Browsertests und aktualisierte Dokumentation.
-Die beiden Reviewberichte sind aus dieser Dateizählung ausgenommen. Anwendbare
-übergeordnete und Projekt-`AGENTS.md` sowie Projektziel, Übergabe und Roadmap
-berücksichtigt. Der andere Reviewbericht wurde nicht gelesen.
+- Reiner Rasterkern: unveränderliche Schritte, endliche Fruchtwahl,
+  Wachstum/Punkte, Wand/Körper, freigegebene Schwanzzelle und vollständige Belegung.
+- Spielsitzung: Countdown, fester Rastertakt, begrenzter FIFO-Puffer,
+  Wiederholungen, Gegenrichtung, Pause und Zeitunterbrechung.
+- Eingabe und Verdrahtung: Quellenfilter, Pointer-Schwellen und Skalierung,
+  Cursor-/Fokuswechsel, OK-/Klick-Quarantäne, aktiver Controller und Listener-Abbau.
+- Speicher: Diagnose-v1 und ältere v2-Daten, Validierung, getrennte Bestwerte,
+  nicht verfügbarer Speicher und gemeinsame Sitzung mit Diagnose.
+- Canvas/DOM-Menüs, sichtbarer Fokus, Steuerungshinweise, bestehende
+  Diagnose-Rückkehr und zugehörige Unit-/Browser-Regressionsfälle.
+- Manifest, Tooling/Lockfile, Modulgrenzen, Paket-Whitelist, Lizenzmitnahme,
+  Release-Prüfsummen und GitHub-Workflow samt Schreibrechte-Trennung.
+- Dokumentation: Modularität, Vibe-Coding-Hinweis, MIT, reproduzierbarer
+  Veröffentlichungsablauf und offene Geräte-/GitHub-Grenzen.
 
-Schwerpunkte: Eingaben und OK/Klick, Lifecycle und Seitencache-Behandlung,
-Audio-Resume-Rennen, Speicherdaten, öffentliche Modulzugänge/Importzyklen,
-Paketstruktur und Statuskonsistenz. P0-Diagnose und noch fehlender Classic-Spielkern
-sind nachvollziehbar getrennt; die Hardware-Abnahme bleibt ausdrücklich offen.
+Der andere Reviewbericht wurde für diese Beurteilung nicht gelesen.
 
-## Korrekturen und Prüfungen
+## Behobener Befund und eigene Prüfungen
 
-Alle früheren Findings sind behoben. Die Prüfung von Tastennamen verwendet nur
-eigene Objekteigenschaften. Die Klicksperre berücksichtigt gehaltenes OK und den
-Nachlauf nach jedem erkannten OK-Keyup, auch wenn `clear()` den gehaltenen Zustand
-zuvor beim Fokusverlust entfernt hat. Unit-Regressionen und der gelesene
-Browserablauf decken langen Druck, zusätzliche Klicks, Fokusverlust und spätes
-Loslassen ab. Eigene direkte Reproduktionen aller früheren Fehler sind erfolgreich,
-einschließlich `keydown(0) → clear(100) → keyup(650) → Klick(651)`: Der Klick wird
-jetzt unterdrückt; nach dem Nachlauf sind neue Aktionen wieder möglich.
+Der im ersten Durchgang identifizierte falsche Countdown-Hinweis ist behoben:
+`drawGame` wählt den Text jetzt anhand von `saved.controlMode`. Der Controller
+filtert die Eingabequellen weiterhin entsprechend. Ein eigener ausführbarer
+Renderer-Aufruf mit Canvas-Port-Dummy prüft beide Fälle: `dpad` zeichnet
+„Steuerkreuz lenkt. Gleich geht es los.“, `pointer` zeichnet
+„Zeigerbewegung lenkt. Gleich geht es los.“. Beide Assertions sind erfolgreich.
 
-- `npm run check`: Typecheck, Modulgrenzen, Importzyklen, JS-Syntax und Manifest erfolgreich.
-- Die fünf Unit-Testdateien für App, Audio/Plattform, Input, Loop/Probe und Storage
-  erneut gezielt mit Node ausgeführt: erfolgreich. Den paketierenden Test ausgelassen.
-- `git diff --cached --check` für den Implementierungs-/Dokumentationsscope erfolgreich;
-  43 Dateien auf UTF-8/LF/abschließenden
-  Zeilenumbruch und 28 lokale Markdown-Verweise auf vorhandene Ziele geprüft: keine Fehler.
-- Paket-Whitelist, relative Ressourcen, Archivstruktur und deterministische
-  Metadaten statisch erneut geprüft. Die im ersten Durchlauf gegengeprüften Quellen
-  zum [webosbrew-Paketformat](https://github.com/webosbrew/webos-packager-plugin/blob/master/src/ipk.ts),
-  [offiziellen CLI-App-Pfad](https://github.com/webos-tools/cli/blob/main/lib/package.js)
-  und [LG-Back-Verfahren](https://webostv.developer.lge.com/develop/guides/back-button)
-  stützen weiterhin die gewählten Wege.
+- Aktuellen Gesamtumfang sowie die Korrektur gegenüber dem ersten Durchgang
+  erneut auf Korrektheit, Edge-Cases, Wartbarkeit und passende Tests geprüft.
+- `git diff HEAD --check` auf dem korrigierten Stand erfolgreich.
+- Im ersten Durchgang fünf unverändert gebliebene reine Testdateien (`game`,
+  `play`, `pointer`, `classic-app`, `storage`) mit Node erfolgreich ausgeführt.
+- Keine dist-mutierenden Checks parallel zum unabhängigen Verifikationslauf
+  gestartet. Vom Hauptagenten beziehungsweise Verifikationsagenten ausgeführte
+  vollständige Tests werden hier nicht als eigene Testausführung dargestellt.
 
 ## Grenzen
 
-Keine Builds oder Paket-/Browsertestläufe mit Änderungen an `dist/` oder `release/`
-gestartet, damit der parallele Verifikationslauf ungestört bleibt. Dessen Ergebnisse
-werden hier nicht als eigene Testausführung ausgegeben. Der persistierte
-`pagehide`-Fall wird im Browser nur simuliert; eine echte BFCache-Abnahme wird
-auch im präzisierten Testprotokoll nicht behauptet. Kein echter TV, kein
-Chromium-108-Laufzeitnachweis und keine offizielle CLI-Installation verfügbar.
-Geräteinstallation, Fernbedienungsereignisse, hörbares Audio, Speicherpersistenz und
-TV-Lebenszyklus bleiben offen. Ausschließlich dieser Bericht wurde geändert;
-kein Commit oder Push ausgeführt.
+Keine echte TV-Installation, Chromium-108-Laufzeit, offizielle Paketierungs-CLI
+oder GitHub-Veröffentlichung geprüft. Fehlender GitHub-API-Zugang und offene
+Hardware-Abnahme bleiben in README, Übergabe und Release-Dokumentation benannt.
+Der GitHub-Workflow ist vorbereitet; ein erfolgreicher Cloud-Lauf wird nicht
+behauptet. Diese externen Grenzen sind keine verdeckten lokalen Testerfolge.
+
+Ausschließlich dieser Reviewbericht wurde geschrieben; keine Implementierung,
+kein Commit und kein Push durch diesen Reviewer.

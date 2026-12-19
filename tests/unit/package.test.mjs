@@ -21,11 +21,13 @@ test('IPK is deterministic and contains only the validated app and webOS metadat
     const app = './usr/palm/applications/de.local.snakeonlg/';
     assert.match(data, /usr\/palm\/packages\/de.local.snakeonlg\/packageinfo.json/);
     const files = data.trim().split('\n').filter(name => !name.endsWith('/'));
-    assert.equal(files.length, 7);
+    assert.equal(files.length, 8);
     for (const name of files) assert.ok(name.startsWith(app) || name === './usr/palm/packages/de.local.snakeonlg/packageinfo.json');
     const manifest = JSON.parse((await run('tar', ['-xOzf', join(output, 'data.tar.gz'), app + 'appinfo.json'])).stdout.toString());
     assert.equal(manifest.id, 'de.local.snakeonlg');
     assert.equal(manifest.disableBackHistoryAPI, true);
+    const license = (await run('tar', ['-xOzf', join(output, 'data.tar.gz'), app + 'LICENSE.txt'])).stdout;
+    assert.deepEqual(license, await readFile(join(projectRoot, 'LICENSE')));
     const control = (await run('tar', ['-xOzf', join(output, 'control.tar.gz'), './control'])).stdout.toString();
     assert.match(control, /Architecture: all/);
     assert.match(control, /webOS-Package-Format-Version: 2/);

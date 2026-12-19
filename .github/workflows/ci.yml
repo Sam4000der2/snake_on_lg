@@ -1,0 +1,71 @@
+name: Check and package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.21.1'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Use the installed Playwright browser
+        run: node --input-type=module -e 'import { chromium } from "playwright"; console.log("BROWSER_EXECUTABLE=" + chromium.executablePath());' >> "$GITHUB_ENV"
+      - run: npm run test:browser
+      - name: Check release tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node --input-type=module -e 'import pkg from "./package.json" with { type:"json" }; if (process.env.RELEASE_TAG !== "v" + pkg.version) throw new Error("Tag and package version differ");'
+      - run: npm run release:prepare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snake-on-lg-release
+          path: |
+            release/*.ipk
+            release/INSTALL.md
+            release/RELEASE_NOTES.md
+            release/SHA256SUMS
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: snake-on-lg-release
+          path: release
+      - name: Verify release files
+        working-directory: release
+        run: sha256sum --check SHA256SUMS
+      - name: Publish Classic beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: >-
+          gh release create "$RELEASE_TAG"
+          release/*.ipk
+          release/INSTALL.md release/RELEASE_NOTES.md release/SHA256SUMS
+          --verify-tag --prerelease
+          --title "Snake on LG $RELEASE_TAG – Classic Beta"
+          --notes-file release/RELEASE_NOTES.md
