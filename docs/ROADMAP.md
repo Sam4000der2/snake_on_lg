@@ -1,6 +1,6 @@
 # Roadmap und Arbeitsstand
 
-Stand: 20.12.2026, 0.3.0. Nur tatsächlich ausgeführte Arbeit abhaken.
+Stand: 20.12.2026, 0.4.0. Nur tatsächlich ausgeführte Arbeit abhaken.
 
 ## Projektbasis und P0
 
@@ -63,15 +63,25 @@ Die [Referenzmatrix](SNAKE-III-3.07.2.md) bleibt historischer Vergleich mit 0.2.
 aktueller Umsetzungsstand steht im Regelvertrag. Originalkarten und Bluetooth
 bleiben ausgenommen. Keine vollständige Originalidentität behaupten.
 
-## Öffentliche Ausgabe 0.3.0
+## P4 – Kamera und Bedienung 0.4.0
+
+- [x] Kameraparameter und Menüaufbau mit den bereitgestellten Originaldateien vergleichen.
+- [x] Kurven und Kopfbewegung im Verfolger glätten, Orientierung in der Übersicht zeigen.
+- [x] Kürzen, Betäubung, Randdurchgang und fünf Rundenziele mit passenden Werten anbieten.
+- [x] Kurze Auswahlseiten, Kartenvorschau und sichtbare Zielanzeige einbauen.
+- [x] Entspanntes Abenteuer ohne Zeitdruck bis zur zweiten Arena im Browser prüfen.
+- [x] Check, 89 Verhaltenstests und 16 Browserabläufe erfolgreich abschließen.
+- [x] Beide unabhängigen Reviews in Runde zwei mit 0 Findings abschließen.
+- [ ] Verfolger, Steuerkreuz und Zeiger auf dem G4 mit Normalansicht und Vollbild prüfen.
+
+## Öffentliche Ausgabe 0.4.0
 
 - [x] MIT, sichtbarer Vibe-Coding-Hinweis, gemeinfreie Musik und Paket-Lizenzhinweise.
 - [x] Release Notes/Installationsanleitung und GitHub-CI für aktuelle Version pflegen.
 - [x] Frisches Releasepaket, drei Prüfsummen und sieben Appdateien gegen dist geprüft.
-- [x] Beide aktuellen unabhängigen Reviews in zweiter Runde mit 0 Findings; Berichte unter reviews/.
 - [ ] GitHub-Repository und Pre-release veröffentlichen; bisher API-Zugang blockiert.
 
-Aktuelles [Prüfprotokoll](test-runs/2026-12-20-snakeiii.md),
+Aktuelles [Prüfprotokoll](test-runs/2026-12-20-camera.md),
 [TV-Testplan](TV-TESTPLAN.md), [Veröffentlichungsablauf](RELEASING.md).
 Historischer Gartenstand: [0.2.0](test-runs/2026-12-19-garden.md).
 

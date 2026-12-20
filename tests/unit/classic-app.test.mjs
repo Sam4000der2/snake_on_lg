@@ -181,3 +181,27 @@ test('a late audio activation never emits another countdown after the round has 
   activate('ready'); await Promise.resolve();
   assert.equal(cues.length, before);
 });
+
+test('confirmed restart keeps the random round without replacing saved Custom preferences', () => {
+  const { app } = fixture({ random: () => 0.95 });
+  const preferences = app.snapshot().saved.custom;
+  app.command('custom'); app.command('customRandom');
+  const before = app.snapshot().round;
+  assert.equal(before.game.rules.goal, 'gate');
+  assert.equal(before.game.rules.goalValue, 40);
+  advance(app, 3250);
+  app.command('restart'); app.command('confirmDiscard');
+  const after = app.snapshot().round;
+  assert.equal(after.phase, 'ready');
+  assert.deepEqual(after.game.rules, before.game.rules);
+  assert.equal(after.remainingMs, 180000);
+  assert.equal(after.speedUp, before.speedUp);
+  for (let i = 0; i < 732; i++) app.frame(250);
+  assert.equal(app.snapshot().round.phase, 'over');
+  app.command('start');
+  assert.deepEqual(app.snapshot().round.game.rules, before.game.rules);
+  app.command('home'); app.command('confirmDiscard');
+  app.command('custom'); app.command('startCustom');
+  assert.deepEqual(app.snapshot().saved.custom, preferences);
+  assert.equal(app.snapshot().round.game.rules.goal, preferences.goal);
+});

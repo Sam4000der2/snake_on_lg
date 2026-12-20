@@ -39,6 +39,6 @@ export function legalDirections(state: GameState): readonly Direction[] {
     if (collision === null) return true;
     if (collision !== 'self') return false;
     if (canBridge(state, d)) return true;
-    return (state.rules.mode === 'adventure' || state.serum) && state.snake.findIndex(c => same(c, destination(state, d))) >= Math.min(3, state.config.initialLength);
+    return (state.rules.mode === 'adventure' || state.rules.cutOnBite || state.serum) && state.snake.findIndex(c => same(c, destination(state, d))) >= Math.min(3, state.config.initialLength);
   });
 }

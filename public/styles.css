@@ -59,48 +59,58 @@ button:hover { border-color: #d8edae; }
 [data-mode="classic"] #fps { display: none; }
 [data-mode="classic"] #panel-detail { font-size: 24px; }
 
-/* A warm, independently drawn garden. Diagnostics retain their compact layout. */
+/* The TV menu and the playable board share a fixed, scaled stage. */
 #stage[data-mode="classic"] {
-  color: #35503b;
-  background: radial-gradient(ellipse at 8% 0%, #fff8cc 0%, transparent 50%),
-    radial-gradient(ellipse at 100% 100%, #b8cf8e 0%, transparent 55%), #edf0cc;
-  padding-top: 40px;
+  color: #173c36;
+  background: radial-gradient(ellipse at 20% 5%, #236052, transparent 70%), #102e2d;
+  padding-top: 48px;
 }
-[data-mode="classic"] .header { margin-bottom: 27px; }
-[data-mode="classic"] h1 { color: #df7350; text-shadow: 0 3px #fff3cc, 0 5px #b65b3c18; font-size: 78px; }
-[data-mode="classic"] h1 span { color: #648047; font-size: 51px; letter-spacing: -2px; }
-[data-mode="classic"] .eyebrow { color: #7c8f4d; letter-spacing: 2px; }
-[data-mode="classic"] .dot { background: #e4a449; }
-[data-mode="classic"] .build-info { color: #7d8f63; }
-[data-mode="classic"] .build-info strong { color: #5d774b; border-color: #b7c48a; background: #fff8dd90; }
-[data-mode="classic"] .workspace { grid-template-columns: 992px 1fr; gap: 46px; }
-[data-mode="classic"] .board-panel { border: 1px solid #9cac68; border-radius: 22px; background: #fff6d8; box-shadow: 0 9px 0 #89995525, 0 18px 45px #6c7d4120; }
-[data-mode="classic"] .board-heading { background: #fff6d8; color: #627745; }
-[data-mode="classic"] #board-title { font-weight: bold; color: #c06a47; }
-[data-mode="classic"] #game-hud { color: #7c8a55; gap: 19px; }
-[data-mode="classic"] #game-hud strong { color: #3e6042; }
-[data-mode="classic"] #motion-status { color: #899866; }
-[data-mode="classic"] #motion-status.active { color: #629240; }
-[data-mode="classic"] .board-heading { border-bottom: 4px solid #b68b53; }
-#round-info { padding: 9px 24px 0; color: #7d8b5a; font-size: 17px; }
-[data-mode="diagnostics"] #round-info { display: none; }
-[data-mode="classic"] .board-footer { color: #7d8b5a; font-size: 18px; }
-[data-mode="classic"] .control-panel h2 { color: #3d603e; margin: 11px 0 17px; font-size: 41px; }
-[data-mode="classic"] #panel-description { color: #718258; font-size: 24px; min-height: 87px; margin-bottom: 17px; }
-[data-mode="classic"] #menu { gap: 9px; }
-[data-mode="classic"] button { border: 1px solid #c5cca0; border-radius: 14px; padding: 14px 23px; color: #546d44; background: #fff8dfc9; box-shadow: 0 3px 0 #a9b87f24; }
-[data-mode="classic"] button.selected, [data-mode="classic"] button:focus-visible { background: #f2bc64; color: #694421; border-color: #e7a951; outline: 3px solid #fff9db; box-shadow: 0 0 0 5px #c88d48, 0 5px 0 #a4733c25; }
-[data-mode="classic"] button:hover { border-color: #c88d48; }
-[data-mode="classic"] #panel-detail { color: #7b8b59; font-size: 22px; margin-top: 21px; }
-[data-mode="classic"][data-route="settings"] #panel-description,
-[data-mode="classic"][data-route="presentation"] #panel-description { min-height: 60px; font-size: 22px; }
-[data-mode="classic"][data-route="presentation"] button { padding: 11px 23px; font-size: 24px; }
-[data-mode="classic"][data-route="presentation"] #panel-detail { font-size: 19px; }
-[data-mode="classic"][data-route="home"] button { padding: 10px 23px; font-size: 24px; }
-[data-mode="classic"][data-route="custom"] button { padding: 7px 20px; font-size: 22px; }
-[data-mode="classic"][data-route="custom"] #panel-description { min-height: 55px; font-size: 21px; }
-[data-mode="classic"][data-route="custom"] #panel-detail { font-size: 18px; }
-[data-mode="classic"][data-route="help"] #panel-detail { font-size: 21px; }
+[data-mode="classic"] .header { margin-bottom: 42px; }
+[data-mode="classic"] h1 { color: #ffda70; font-size: 76px; letter-spacing: -4px; text-shadow: 0 5px #0f3934; }
+[data-mode="classic"] h1 span { color: #fffae5; font-size: 48px; letter-spacing: -2px; }
+[data-mode="classic"] .eyebrow { color: #aae0bb; font-size: 18px; letter-spacing: 3px; }
+[data-mode="classic"] .dot { background: #fa9069; }
+[data-mode="classic"] .build-info { color: #a7d6bf; }
+[data-mode="classic"] .build-info strong { border: 0; color: #fff4cf; font-size: 23px; padding: 0; }
+[data-mode="classic"] .workspace { grid-template-columns: 992px 1fr; gap: 62px; align-items: start; }
+[data-mode="classic"] .board-panel { border: 1px solid #60927a; border-radius: 26px; background: #fdf4d7; box-shadow: 0 12px 0 #09262570; }
+[data-mode="classic"] .board-heading { color: #365646; }
+[data-mode="classic"] #board-title { font-weight: bold; color: #a0432c; }
+[data-mode="classic"] #game-hud { color: #37594c; gap: 17px; }
+[data-mode="classic"] #game-hud strong { color: #13382d; }
+[data-mode="classic"] #motion-status { color: #25513c; font-weight: bold; }
+#round-info { padding: 12px 24px 0; color: #164139; font-size: 22px; font-weight: bold; }
+[data-mode="diagnostics"] #round-info, [data-preview="true"][data-mode="classic"] #round-info { display: none; }
+[data-mode="classic"] .board-footer { color: #456049; font-size: 20px; }
+[data-mode="classic"][data-preview="true"] .board-heading { display: none; }
+[data-mode="classic"][data-preview="true"] .board-footer { padding: 26px; font-size: 24px; white-space: pre; justify-content: center; }
+[data-mode="classic"] .control-panel { padding: 0; }
+[data-mode="classic"] #mode-label:empty, [data-mode="classic"] #panel-description:empty, [data-mode="classic"] #panel-detail:empty { display: none; }
+[data-mode="classic"] .control-panel h2 { color: #fff7db; margin: 0 0 26px; font-size: 52px; max-width: none; letter-spacing: -1.5px; }
+[data-mode="classic"] #panel-description { color: #d3ecda; font-size: 25px; min-height: 0; margin-bottom: 25px; line-height: 1.35; }
+[data-mode="classic"] #menu { gap: 5px; }
+[data-mode="classic"] button {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 28px; min-height: 73px; padding: 12px 24px; color: #fffbe5; background: #ffffff0b;
+  border: 2px solid transparent; border-radius: 13px;
+}
+[data-mode="classic"] button strong { font-size: 25px; color: #b6e4c6; }
+[data-mode="classic"] button.submenu::after { content: '›'; font-size: 38px; line-height: 24px; }
+[data-mode="classic"] button.selected, [data-mode="classic"] button:focus-visible {
+  background: #ffda70; color: #173b32; outline: none; border-color: #ffeaab; font-weight: bold;
+}
+[data-mode="classic"] button.selected strong { color: #234535; }
+[data-mode="classic"] button:hover { border-color: #ffe497; }
+[data-mode="classic"] #panel-detail { color: #c3decd; font-size: 23px; margin-top: 24px; line-height: 1.38; }
+[data-mode="classic"][data-route="presentation"] button { min-height: 63px; font-size: 26px; }
+[data-mode="classic"][data-route="presentation"] #panel-detail { font-size: 20px; }
+[data-mode="classic"][data-route="home"] [data-command="settings"] { margin-top: 22px; }
+[data-mode="classic"][data-route="home"] [data-command="exit"] { margin-top: 16px; }
+[data-mode="classic"][data-expanded="true"] .control-panel h2,
+[data-mode="classic"][data-expanded="true"] #panel-description,
+[data-mode="classic"][data-expanded="true"] #panel-detail,
+[data-mode="classic"][data-expanded="true"] #mode-label { color: #173c36; }
+[data-mode="classic"][data-expanded="true"] button:not(.selected) { background: #19493e; }
 [data-mode="classic"][data-expanded="true"] .header { display: none; }
 [data-mode="classic"][data-expanded="true"] .workspace { display: block; }
 [data-mode="classic"][data-expanded="true"] .board-panel { position: absolute; width: 1442px; left: 239px; top: 50px; }

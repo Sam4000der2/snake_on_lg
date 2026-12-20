@@ -8,9 +8,12 @@ export function paintWalls(ctx: CanvasRenderingContext2D, cells: readonly Cell[]
     ctx.strokeStyle = '#8f7e58'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + 2, y + size * 0.56); ctx.lineTo(x + size - 2, y + size * 0.56); ctx.stroke();
   }
 }
-export function paintGate(ctx: CanvasRenderingContext2D, game: GameState, size: number, animation: number): void {
-  const exit = game.rules.exit; if (!exit) return;
+export function paintGate(ctx: CanvasRenderingContext2D, game: GameState, size: number, animation: number, exit = game.rules.exit): void {
+  if (!exit) return;
   const x = exit.x * size, y = exit.y * size, open = game.gateOpen;
+  if (open) {
+    ctx.fillStyle = '#ffe54977'; ctx.beginPath(); ctx.arc(x + size / 2, y + size / 2, size * (0.8 + 0.12 * Math.sin(animation / 210)), 0, Math.PI * 2); ctx.fill();
+  }
   ctx.fillStyle = open ? '#fff1aa' : '#9a886a'; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, size - 2, size - 2, 5); ctx.fill();
   ctx.fillStyle = open ? '#5d9d4c' : '#6e7153'; ctx.fillRect(x + 6, y + 6, size - 12, size - 9);
   ctx.strokeStyle = open ? '#fff9dc' : '#cbb686'; ctx.lineWidth = 2;

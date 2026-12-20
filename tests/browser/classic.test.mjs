@@ -274,22 +274,29 @@ test('Adventure and Custom expose distinct rules, timers, maps and persistent pr
   const { page, errors } = await openPage();
   try {
     await page.getByRole('button', { name: 'Benutzerdefiniert', exact: true }).click();
-    await page.getByRole('button', { name: 'Früchte: Plenty · 2–5', exact: true }).click();
-    await page.locator('[data-command="customLayout"]').click();
-    await page.locator('[data-command="customGrowth"]').click();
-    await page.getByRole('button', { name: 'Randdurchgang: aus', exact: true }).click();
-    await page.getByRole('button', { name: 'Zeitlimit: ohne', exact: true }).click();
-    const boxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
-    assert.ok(boxes.every(bottom => bottom <= 1080), JSON.stringify(boxes));
-    await page.getByRole('button', { name: 'Runde starten', exact: true }).click();
+    const choose = command => page.locator('[data-command="' + command + '"]').click();
+    await choose('arena'); await choose('customFruits'); await choose('customLayout'); await choose('customGrowth');
+    await choose('custom'); await choose('collisions'); await choose('customCut'); await choose('customStun'); await choose('customWrap');
+    await choose('custom'); await choose('goals'); await choose('customGoal'); await choose('customValue'); await choose('customTime');
+    await choose('custom'); await choose('startCustom');
     await page.clock.runFor(3300);
     assert.equal(await page.locator('#mode-label').innerText(), 'BENUTZERDEFINIERT');
-    assert.match(await page.locator('#round-info').innerText(), /Zeit/);
+    assert.match(await page.locator('#round-info').innerText(), /Früchte 1\/5.*Zeit/);
     await page.reload();
-    await page.getByRole('button', { name: 'Benutzerdefiniert', exact: true }).click();
-    for (const name of ['Früchte: Eden · 5–10', 'Randdurchgang: an', 'Zeitlimit: 60 s', 'Karte: Die alten Mauern', 'Wachstum: Zufall · 1–5']) await page.getByRole('button', { name, exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Hauptmenü', exact: true }).click();
-    await page.getByRole('button', { name: 'Abenteuer · Level 1 · Arena 1', exact: true }).click();
+    await choose('custom');
+    for (const [section, labels] of [
+      ['arena', ['Früchte: Eden · 5–10', 'Karte: Die alten Mauern', 'Wachstum: Zufall · 1–5']],
+      ['collisions', ['Randdurchgang: an', 'Eigener Körper: Kürzen', 'Wand & Hindernis: Betäubung']],
+      ['goals', ['Ziel: Früchte', 'Früchte: 5', 'Zeitlimit: 60 s']],
+    ]) {
+      await choose(section);
+      for (const name of labels) await page.getByRole('button', { name, exact: true }).waitFor({ timeout: 2000 });
+      const boxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
+      assert.ok(boxes.every(bottom => bottom <= 1080), JSON.stringify(boxes));
+      await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.command), section);
+    }
+    await choose('home'); await choose('campaign'); await choose('adventure');
     await page.clock.runFor(3300);
     assert.equal(await page.locator('#mode-label').innerText(), 'ABENTEUER');
     assert.match(await page.locator('#round-info').innerText(), /Level 1\/5 · Arena 1\/10.*Länge.*Zeit/);
@@ -301,7 +308,7 @@ test('Adventure and Custom expose distinct rules, timers, maps and persistent pr
       localStorage.setItem('snake-on-lg.settings.v2', JSON.stringify({ ...saved, adventureLevel: 5 }));
     });
     await page.reload();
-    await page.getByRole('button', { name: 'Abenteuer von vorne', exact: true }).waitFor();
+    await choose('campaign'); await page.getByRole('button', { name: 'Standard von vorne', exact: true }).waitFor();
     const homeBoxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
     assert.ok(homeBoxes.every(bottom => bottom <= 1080), JSON.stringify(homeBoxes));
     assert.deepEqual(errors, []);
@@ -364,7 +371,7 @@ test('cursor following steers in world coordinates through the perspective camer
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Enter');
     await page.clock.runFor(3300);
     const box = await page.locator('canvas').boundingBox();
-    await page.mouse.move(box.x + box.width * 0.68, box.y + box.height * 0.47);
+    await page.mouse.move(box.x + box.width * 0.68, box.y + box.height * 0.66);
     await page.clock.runFor(180);
     assert.equal(await page.locator('#game-direction').innerText(), '↓');
     await page.clock.runFor(180);
@@ -393,6 +400,44 @@ test('the browser starts synthesized music and game effects and suspends audio o
     assert.ok(await page.evaluate(() => window.__audioReport.effects) >= 3);
     await page.keyboard.press('Escape'); await page.waitForTimeout(50);
     assert.equal(await page.evaluate(() => window.__audioReport.contexts[0].state), 'suspended');
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('remote menus, relaxed adventure and a moving chaser fit the scaled TV stage', async () => {
+  const { page, errors } = await openPage();
+  try {
+    await page.setViewportSize({ width: 1152, height: 648 });
+    const shot = async name => {
+      await page.clock.runFor(40);
+      const bottom = await page.locator('button, #panel-detail, .board-panel').evaluateAll(nodes =>
+        Math.max(...nodes.map(node => node.getBoundingClientRect().bottom)));
+      assert.ok(bottom <= 648, name + ' exceeds display ' + bottom);
+      await page.screenshot({ path: join(projectRoot, 'test-results/v4-' + name + '.png') });
+    };
+    const go = cmd => page.locator('[data-command="' + cmd + '"]').click({ timeout: 2000 });
+    await shot('home');
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#stage').getAttribute('data-route'), 'collisions');
+    await shot('rules');
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+    await page.clock.runFor(450);
+    await go('settings'); await go('presentation'); await go('camera'); await shot('camera');
+    await go('settings'); await go('home'); await go('campaign'); await shot('campaign');
+    assert.match(await page.locator('#panel-detail').innerText(), /Nach Frucht 2 .*nach rechts/);
+    await page.keyboard.press('Enter'); await page.clock.runFor(3200); await shot('play');
+    assert.match(await page.locator('#round-info').innerText(), /Früchte 0\/3/);
+    assert.doesNotMatch(await page.locator('#round-info').innerText(), /Zeit/);
+    await page.clock.runFor(1120);
+    assert.match(await page.locator('#round-info').innerText(), /Früchte 2\/3/);
+    await page.keyboard.press('ArrowRight'); await page.clock.runFor(320); await shot('turn');
+    await page.clock.runFor(250); await shot('turn2');
+    await page.clock.runFor(250);
+    assert.equal(await phase(page), 'over');
+    assert.equal(await page.locator('#motion-status').innerText(), 'GESCHAFFT');
+    await page.keyboard.press('Enter');
+    assert.match(await page.locator('#round-info').innerText(), /Arena 2\/10.*Früchte 0\/4/);
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

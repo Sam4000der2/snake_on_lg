@@ -4,7 +4,7 @@ Ein modulares Snake-Spiel für den **LG OLED55G49LS (G4, Modelljahr 2024)**.
 Offline als `.ipk` über den webOS Dev Manager installieren und mit der
 Fernbedienung spielen. Farbiger Gartenstil, angelehnt an Nokia Snake III.
 
-**Version 0.3.0:** Classic, Abenteuer mit fünf Level-Stufen × zehn eigenen Arenen
+**Version 0.4.0:** Classic, Abenteuer mit fünf Level-Stufen × zehn eigenen Arenen
 und Benutzerdefiniert; Snake-III-Regeln, sechs Specials, Verfolger-/Ego-Kamera,
 drei Steuerungen, anpassbare Schlange, Musik, Positionshinweise und Vollbild.
 Lokale Verifikation vorhanden; die echte LG-Geräteabnahme steht aus.
@@ -17,21 +17,35 @@ eigene Grafik unter [MIT-Lizenz](LICENSE).
 
 Die öffentliche GitHub-Veröffentlichung samt Release ist beauftragt. Sie bleibt
 bis zu einem erreichbaren GitHub-API-Zugang offen.
-[Release Notes](docs/releases/v0.3.0.md), [Installation](docs/INSTALL.md),
+[Release Notes](docs/releases/v0.4.0.md), [Installation](docs/INSTALL.md),
 [Veröffentlichungsablauf](docs/RELEASING.md).
 
 ## Spielen
 
+**Für die erste Runde** im Menü Abenteuer → Entspannt wählen. Die ersten
+zwei Früchte liegen geradeaus. Gleich nach der zweiten in der Draufsicht nach
+unten abbiegen, mit Verfolgerkamera nach rechts. Die dritte Frucht schließt die
+Arena sofort ab. Es gibt kein Zeitlimit. Beide Varianten teilen sich Freischaltungen
+und Bestwert. Standard behält das Tor oben rechts und die Uhr.
+
+Unter **Benutzerdefiniert → Kollisionen** kannst du „Eigener Körper“ auf „Kürzen“
+und „Wand & Hindernis“ auf „Betäubung“ stellen. Unter **Rundenziel** durchläuft
+OK die Zielarten und die angebotenen Werte. Wähle Endlos, Früchte, Länge,
+Punkte oder Länge und Tor. Unter **Arena & Futter** findest du die Karte mit
+Vorschau, Wachstum, Power-ups und die Beschleunigung. Die Zufallsrunde startet
+direkt und lässt deine Einstellungen gespeichert.
+
+
 | Modus | Aufgabe |
 | --- | --- |
 | Classic | Eine Frucht sammeln, wachsen, Wände und Körper meiden; Bestwert je Tempo |
-| Abenteuer | In 50 Abschnitten auf zehn eigenen Karten Ziellänge erreichen und das Tor vor Zeitablauf betreten; Fortschritt gespeichert |
+| Abenteuer | Standard auf zehn Karten in fünf Stufen. Ziellänge erreichen und das Tor vor Zeitablauf betreten; Fortschritt gespeichert |
 | Benutzerdefiniert | Kartenwahl, Food Classic/Plenty/Eden, Classic-/Random-Wachstum, Hindernisse, Power-ups, Randdurchgang, Zeitlimit und Zufallskonfiguration |
 
 Normale Frucht: +5 Punkte/+1 Segment, Startlänge 9. Pilz hält die Schlange
 1500 ms an, kürzt und zieht Punkte ab; die Uhr läuft weiter. Schnecke/Blitz,
 Serum, Wirbel, Pfeil und Diätgetränk ersetzen die früheren eigenen Items.
-Abenteuer bietet Wandrückstoß, Körperbiss und ein dauerhaft geöffnetes Tor nach
+Abenteuer im Standardmodus bietet Wandrückstoß, Körperbiss und ein dauerhaft geöffnetes Tor nach
 Ziellänge. Steine/Kisten durch acht Körpernachbarn zerstören. Referenzwerte,
 eigene Karten und offene Randfälle stehen unter [Spielregeln](docs/GAMEPLAY.md).
 
@@ -88,7 +102,7 @@ Vollbild, Offline-Datei-URL und Screenshots unter dem ignorierten `test-results/
 Browserpfad bei Bedarf über `BROWSER_EXECUTABLE` setzen; sonst vorhandenes
 Chrome/Chromium oder einen installierten Playwright-Browser nutzen.
 
-`release:prepare` erzeugt `release/de.local.snakeonlg_0.3.0_all.ipk`,
+`release:prepare` erzeugt `release/de.local.snakeonlg_0.4.0_all.ipk`,
 `INSTALL.md`, `RELEASE_NOTES.md` und `SHA256SUMS`. `npm run package` erzeugt nur
 das IPK. `.npmrc` deaktiviert Dependency-Lifecycle-Skripte; der echte Build prüft
 esbuild. Keine globale Installation oder Runtime-Abhängigkeit erforderlich.
@@ -125,4 +139,4 @@ der geänderten Punktregeln einmalig archiviert; neue Rekordtabellen beginnen be
 
 Nächste Schritte: echte Geräteabnahme und öffentliche Veröffentlichung bei
 verfügbarem GitHub-Zugang. Das aktuelle lokale Ergebnis steht im
-[Prüfprotokoll 0.3.0](docs/test-runs/2026-12-20-snakeiii.md).
+[Prüfprotokoll 0.4.0](docs/test-runs/2026-12-20-camera.md).

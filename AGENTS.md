@@ -16,7 +16,7 @@ Zu Beginn jeder Aufgabe lesen:
 5. Bei Originaltreue/Regeländerungen den [Snake-III-Vergleich](docs/SNAKE-III-3.07.2.md)
    lesen: Quellenstärke, Gerätevarianten und unbestätigte Zahlen nicht vermischen.
 
-**Aktueller Stand (20.12.2026):** 0.3.0 baut die statisch geprüften Einzelspieler-
+**Aktueller Stand (20.12.2026):** 0.4.0 baut die statisch geprüften Einzelspieler-
 Mechaniken von Snake III 3.07.2 unabhängig nach. Zehn eigene Arenen × fünf Stufen,
 sechs Specials/Pilz, Körperbiss/Brücken/Umschließen, Kameras und Positionshinweise.
 Lokale Prüfungen und offene Geräteabnahme in MEMORY.md lesen.
@@ -47,7 +47,7 @@ Lokale Prüfungen und offene Geräteabnahme in MEMORY.md lesen.
 - Spielkern unabhängig von DOM, Uhr, Canvas, Speicher und webOS halten.
 - `game` besitzt Rasterregeln/Ereignisse; `play` besitzt Countdown und Simulationstakt.
 - Alle drei Modi verwenden denselben `game`-Kern. `levels` besitzt zehn eigene variable Arenen, 50 Stufen und Custom-Konfiguration; Regeln in docs/GAMEPLAY.md verbindlich pflegen.
-- `play` besitzt Uhr, Bewegungsstopp und Effektzeit. Pilz hält Bewegung an, Uhr läuft; Pause hält alles. Abenteuer: Wandrückstoß/Stun, Körperbiss kürzt; Mindestlängen-/Brückenrandfälle sind eigene TV-Regeln, siehe GAMEPLAY.md.
+- `play` besitzt Uhr, Bewegungsstopp und Effektzeit. Pilz hält Bewegung an, Uhr läuft; Pause hält alles. Abenteuer Standard mit Rückstoß und Tor, Entspannt mit Fruchtziel und Betäubung. Custom hat unabhängige Kollisionsregeln und Rundenziele. Nur Abenteuer darf die Kampagne freischalten. Körperbiss kürzt im Abenteuer, Mindestlängen-/Brückenrandfälle sind eigene TV-Regeln, siehe GAMEPLAY.md.
 - `settings` enthält Tempo- und Steuerungskonstanten. Domänentypen kommen aus `game`, nicht aus der Diagnoseprobe.
 - Fester Simulationstakt, begrenzter Richtungspuffer, deterministisch testbarer Zufall.
 - Drei Steuerungen: Steuerkreuz, relative Zeigerbewegung mit Empfindlichkeit 1–5 und direktes Cursor-Folgen. Menüs in allen Modi per Steuerkreuz; OK/Zurück gemäß Spielregeln.

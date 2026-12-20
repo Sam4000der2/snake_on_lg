@@ -1,9 +1,26 @@
 # Übergabe
 
-Stand: **20.12.2026, Ausbau 0.3.0**. Ausgangscommit `da02fa8`; lokalen Abschlusscommit über `git log` ermitteln. Letzter Nutzerauftrag **„bitte einbauen“** autorisiert den zuvor
-recherchierten Einzelspieler-Ausbau. Mehrspieler ausdrücklich ausgenommen.
+Stand 20.12.2026 · 0.4.0 auf Basis von `60d1a27`
 
-## Aktuell umgesetzt
+- Der Nutzer wünscht eine ruhigere Kamera, kurze Menüs, wählbare Kollisionsfolgen und klare Ziele.
+  Die Kamera übernimmt Blickwinkel und Abstand aus dem statischen Vergleich mit 3.07.2.
+  Nur die Darstellung interpoliert zwischen Rasterzügen. Die Originaldaten bleiben außerhalb des Repos.
+- Benutzerdefiniert verzweigt in Arena & Futter, Kollisionen und Rundenziel.
+  `src/ui/rules.ts` enthält Texte und Zielanzeige, `levels` gültige Werte und Regeln,
+  `game` die Auswertung. Zufallsrunden lassen gespeicherte Einstellungen unverändert.
+- Abenteuer bietet Entspannt und Standard mit gemeinsamem Fortschritt und Bestwert.
+  Entspannt nutzt leichtes Tempo, Betäubung und ein Fruchtziel ohne Zeitlimit.
+  In Arena 1 nach Frucht zwei in Draufsicht nach unten, im Verfolger nach rechts drehen.
+  Standard erfordert weiterhin die Ziellänge und die Einfahrt ins Tor.
+- [Lokale Prüfung](docs/test-runs/2026-12-20-camera.md) mit 89 Unit- und 16 Browsertests,
+  Check und geprüftem Paket `release/de.local.snakeonlg_0.4.0_all.ipk`.
+- Beide unabhängigen Reviews in Runde zwei mit **0 Findings**. Neustart der
+  Zufallsrunde und Nachschub bei zeitbegrenzten Zielen sind durch Tests abgesichert.
+- Nächste Schritte sind Installation und [Gerätetest](docs/TV-TESTPLAN.md), besonders
+  Kurvengefühl, Leistung und Menübedienung. Der GitHub-Zugriff über gh scheiterte erneut.
+  Die Veröffentlichung ist autorisiert. [Ablauf](docs/RELEASING.md) bei verfügbarem Zugang ausführen.
+
+## Historischer Stand 0.3.0
 
 - Ziel LG OLED55G49LS/G4 2024, offline IPK/Dev Manager. Firmware/echte Geräteabnahme offen.
 - Reiner gemeinsamer `game`-Kern modular aufgeteilt: Geometrie, Spawn, Specials;
@@ -33,27 +50,4 @@ recherchierten Einzelspieler-Ausbau. Mehrspieler ausdrücklich ausgenommen.
 - Code 787898 gehört zu Bounce, keine Snake-III-Cheatimplementierung. Keine frei erfundene
   Herz/Uhr/Geist/Goldfrucht/Scherenliste. Keine Skin-/Custom-Arenafreischaltung behaupten.
 - Historische 0.2.0-Implementierung `0d6f2ce`: 65 Unit/13 Browser, siehe früheres
-  Protokoll; letzter Referenzvergleich `da02fa8` nur Dokumentation. Die aktuellen Reviews betreffen den Ausbau 0.3.0.
-
-## Nachweise und nächste Schritte
-
-- **80/80 Verhaltenstests, 15/15 Browserabläufe, Check und release:prepare erfolgreich**,
-  unabhängig in zweiter Reviewrunde wiederholt. Beide Reports unter reviews/ ausdrücklich
-  **0 Findings**; Reviewer `rules_code_review` und `rules_verification`.
-- Erste Runde fand relative FIFO-Kurven, Wrap-Brückenausfahrt, veraltetes
-  Perspektivcursorziel, Release-Link und Herkunftstext. Alle fünf Punkte behoben;
-  drei neue Unit-Regressionsprüfungen, Browsercursor über mehrere Züge geprüft.
-- Cursorposition bleibt roh gespeichert; reine injizierte Projektion löst Weltziel
-  vor jedem Rasterzug und für Snapshots neu auf. Keine Kameraabhängigkeit in play/game.
-- Release: de.local.snakeonlg_0.3.0_all.ipk, INSTALL.md, RELEASE_NOTES.md, SHA256SUMS.
-  Drei Prüfsummen korrekt, sieben Appdateien bytegleich zu dist, Release-Dokumentlinks gültig.
-  Vier Screenshots angesehen. Details: docs/test-runs/2026-12-20-snakeiii.md.
-- Generierte Artefakte bleiben ignoriert. npm-Prüfbefehle einzeln, dist-mutierende
-  Läufe nacheinander. Keine globalen Installationen, keine Tests nur für Statusdokumente.
-- **GitHub weiter blockiert:** letzter gh-api-user-Versuch am Abschluss erneut
-  `error connecting to api.github.com`, kein Remote/öffentliches Repository/Release.
-  Veröffentlichung ausdrücklich autorisiert, kein erneuter Freigabedialog. Bei verfügbarem
-  Zugang docs/RELEASING.md ausführen; GitHub-Plugin zuvor ohne passende Schreibwerkzeuge.
-- **Nächster Schritt:** IPK am G4 installieren/aktualisieren und TV-Testplan durchführen:
-  Magic-Remote-Latenz/Zeigergefühl, Stereo/Lesbarkeit, Perspektivleistung/20 Minuten.
-  Firmware erfassen, offizieller ares-CLI-Vergleich und Original-Brückenrandfälle offen.
+  Protokoll; letzter Referenzvergleich `da02fa8` nur Dokumentation. Das [damalige Prüfprotokoll](docs/test-runs/2026-12-20-snakeiii.md) dokumentiert 0.3.0.

@@ -1,6 +1,6 @@
 # Projekt: Snake on LG
 
-Stand: 20.12.2026, Version **0.3.0**. Lokal implementiert, echte Geräteabnahme offen.
+Stand: 20.12.2026, Version **0.4.0**. Lokal implementiert, echte Geräteabnahme offen.
 
 ## Auftrag und Zielgerät
 
@@ -35,6 +35,20 @@ ursprünglichen Chat. Projektplan, AGENTS und MEMORY sind deshalb Teil des Produ
 - Eigenständige Grafiken/Karten, keine übernommenen Originalassets; Quellen/Lizenzen dokumentieren.
 
 ## Spielkonzept und Regeln
+
+**Für die erste Runde** im Menü Abenteuer → Entspannt wählen. Die ersten
+zwei Früchte liegen geradeaus. Gleich nach der zweiten in der Draufsicht nach
+unten abbiegen, mit Verfolgerkamera nach rechts. Die dritte Frucht schließt die
+Arena sofort ab. Es gibt kein Zeitlimit. Beide Varianten teilen sich Freischaltungen
+und Bestwert. Standard behält das Tor oben rechts und die Uhr.
+
+Unter **Benutzerdefiniert → Kollisionen** kannst du „Eigener Körper“ auf „Kürzen“
+und „Wand & Hindernis“ auf „Betäubung“ stellen. Unter **Rundenziel** durchläuft
+OK die Zielarten und die angebotenen Werte. Wähle Endlos, Früchte, Länge,
+Punkte oder Länge und Tor. Unter **Arena & Futter** findest du die Karte mit
+Vorschau, Wachstum, Power-ups und die Beschleunigung. Die Zufallsrunde startet
+direkt und lässt deine Einstellungen gespeichert.
+
 
 Verbindliche Beschreibung: [Spielregeln](docs/GAMEPLAY.md). Der
 [Vergleich mit der Snake-III-JAR](docs/SNAKE-III-3.07.2.md) trennt grobe
@@ -101,7 +115,7 @@ Ports und automatischer Importprüfung. Drei Modi verwenden denselben Kern.
 
 Lokal: Check, Verhaltenstests, Browserabläufe, sichtbare Screenshots, deterministisches
 IPK und Release-Prüfsummen; zwei unabhängige Reviews nach AGENTS vor Commit.
-Aktuelle Ergebnisse im [Prüfprotokoll](docs/test-runs/2026-12-20-snakeiii.md).
+Aktuelle Ergebnisse im [Prüfprotokoll](docs/test-runs/2026-12-20-camera.md).
 
 Offen: Installation/Update am G4, tatsächliche Firmware, echte Remote-Latenz,
 Audio/Lesbarkeit und 20-Minuten-Leistungstest; offizieller CLI-Vergleich.
@@ -119,6 +133,6 @@ README enthält Einstieg/Befehle, AGENTS Arbeitsregeln, MEMORY aktuelle Übergab
 Roadmap und Architektur nach jeder Etappe aktualisieren. Eigener Code unter MIT;
 Vibe-Coding-Hinweis in README, Installationsanleitung und Release Notes erhalten.
 
-Aktuelles Releaseziel `v0.3.0` mit IPK, Anleitung, Release Notes und Prüfsummen,
+Aktuelles Releaseziel `v0.4.0` mit IPK, Anleitung, Release Notes und Prüfsummen,
 wegen offener Hardwareprüfung als Pre-release. Die Veröffentlichung ist autorisiert;
 bei verfügbarem Zugang nach [RELEASING.md](docs/RELEASING.md) ausführen.

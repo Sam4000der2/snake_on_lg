@@ -7,7 +7,7 @@ import type { Difficulty } from '../settings/index.ts';
 import { ARENAS, defaultCustom, LEVELS, rulesForCustom, rulesForLevel } from '../levels/index.ts';
 import type { CustomSettings } from '../levels/index.ts';
 
-export interface RoundSetup { readonly mode: GameMode; readonly levelIndex?: number; readonly custom?: CustomSettings }
+export interface RoundSetup { readonly mode: GameMode; readonly relaxed?: boolean; readonly levelIndex?: number; readonly custom?: CustomSettings }
 export interface PlaySnapshot {
   readonly game: GameState;
   readonly phase: 'idle' | 'ready' | 'playing' | 'paused' | 'over';
@@ -18,17 +18,25 @@ export interface PlaySnapshot {
   readonly levelIndex: number;
   readonly levelName: string;
   readonly remainingMs: number | null;
+  readonly speedUp: boolean;
   readonly boosting: boolean;
+  readonly relaxed: boolean;
+  readonly cursor: Cell | null;
+  readonly previous: GameState | null;
+  readonly progress: number;
 }
 export function createClassicSession(random: RandomSource, config: GameConfig = DEFAULT_GAME_CONFIG) {
   let game = createGame(config, random), phase: PlaySnapshot['phase'] = 'idle', difficulty: Difficulty = 'normal';
   let countdownMs = 0, accumulatedMs = 0, target: Cell | null = null, mode: GameMode = 'classic', levelIndex = 0;
   let projectTarget: TargetProjection | undefined;
   let remainingMs: number | null = null, foodMs = 5000, specialMs = 0, held: Direction | null = null, boost = false, speedUp = true;
+  let progress = 1, relaxed = false, previous: GameState | null = null;
   const turns = createTurnBuffer();
-  const clear = () => { accumulatedMs = 0; turns.clear(); target = null; projectTarget = undefined; held = null; boost = false; };
+  const clear = () => { previous = null; progress = 1; accumulatedMs = 0; turns.clear(); target = null; projectTarget = undefined; held = null; boost = false; };
   const pause = () => { if (phase === 'playing' || phase === 'ready') phase = 'paused'; countdownMs = 0; clear(); };
   const boosting = () => speedUp && (boost || held === game.direction);
+  const interval = () => MOVE_INTERVALS[difficulty] / Math.min(4, Math.pow(1.15, Math.floor(game.growthSteps / 20) + (mode === 'adventure' ? LEVELS[levelIndex]!.tier : 0))) *
+    (game.effect === 'slow' ? 2 : game.effect === 'fast' || boosting() ? 0.5 : 1);
   const worldTarget = (): Cell | null => {
     const position = target && (projectTarget ? projectTarget(game, target) : target);
     return position && Number.isFinite(position.x) && Number.isFinite(position.y) ? {
@@ -40,16 +48,18 @@ export function createClassicSession(random: RandomSource, config: GameConfig = 
   };
   return {
     snapshot: (): PlaySnapshot => ({ game, phase, countdown: phase === 'ready' ? Math.ceil(countdownMs / 1000) : 0, difficulty, target: worldTarget(),
-      mode, levelIndex, levelName: mode === 'adventure' ? LEVELS[levelIndex]!.name : mode === 'custom' ? 'Dein Garten' : 'Obstgarten', remainingMs, boosting: boosting() }),
+      mode, levelIndex, relaxed, previous, cursor: projectTarget ? target : null, progress, speedUp,
+      levelName: mode === 'adventure' ? LEVELS[levelIndex]!.name : mode === 'custom' ? 'Dein Garten' : 'Obstgarten', remainingMs, boosting: boosting() }),
     start(nextDifficulty: Difficulty, setup: RoundSetup = { mode: 'classic' }, carryScore = 0): void {
-      mode = setup.mode; levelIndex = setup.levelIndex ?? 0;
+      mode = setup.mode;
+      relaxed = mode === 'adventure' && !!setup.relaxed; levelIndex = setup.levelIndex ?? 0;
       const custom = setup.custom ?? defaultCustom();
       const board = mode === 'adventure' ? LEVELS[levelIndex]?.config : mode === 'custom' ? ARENAS[custom.layout]?.config : config;
       if (!board) throw new RangeError('Unknown arena.');
-      game = createGame(board, random, mode === 'adventure' ? rulesForLevel(levelIndex) : mode === 'custom' ? rulesForCustom(custom) : {});
+      game = createGame(board, random, mode === 'adventure' ? rulesForLevel(levelIndex, relaxed) : mode === 'custom' ? rulesForCustom(custom) : {});
       if (carryScore > 0) game = { ...game, score: carryScore };
-      remainingMs = mode === 'adventure' ? LEVELS[levelIndex]!.seconds * 1000 : mode === 'custom' && custom.seconds ? custom.seconds * 1000 : null;
-      foodMs = 5000; specialMs = 0; difficulty = nextDifficulty; phase = 'ready'; countdownMs = 3000; clear();
+      remainingMs = relaxed ? null : mode === 'adventure' ? LEVELS[levelIndex]!.seconds * 1000 : mode === 'custom' && custom.seconds ? custom.seconds * 1000 : null;
+      foodMs = 5000; specialMs = 0; difficulty = relaxed ? 'easy' : nextDifficulty; phase = 'ready'; countdownMs = 3000; clear();
     },
     pause,
     setSpeedUp(value: boolean): void { speedUp = value; },
@@ -88,17 +98,24 @@ export function createClassicSession(random: RandomSource, config: GameConfig = 
         specialMs = 5000 + Math.floor(value * 5000);
       }
       const events: GameEvent[] = [];
-      const interval = () => MOVE_INTERVALS[difficulty] / Math.min(4, Math.pow(1.15, Math.floor(game.growthSteps / 20) + (mode === 'adventure' ? LEVELS[levelIndex]!.tier : 0))) *
-        (game.effect === 'slow' ? 2 : game.effect === 'fast' || boosting() ? 0.5 : 1);
       while (accumulatedMs >= interval() && !game.stunMs) {
         accumulatedMs -= interval();
         const currentTarget = worldTarget();
         const result = step(game, currentTarget ? followTarget(game, currentTarget) : turns.take(), random);
+        progress = 0;
+        previous = result.state.stunMs || game.snake === result.state.snake ? null : game;
         game = result.state; events.push(...result.events);
-        if (result.events.some(e => e.type === 'itemCollected' && e.kind === 'twister') || game.snake[0]?.raised) turns.clear();
+        // Timed objectives must not be capped by the periodic Plenty/Eden refill.
+        if (mode === 'custom' && remainingMs !== null && game.rules.goal !== 'endless' &&
+            game.rules.maxFood > 1 && (game.food ? 1 : 0) + game.extraFood.length < game.rules.fruitCount) {
+          game = refillFood(game, random, false);
+        }
+        if (result.events.some(e => e.type === 'blocked' || (e.type === 'itemCollected' && e.kind === 'twister')) || game.snake[0]?.raised) turns.clear();
         if (game.stunMs) accumulatedMs = 0;
         if (game.status !== 'running') { phase = 'over'; clear(); break; }
       }
+      // Holding and releasing boost may change the interval mid-step. Never slide backwards.
+      progress = previous ? Math.max(progress, Math.min(1, accumulatedMs / interval())) : 1;
       return events;
     },
   };

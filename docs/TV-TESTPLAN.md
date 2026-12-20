@@ -1,8 +1,8 @@
 # Paketierung und TV-Abnahme
 
 Zielgerät: **LG OLED55G49LS**. Stand: 20.12.2026.
-**Regelausbau 0.3.0 mit drei Modi, Kameras und Diagnose; kein TV-Test ausgeführt.**
-Lokale Befunde: [Regelausbau 0.3.0](test-runs/2026-12-20-snakeiii.md), [Garten 0.2.0](test-runs/2026-12-19-garden.md), [Classic](test-runs/2026-12-19-classic.md), [frühere P0-Probe](test-runs/2026-12-19-local.md).
+**Regelausbau 0.4.0 mit drei Modi, Kameras und Diagnose; kein TV-Test ausgeführt.**
+Lokale Befunde: [Regelausbau 0.4.0](test-runs/2026-12-20-camera.md), [Garten 0.2.0](test-runs/2026-12-19-garden.md), [Classic](test-runs/2026-12-19-classic.md), [frühere P0-Probe](test-runs/2026-12-19-local.md).
 
 ## Vorbereitung
 
@@ -29,7 +29,7 @@ npm run build
 npm run package
 ```
 
-Der letzte Befehl erzeugt `release/de.local.snakeonlg_0.3.0_all.ipk` aus dem
+Der letzte Befehl erzeugt `release/de.local.snakeonlg_0.4.0_all.ipk` aus dem
 validierten Build-Verzeichnis mit GNU tar/ar. Das Format enthält `debian-binary`,
 `control.tar.gz`, `data.tar.gz` und die webOS-App-/Paketmetadaten.
 Die offizielle CLI ist hier mangels npm-Netzzugriff nicht installiert.
@@ -84,7 +84,7 @@ oder Zurück am Diagnose-Hauptmenü führt wieder zu Classic.
 | TV-23 | P2 | Drei Farben und Muster umschalten, Neustart: erhalten und gut lesbar, unveränderte Kollisionsflächen |
 | TV-24 | P2 | Gemeinfreie Musik und Spieleffekte hörbar, unabhängige Pegel/0/100 %, Master-Mute, Pause/Resume/Home/Beenden ohne weiterlaufende oder doppelte Quellen |
 | TV-25 | P2 | Vollbild per Remote aktivieren, große Spielfeldansicht ohne Seitenmenü, OK/Zurück-Pause und Umschalten erreichbar; Tor, Früchte und HUD nicht abgeschnitten |
-| TV-26 | P3 | Custom-Karte, Food Classic/Plenty/Eden, Wachstum Classic/Random, Hindernisse/Items, Randdurchgang, Timer und Zufallskonfiguration korrekt und gespeichert |
+| TV-26 | P3 | Custom-Karte, Food Classic/Plenty/Eden, Wachstum Classic/Random, Hindernisse/Items, Randdurchgang, Timer und Kollisionsregeln nach Neustart erhalten. Zufallsrunde überschreibt das Profil nicht |
 | TV-27 | P3 | Pilz stoppt Bewegung 1500 ms und kürzt/Punktabzug, Uhr läuft; Schnecke/Blitz 5000 ms ohne Stoppzeit; Serumverbrauch, Wirbel, Diät und Pfeil testen |
 
 | TV-28 | P3 | Wandrückstoß/1000 ms Stopp, Körperbiss/Mindestlänge, Tor bleibt nach Kürzen offen, Sackgasse und Timeout prüfen |
@@ -93,6 +93,9 @@ oder Zurück am Diagnose-Hauptmenü führt wieder zu Classic.
 | TV-31 | P3 | Zeigerbewegung und Cursor-Folgen in allen Kameras, Randflächen/Himmel zurückweisen, wechselnde Raster unverzerrt |
 | TV-32 | P3 | Positionshinweise links/rechts passend zur Kamera, Entfernung hörbar; Mono-Fallback und 0%-Effekte ohne Ton |
 | TV-33 | P3 | Update von 0.2.0: alte Bestwerte archiviert, neue Tabellen 0; Design/Steuerung/Fortschrittsindex erhalten, Ego-Abschluss dauerhaft gespeichert |
+| TV-34 | 0.4 | Abenteuer Entspannt mit einer Kurve abschließen. Arena 2 ohne Uhr mit vier Früchten beginnen. Standard hat weiterhin Timer und Tor |
+| TV-35 | 0.4 | Custom mit Körperkürzung und Betäubung spielen. Während des Stopps abbiegen. Zielarten und gespeicherte Werte prüfen |
+| TV-36 | 0.4 | Kamerakurven, Beschleunigen und Loslassen auf dem G4 auf Ruckeln prüfen. Während der Drehung am Cursor orientieren |
 
 Zusätzlich im Browser automatisiert oder gezielt prüfen: volle Belegung ohne
 Endlosschleife, freigegebene Schwanzzelle, Wachstum, Eingabepuffer-Überlauf,

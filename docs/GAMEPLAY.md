@@ -1,10 +1,36 @@
 # Spielregeln und Snake-III-Bezug
 
-Stand: **0.3.0**, 20.12.2026. Einzelspieler, unabhängig implementiert nach der
+Stand: **0.4.0**, 20.12.2026. Einzelspieler, unabhängig implementiert nach der
 bereitgestellten Snake-III-3.07.2-JAR und dem Dekompilat. [Originalbefunde und
 Fundstellen](SNAKE-III-3.07.2.md) vergleichen historisch mit 0.2.0. Hier steht der
 aktuelle Vertrag. Keine Originalkarten, Grafiken, Musik oder Quelltexte übernommen.
 Mehrspieler ist vom Nutzer ausgenommen. Originalspiel nicht ausgeführt.
+
+## Neues in 0.4.0
+
+- **Abenteuer → Entspannt** verwendet das leichte Basistempo, keinen Timer und
+  kein Tor. Jede normale Frucht zählt dauerhaft, unabhängig von späterer Kürzung.
+  Ziel ist 3 plus der nullbasierte Arenaindex plus zweimal die nullbasierte Stufe.
+  Arena 1 startet mit zwei Früchten auf der Geraden und einer drei Felder unter
+  der zweiten. Danach gelten die normalen Nachfüllregeln. Wandkontakt betäubt.
+  Entspannt und Standard teilen Bestwert, Fortschritt und Ego-Freischaltung.
+- **Standard** behält die Referenzziele in der Tabelle. Bei einer Niederlage
+  kannst du dieselbe Arena direkt entspannt versuchen.
+- **Custom → Kollisionen** bietet zusätzlich zum Randdurchgang getrennte Schalter
+  für Körperkürzung ohne Serum und Wandbetäubung. Bei einem Wandtreffer bleibt die
+  Schlange 1000 ms stehen. Eine Kurve kann währenddessen eingegeben werden.
+  In einer statischen Sackgasse ohne Ausweg dreht sich die Körperfolge um.
+  Ein geschlossenes Tor blockiert. Ein Pfeil hat Vorrang vor dem Biss.
+- **Custom → Rundenziel** lässt Endlos, 3/5/10/15/20/30 normale Früchte,
+  10/12/15/20/30/40 Segmente, 25/50/100/200/500 Punkte oder dieselben Längen
+  mit anschließender Torfahrt zu. Ein Pilz zählt nie als Frucht. Zufallswachstum
+  zählt als eine Frucht. Ziele ohne Tor gewinnen direkt. Optionales Zeitlimit
+  ist eine Frist, bei Ablauf endet die Runde. Custom schaltet keine Arenen frei.
+- **Arena & Futter** bündelt Karte, Futter, Wachstum, Hindernisse, Specials und
+  Haltebeschleunigung. Letztere kann die globale Einstellung übernehmen oder
+  überschreiben. Zufallsstart gilt für die aktuelle Runde inklusive ihrer Neustarts.
+  Die gespeicherten Regeln bleiben dabei erhalten. Vor 0.4 gespeicherte Profile
+  starten mit Endlos, tödlichen Kollisionen und globaler Haltebeschleunigung.
 
 ## Gemeinsamer Kern
 
@@ -31,8 +57,8 @@ hält nur die Bewegung und das Tempoeffektbudget an: **die Rundenuhr läuft weit
 | Modus | Umfang |
 | --- | --- |
 | Classic | 30×18, eine sofort nachgefüllte Frucht, keine Pilze/Specials/Innenmauern; Wand und Körper tödlich. Volles Feld gewinnt bei kleinen Testfeldern; auf dem Standardfeld greift vorher Länge 149. Bestwert je Basistempo. |
-| Abenteuer | Fünf Level-Stufen mit je zehn Arenen. Dieselben zehn eigenen Karten werden mit steigendem Tempo wiederverwendet. Eden-Früchte, Pilze, fünf Specials ohne Serum, Tor und Timer. |
-| Benutzerdefiniert | Zehn Karten, Classic-/Random-Wachstum, Food Classic/Plenty/Eden, Hindernisse/Specials, Randdurchgang, optional 60/120/180 s und Zufallskonfiguration. Wände/Körper tödlich, außer verfügbarer Serum-/Pfeilfähigkeit. |
+| Abenteuer Standard | Fünf Level-Stufen mit je zehn Arenen. Dieselben zehn eigenen Karten werden mit steigendem Tempo wiederverwendet. Eden-Früchte, Pilze, fünf Specials ohne Serum, Tor und Timer. |
+| Benutzerdefiniert | Zehn Karten, Classic-/Random-Wachstum, Food Classic/Plenty/Eden, Hindernisse/Specials, Randdurchgang, optional 60/120/180 s und Zufallskonfiguration. Körper- und Wandreaktion getrennt einstellbar. Im Ausgangszustand tödlich, außer verfügbarer Serum-/Pfeilfähigkeit. |
 
 | Arena | Raster | Ziellänge | Startzeit | Special ab Länge |
 | --- | --- | --- | --- | --- |
@@ -53,7 +79,7 @@ Alle freien Kartenfelder sind verbunden. Der Torstatus bleibt nach erreichter
 Ziellänge offen, auch wenn die Schlange anschließend schrumpft. Erst Einfahren
 ins offene Tor beendet die Arena. Ein geschlossenes Tor blockiert ohne Rückstoß.
 
-Abenteuer-Wandkontakt prüft seitliche Auswege. Ohne statisch freien seitlichen
+Im Standard-Abenteuer prüft ein Wandkontakt seitliche Auswege. Ohne statisch freien seitlichen
 Ausweg verliert man; andernfalls Rückschritt und 1000 ms Stopp. Eigener Körper
 wird beim erlaubten Biss am Treffer abgeschnitten; Punktabzug 3 je entferntem
 Segment abzüglich eines Segments, begrenzt auf 0. Serum wird dabei verbraucht.
@@ -68,6 +94,10 @@ Keine erfundene Skin- oder Custom-Arenafreischaltung.
 Food Classic startet mit 1 Frucht, maximal 1, sofortiger Ersatz. Plenty startet
 mit 2, maximal 5; Eden mit 5, maximal 10. Bei Plenty/Eden wird zeitgesteuert ein
 Objekt nachgefüllt: nächster Versuch nach 2,5 s unter der Startmenge, sonst 5 s.
+In Custom mit Zeitlimit und festem Ziel füllen Plenty und Eden bei Unterschreiten
+der Startmenge sofort eine gewöhnliche Frucht nach. So begrenzt der Nachfülltakt
+die erreichbaren Ziele nicht. Schwierigkeit und Wege hängen weiter von der
+Kombination aus Ziel, Spielfeld, Tempo und Zeitlimit ab.
 Startfrüchte sind gewöhnlich; beim späteren Nachfüllen kann ein Pilz erscheinen
 (1 von 12, höchstens zwei gleichzeitig). Auch bei abgeschalteten Specials bleiben
 Pilze Teil des Food-Systems. Freie Positionen werden endlich aus der statisch
@@ -147,7 +177,6 @@ Level. Kein übernommener laufender Spielstand.
 
 Tests prüfen verbundene Felder und alle 50 Abschlüsse mit kontrolliert gesetzten
 Früchten als legalen Abschlusszeugen; dies beweist keinen zufälligen Komplettlauf.
-Ein zusätzlicher Test spielt die erste echte zufällige Abenteuerarena bis zum
-Menüwechsel. Browserprüfungen, Original-Laufzeitbeobachtung und echte LG-Abnahme
+Weitere Tests spielen beide Einstiegsvarianten bis zum Menüwechsel. Browserprüfungen, Original-Laufzeitbeobachtung und echte LG-Abnahme
 sind getrennte Nachweise. TV-Installation, Latenz, Perspektivleistung und Ton auf
 dem G4 bleiben offen. [TV-Testplan](TV-TESTPLAN.md).

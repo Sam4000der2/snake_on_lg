@@ -1,19 +1,18 @@
 import type { ClassicCommand, ClassicSnapshot, ClassicViewPort } from '../app/index.ts';
 import { CAMERA_NAMES, CONTROL_NAMES, DIFFICULTY_NAMES, MOVE_INTERVALS, SNAKE_COLOR_NAMES, SNAKE_PATTERN_NAMES } from '../settings/index.ts';
-import { ARENAS, LEVELS } from '../levels/index.ts';
+import { objective, rulePage } from './rules.ts';
+import { LEVELS } from '../levels/index.ts';
 
 interface MenuItem { readonly command: ClassicCommand; readonly label: string }
 function section(state: ClassicSnapshot): { title: string; description: string; detail: string; items: readonly MenuItem[] } {
   const back: MenuItem = { command: 'home', label: 'Hauptmenü' };
   switch (state.route) {
     case 'home': return {
-      title: 'Kleiner Garten. Großer Appetit.',
-      description: 'Ein sonniger Obstgarten, saftige Früchte und eine ziemlich hungrige Schlange. Bereit für eine Runde?',
-      detail: 'Frucht für Frucht zum Bestwert.\nDeine Schlange, dein Tempo, deine Steuerung.' + (state.saved.legacyHighScores ? '\nBestwerte bis 0.2: ' + Math.max(...Object.values(state.saved.legacyHighScores)) + ' · archiviert' : ''),
+      title: 'Hauptmenü', description: '',
+      detail: state.saved.legacyHighScores ? 'Archiv bis 0.2 · ' + Math.max(...Object.values(state.saved.legacyHighScores)) + ' Punkte' : '',
       items: [
         { command: 'start', label: 'Classic spielen' },
-        { command: 'adventure', label: 'Abenteuer · Level ' + (Math.floor(state.saved.adventureLevel / 10) + 1) + ' · Arena ' + (state.saved.adventureLevel % 10 + 1) },
-        ...(state.saved.adventureLevel ? [{ command: 'newAdventure' as const, label: 'Abenteuer von vorne' }] : []),
+        { command: 'campaign', label: 'Abenteuer · Level ' + (Math.floor(state.saved.adventureLevel / 10) + 1) + ' · Arena ' + (state.saved.adventureLevel % 10 + 1) },
         { command: 'custom', label: 'Benutzerdefiniert' }, { command: 'settings', label: 'Einstellungen' },
         { command: 'help', label: 'So wird gespielt' }, { command: 'diagnostics', label: 'TV-Diagnose' },
         { command: 'exit', label: 'App verlassen' },
@@ -22,20 +21,27 @@ function section(state: ClassicSnapshot): { title: string; description: string; 
     case 'game': {
       const phase = state.round.phase;
       if (phase === 'over') return {
-        title: state.round.game.status === 'won' ? state.round.mode === 'adventure' ? 'Das Gartentor ist offen!' : 'Das ganze Feld gehört dir.' : 'Eine Runde geht noch.',
-        description: state.round.game.status === 'won' ? state.round.mode === 'adventure' ? state.round.levelIndex === LEVELS.length - 1 ? 'Alle fünf Level-Stufen geschafft! Ego-Kamera freigeschaltet.' : 'Der nächste Garten wartet auf dich.' : 'Alle Felder gefüllt. Geschafft!' :
+        title: state.round.game.status === 'won' ? state.round.mode === 'adventure' ? 'Arena geschafft!' : 'Geschafft!' : 'Eine Runde geht noch.',
+        description: state.round.game.status === 'won' ? state.round.mode === 'adventure' ? state.round.levelIndex === LEVELS.length - 1 ? 'Alle fünf Level-Stufen geschafft! Ego-Kamera freigeschaltet.' : 'Der nächste Garten wartet auf dich.' : state.round.game.rules.goal === 'endless' ? 'Alle Felder gefüllt.' : 'Ziel erreicht · ' + objective(state) :
           ({ wall: 'Die Wand war im Weg.', self: 'Du hast deinen eigenen Körper getroffen.', obstacle: 'Eine Gartenmauer war im Weg.', time: 'Die Zeit ist abgelaufen.', trapped: 'Du bist in einer Sackgasse gelandet.' }[state.round.game.collision ?? 'wall']),
         detail: 'Ergebnis: ' + state.round.game.score + ' Punkte.\n' + state.storageMessage,
         items: [
           ...(state.round.mode === 'adventure' && state.round.game.status === 'won' && state.round.levelIndex < LEVELS.length - 1 ? [{ command: 'nextLevel' as const, label: 'Nächster Garten' }] : []),
-          { command: 'start', label: 'Erneut spielen' }, back,
+          { command: 'start', label: 'Erneut spielen' },
+          ...(state.round.mode === 'adventure' && !state.round.relaxed && state.round.game.status === 'lost' ?
+            [{ command: 'relaxed' as const, label: 'Entspannt versuchen' }] : []),
+          ...(state.round.mode === 'custom' ? [{ command: 'custom' as const, label: 'Regeln ändern' }] : []), back,
         ],
       };
       return {
-        title: phase === 'paused' ? 'Eine kurze Pause.' : phase === 'ready' ? 'Gleich geht es los.' : state.round.mode === 'adventure' ? state.round.levelName : 'Immer der nächsten Frucht nach.',
+        title: phase === 'paused' ? 'Eine kurze Pause.' : phase === 'ready' ? 'Gleich geht es los.' : state.round.mode === 'adventure' ? state.round.levelName : state.round.mode === 'custom' ? 'Deine Runde' : 'Classic',
         description: phase === 'paused' ? state.message || 'Die Runde wartet auf dich.' :
-          phase === 'ready' ? 'Drei, zwei, eins. Danach bewegt sich die Schlange.' : state.round.mode === 'adventure' ? 'Wachse auf ' + state.round.game.rules.targetLength + ' Segmente. Erreiche dann das Gartentor, bevor die Zeit abläuft.' : state.saved.controlMode === 'follow' ? 'Die Schlange folgt dem Zeiger im Spielfeld. OK oder Zurück pausiert.' : state.saved.controlMode === 'pointer' ? 'Zeiger über dem Spielfeld bewegen. OK oder Zurück pausiert.' : 'Steuerkreuz lenkt. OK oder Zurück pausiert.',
+          state.round.game.rules.goal !== 'endless' ? objective(state) :
+            'Früchte sammeln und wachsen. OK oder Zurück pausiert.',
         detail: phase === 'paused' ? 'Fortsetzen beginnt mit einem neuen Countdown.' :
+          state.round.mode === 'custom' ? 'Körper · ' + (state.round.game.rules.cutOnBite ? 'Kürzen' : 'Spielende') +
+            '     Wand · ' + (state.round.game.rules.stunOnWall ? 'Betäubung' : 'Spielende') +
+            '\nRanddurchgang · ' + (state.round.game.rules.wrap ? 'an' : 'aus') :
           'Steuerung: ' + CONTROL_NAMES[state.saved.controlMode] + (state.saved.controlMode === 'pointer' ? ' · Empfindlichkeit ' + state.saved.pointerSensitivity + '/5' : ''),
         items: [
           { command: phase === 'paused' ? 'resume' : 'pause', label: phase === 'paused' ? 'Fortsetzen' : 'Pausieren' },
@@ -45,7 +51,7 @@ function section(state: ClassicSnapshot): { title: string; description: string; 
       };
     }
     case 'settings': return {
-      title: 'Deine Steuerung. Dein Tempo.',
+      title: 'Einstellungen',
       description: 'Steuerkreuz, Zeigerbewegung oder direkt dem Zeiger folgen. Empfindlichkeit gilt für Zeigerbewegungen.',
       detail: MOVE_INTERVALS[state.saved.difficulty] + ' ms pro Schritt.\n' + state.storageMessage,
       items: [
@@ -58,8 +64,8 @@ function section(state: ClassicSnapshot): { title: string; description: string; 
       ],
     };
     case 'presentation': return {
-      title: 'Mach den Garten zu deinem.',
-      description: 'Farbe und Muster ändern nur das Aussehen. Im Vollbild gehört die Bühne dem Spielfeld.',
+      title: 'Bild und Ton',
+      description: '',
       detail: 'Musik: Greensleeves · Traditional (gemeinfrei).\n' + (state.saved.muted ? 'Gesamter Ton ist ausgeschaltet.\n' : '') + (state.message || state.storageMessage) + (state.saved.adventureCompleted ? '\nEgo-Kamera freigeschaltet.' : '\nEgo-Kamera: nach Level 5, Arena 10.'),
       items: [
         { command: 'camera', label: 'Kamera: ' + CAMERA_NAMES[state.saved.camera] },
@@ -73,26 +79,11 @@ function section(state: ClassicSnapshot): { title: string; description: string; 
         { command: 'settings', label: 'Zurück zu Einstellungen' },
       ],
     };
-    case 'custom': return {
-      title: 'Dein Garten. Deine Regeln.',
-      description: 'Karte, Früchte, Mauern und Extras einstellen – oder eine zufällige Kombination ausprobieren.',
-      detail: 'Classic-Kollisionen: Wand und Körper beenden die Runde.\nPilz: Stopp und Kürzung · Schnecke/Blitz: Tempo · Serum: Biss · Pfeil: Brücke · Wirbel: Umkehr · Diät: Kürzen.',
-      items: [
-        { command: 'startCustom', label: 'Runde starten' },
-        { command: 'customLayout', label: 'Karte: ' + ARENAS[state.saved.custom.layout]!.name },
-        { command: 'customFruits', label: 'Früchte: ' + ({ 1: 'Classic · 1', 3: 'Plenty · 2–5', 5: 'Eden · 5–10' }[state.saved.custom.fruits] ?? '') },
-        { command: 'customGrowth', label: 'Wachstum: ' + (state.saved.custom.growth === 'random' ? 'Zufall · 1–5' : 'Classic · 1') },
-        { command: 'customObstacles', label: 'Hindernisse: ' + (state.saved.custom.obstacles ? 'an' : 'aus') },
-        { command: 'customItems', label: 'Power-ups: ' + (state.saved.custom.items ? 'an' : 'aus') },
-        { command: 'customWrap', label: 'Randdurchgang: ' + (state.saved.custom.wrap ? 'an' : 'aus') },
-        { command: 'customTime', label: 'Zeitlimit: ' + (state.saved.custom.seconds ? state.saved.custom.seconds + ' s' : 'ohne') },
-        { command: 'customRandom', label: 'Zufällige Einstellungen' }, back,
-      ],
-    };
+    case 'campaign': case 'custom': case 'collisions': case 'arena': case 'goals': return rulePage(state);
     case 'help': return {
-      title: 'Vier Richtungen reichen.',
-      description: 'Bei „Zeiger folgen“ wird die Cursorposition zum Ziel. Die Schlange fährt weiter und kreist nach Ankunft; keine Garantie für einen freien Weg.',
-      detail: 'Classic: Frucht +5 Punkte / +1 Segment.\nAbenteuer: Ziellänge erreichen, dann ins Tor.\nAbenteuer: Wandkontakt wirft zurück; Körperbiss kürzt. Sackgasse/Zeitablauf verliert.\nPilz: Stopp und Kürzung · Schnecke/Blitz: Tempo · Serum: Biss · Pfeil: Brücke · Wirbel: Umkehr · Diät: Kürzen.\nBenutzerdefiniert: deine Regeln wählen.\nAcht Körpernachbarn zerstören Steine/Kisten.\nDraufsicht: vier Richtungen; Verfolger/Ego: links/rechts drehen, hoch beschleunigen.\nOK / Zurück: Pause oder Fortsetzen.',
+      title: 'So wird gespielt',
+      description: 'OK oder Zurück pausiert. In der Verfolgeransicht mit Links und Rechts abbiegen.',
+      detail: 'Classic · 5 Punkte pro Frucht. Meide Körper und Wände.\n\nAbenteuer · Entspannt Früchte sammeln oder im Standardmodus die Ziellänge erreichen und oben rechts ins Tor fahren.\n\nPilz stoppt und kürzt. Schnecke und Blitz ändern das Tempo. Serum erlaubt einen Biss, Pfeil eine Brücke, Wirbel kehrt um, Diät kürzt.\n\nUmschließe Steine und Kisten mit acht Körperfeldern.',
       items: [back],
     };
     case 'discard': return {
@@ -152,12 +143,19 @@ export function createClassicUi(doc: Document, onPointerCommand: (command: Class
       stage.dataset.skin = state.saved.snakeColor;
       stage.dataset.camera = state.saved.camera;
       const modeName = state.round.mode === 'classic' ? 'Classic' : state.round.mode === 'adventure' ? 'Abenteuer' : 'Benutzerdefiniert';
-      required(doc, 'mode-label').textContent = state.route === 'home' ? 'DREI WEGE DURCH DEN GARTEN' : modeName.toUpperCase();
-      required(doc, 'board-title').textContent = modeName;
+      const playing = state.route === 'game' || state.route === 'discard';
+      const custom = ['custom', 'arena', 'goals', 'collisions'].includes(state.route);
+      const preview = custom || state.route === 'campaign';
+      stage.dataset.preview = String(!playing);
+      required(doc, 'mode-label').textContent = playing ? (state.round.relaxed ? 'ABENTEUER · ENTSPANNT' : modeName.toUpperCase()) :
+        custom && state.route !== 'custom' ? 'BENUTZERDEFINIERT' : state.route === 'presentation' ? 'EINSTELLUNGEN' : '';
+      required(doc, 'environment').textContent = DIFFICULTY_NAMES[playing ? state.round.difficulty : state.saved.difficulty] + '  /  ' + CAMERA_NAMES[state.saved.camera];
+      required(doc, 'board-title').textContent = playing ? modeName : preview ? 'Arenavorschau' : 'Obstgarten';
       required(doc, 'control-hint').textContent = state.saved.controlMode === 'follow' ? 'Zeiger folgen · OK pausiert · Zurück navigiert' : state.saved.controlMode === 'pointer'
         ? 'Zeigerbewegung über dem Spielfeld lenkt · OK pausiert'
-        : state.saved.camera === 'top' ? 'Steuerkreuz lenkt · Halten beschleunigt · OK pausiert' : 'Links/Rechts drehen · Hoch halten beschleunigt · OK pausiert';
-      required(doc, 'environment').textContent = modeName + ' · ' + DIFFICULTY_NAMES[state.saved.difficulty];
+        : (state.saved.camera === 'top' ? 'Steuerkreuz lenkt' + (state.round.speedUp ? ' · Halten beschleunigt' : '') :
+          'Links/Rechts drehen' + (state.round.speedUp ? ' · Hoch halten beschleunigt' : '')) + ' · OK pausiert';
+      if (!playing) required(doc, 'control-hint').textContent = '↑ ↓  Auswählen          OK  Bestätigen          Zurück  Menüebene';
       title.textContent = page.title;
       description.textContent = page.description;
       detail.textContent = page.detail;
@@ -170,11 +168,11 @@ export function createClassicUi(doc: Document, onPointerCommand: (command: Class
       const seconds = Math.ceil((state.round.remainingMs ?? 0) / 1000);
       const remaining = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
       required(doc, 'round-info').textContent = state.route === 'game' || state.route === 'discard' ? [
-        state.round.mode === 'adventure' ? 'Level ' + (Math.floor(state.round.levelIndex / 10) + 1) + '/5 · Arena ' + (state.round.levelIndex % 10 + 1) + '/10' + ' · Länge ' + state.round.game.snake.length + '/' + state.round.game.rules.targetLength : 'Länge ' + state.round.game.snake.length,
+        (state.round.mode === 'adventure' ? 'Level ' + (Math.floor(state.round.levelIndex / 10) + 1) + '/5 · Arena ' + (state.round.levelIndex % 10 + 1) + '/10 · ' : '') + objective(state),
         state.round.remainingMs !== null ? 'Zeit ' + remaining : '',
         state.round.game.stunMs > 0 ? 'Stillstand ' + (state.round.game.stunMs / 1000).toFixed(1) + ' s' : state.round.game.effect === 'slow' ? 'Schnecke ' + Math.ceil(state.round.game.effectMs / 1000) + ' s' : state.round.game.effect === 'fast' ? 'Blitz ' + Math.ceil(state.round.game.effectMs / 1000) + ' s' : state.round.boosting ? 'Beschleunigt' : '',
         state.round.game.serum ? 'Serum bereit' : '', state.round.game.arrow ? 'Pfeil bereit' : '', state.round.game.snake.some(c => c.raised) ? 'Körperbrücke' : '',
-      ].filter(Boolean).join(' · ') : 'Äpfel, Birnen & Kirschen · Ein sonniger Garten voller Möglichkeiten';
+      ].filter(Boolean).join(' · ') : '';
       status.textContent = phase === 'ready' ? 'START IN ' + state.round.countdown :
         phase === 'playing' ? 'SPIELT' : phase === 'paused' ? 'PAUSE' :
           phase === 'over' ? state.round.game.status === 'won' ? 'GESCHAFFT' : 'GAME OVER' : 'BEREIT';
@@ -185,7 +183,10 @@ export function createClassicUi(doc: Document, onPointerCommand: (command: Class
       if (nextKey === key) return;
       key = nextKey;
       const nextPage = [state.route, phase, state.pending].join(':');
-      const selectedCommand = pageKey === nextPage ? items[selected]?.command : undefined;
+      const prior = pageKey.split(':')[0];
+      const selectedCommand = pageKey === nextPage ? items[selected]?.command :
+        state.route === 'custom' && ['arena', 'collisions', 'goals'].includes(prior!) ? prior :
+          state.route === 'settings' && prior === 'presentation' ? 'presentation' : undefined;
       pageKey = nextPage;
       items = page.items;
       selected = Math.max(0, items.findIndex(item => item.command === selectedCommand));
@@ -194,12 +195,23 @@ export function createClassicUi(doc: Document, onPointerCommand: (command: Class
         const button = doc.createElement('button');
         button.type = 'button';
         button.dataset.command = item.command;
-        button.textContent = item.label;
+        const [name, value] = item.label.split(': ');
+        button.setAttribute('aria-label', item.label);
+        const label = doc.createElement('span');
+        label.textContent = name!;
+        button.append(label);
+        if (value) {
+          const choice = doc.createElement('strong');
+          choice.textContent = value;
+          button.append(choice);
+        } else if (item.label !== 'Zurück' && ['settings', 'presentation', 'arena', 'collisions', 'goals', 'custom', 'campaign', 'help', 'diagnostics'].includes(item.command)) {
+          button.classList.add('submenu');
+        }
         button.addEventListener('focus', () => {
           selected = index;
           menu.querySelectorAll('button').forEach((entry, itemIndex) => entry.classList.toggle('selected', itemIndex === index));
         });
-        button.addEventListener('mouseenter', () => button.focus({ preventScroll: true }));
+        button.addEventListener('mousemove', () => button.focus({ preventScroll: true }));
         button.addEventListener('click', () => onPointerCommand(item.command));
         menu.append(button);
       });

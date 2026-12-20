@@ -1,3 +1,4 @@
+import { paintMenu } from './orchard.ts';
 import { boardLayout } from '../camera/index.ts';
 import { paintPerspective } from './scene.ts';
 import { paintOverview } from './overview.ts';
@@ -49,22 +50,13 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const { game, phase, countdown, target } = state.round;
       const moving = phase === 'playing' || phase === 'ready' || phase === 'idle';
       if (moving && Number.isFinite(elapsedMs)) { animation += Math.max(0, Math.min(250, elapsedMs)); celebration += Math.max(0, elapsedMs); }
-      const preview = !['game', 'discard'].includes(state.route);
-      const layout = board(preview ? 30 : game.config.columns, preview ? 18 : game.config.rows), size = layout.size;
-      if (preview) {
-        const demo = [{ x: 18, y: 9 }, { x: 17, y: 9 }, { x: 16, y: 9 }, { x: 15, y: 9 }, { x: 14, y: 9 },
-          { x: 14, y: 10 }, { x: 14, y: 11 }, { x: 13, y: 11 }, { x: 12, y: 11 }, { x: 11, y: 11 }, { x: 10, y: 11 },
-          { x: 9, y: 11 }, { x: 9, y: 10 }, { x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
-        paintSnake(ctx, demo, 'right', size * 1, state.saved.snakeColor, state.saved.snakePattern, animation);
-        for (let i = 0; i < 3; i++) paintFruit(ctx, { x: 10 + i * 6, y: 6 - i % 2 }, size, i, animation + i * 300);
-        ctx.textAlign = 'center'; ctx.font = 'bold 44px Trebuchet MS, sans-serif'; ctx.fillStyle = '#476b39';
-        ctx.fillText('Willkommen im Obstgarten', canvas.width / 2, 100);
-        ctx.font = '24px Trebuchet MS, sans-serif'; ctx.fillStyle = '#69874a';
-        ctx.fillText('Eine kleine Schlange. Ein großer Appetit.', canvas.width / 2, 140);
+      if (!['game', 'discard'].includes(state.route)) {
+        paintMenu(ctx, state, animation);
         return;
       }
       if (state.saved.camera !== 'top') paintPerspective(ctx, canvas.width, canvas.height, state, animation);
       else {
+        const layout = board(game.config.columns, game.config.rows), size = layout.size;
         ctx.save(); ctx.translate(layout.x, layout.y);
         paintWalls(ctx, game.rules.obstacles, size);
         paintWalls(ctx, game.rules.breakables.map(c => c.position), size);

@@ -1,6 +1,6 @@
 # Architektur
 
-Stand: Version 0.3.0, 20.12.2026. Classic, Abenteuer, Custom und Diagnose verwenden
+Stand: Version 0.4.0, 20.12.2026. Classic, Abenteuer, Custom und Diagnose verwenden
 eine gemeinsame App-Verdrahtung. [Produktziel](../PROJECT.md), [Regeln](GAMEPLAY.md).
 
 ## Module und Verträge
@@ -49,8 +49,19 @@ Classic hat eine Frucht; `extraFood` ergänzt weitere Früchte ohne zweiten Kern
 Kollisionsprüfung berücksichtigt Wachstum und die frei werdende Schwanzzelle.
 
 Optionen besitzen Modus, Mauern, Randregel, Früchte, Items und optionales Tor/Ziel.
-Classic/Custom verlieren bei Kollision, außer einer möglichen Serum-/Pfeilaktion.
-Abenteuer verwendet Wandrückstoß mit Bewegungssperre oder Körperbiss/Kürzung.
+Classic verliert bei Kollision. Custom steuert Körperkürzung und Wandbetäubung
+getrennt. Standard-Abenteuer hat Rückstoß und Tor, Entspannt zählt Früchte.
+Nur der Kern darf ein Ziel abschließen. Für Custom löst er `goalCompleted` aus,
+für Kampagnenfortschritt ausschließlich `levelCompleted`. Die Sitzung behält die
+Variante bei Neustart und Arenawechsel. Die Zufallsrunde benutzt eine eigene
+Konfiguration im Controller. Speicherprofile aus 0.3 bekommen nur fehlende neue Felder.
+
+`ui/rules.ts` erzeugt die kompakten Menüseiten und das laufende Ziel.
+`render/orchard.ts` zeichnet Startmotiv und Kartenvorschau. Die Sitzung stellt
+den vorigen Zustand und einen monotonen Schrittfortschritt bereit. Die Kamera
+interpoliert Segmente linear und den kürzesten Drehwinkel mit weichen Enden.
+Die logische Lenkung bleibt an die Rastergrenzen gebunden. Der Ring folgt den
+normalisierten Bildschirmkoordinaten, die Lenkung projiziert pro Zug erneut.
 Tor bleibt nach erstmaliger Ziellänge offen. Details und eigene Festlegungen
 stehen in GAMEPLAY.md. Interne Kernteile: `geometry` für Kollisionen/legale Züge,
 `spawn` für endliche erreichbare Positionslisten, `specials` für Itemregeln und

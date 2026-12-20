@@ -94,7 +94,10 @@ export function createStorage(getStore: () => KeyValueStore): StoragePort {
             ...Object.fromEntries(['music', 'musicVolume', 'effectsVolume', 'snakeColor', 'snakePattern', 'fullscreen', 'custom', 'adventureLevel', 'modeHighScores', 'camera', 'overview', 'speedUp', 'adventureCompleted', 'rulesVersion', 'legacyHighScores', 'legacyModeHighScores'].map(key =>
               [key, Object.hasOwn(parsed, key) ? parsed[key] : defaultData()[key as keyof SavedData]])),
           } : parsed;
-          if (isRecord(value) && isRecord(value.custom) && !Object.hasOwn(value.custom, 'growth')) value = { ...value, custom: { ...value.custom, growth: 'classic' } };
+          if (isRecord(value) && isRecord(value.custom)) {
+            const { cutOnBite, stunOnWall, goal, goalValue, growth } = defaultCustom();
+            value = { ...value, custom: { speedUp: null, cutOnBite, stunOnWall, goal, goalValue, growth, ...value.custom } };
+          }
           if (isRecord(parsed) && !Object.hasOwn(parsed, 'rulesVersion') && isSavedData(value)) value = { ...value, legacyHighScores: value.highScores, legacyModeHighScores: value.modeHighScores, highScores: defaultData().highScores, modeHighScores: defaultData().modeHighScores };
           if (!isSavedData(value)) return { data: defaultData(), ok: false, message: 'Ungültige Speicherdaten. Standardwerte werden verwendet.' };
           return { data: value, ok: true, message: 'Lokale Werte geladen.' };

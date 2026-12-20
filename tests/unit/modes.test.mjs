@@ -42,7 +42,7 @@ test('custom chooses food bounds and random growth, edge traversal remains optio
   const plain = base({ mode: 'custom', growth: 'random', maxFood: 5 });
   const result = step({ ...plain, food: ahead }, null, () => 0.999);
   assert.equal(result.state.snake.length, 14); assert.equal(result.state.score, 25); assert.equal(result.state.food, null);
-  assert.deepEqual(randomCustom(random), { layout: 0, fruits: 1, growth: 'classic', obstacles: false, items: false, wrap: false, seconds: 0 });
+  assert.deepEqual(randomCustom(random), { ...defaultCustom(), speedUp: false, layout: 0, fruits: 1, growth: 'classic', obstacles: false, items: false, wrap: false, seconds: 0 });
   assert.throws(() => randomCustom(() => 1), RangeError);
 });
 test('Adventure rebounds and stuns on a wall, but a true static dead end loses', () => {
@@ -198,18 +198,20 @@ test('a collected mushroom stops movement while its timer runs, pause preserves 
   assert.equal(session.snapshot().remainingMs, before.remainingMs - 100);
   assert.equal(session.snapshot().game.stunMs, 1400);
 });
-test('a real Adventure session reaches its gate, unlocks the next arena and carries score', () => {
+for (const relaxed of [false, true]) test('Adventure unlocks the next arena and carries score, relaxed=' + relaxed, () => {
   let saved = defaultData();
   const app = createClassicApp({ view: { update() {}, moveFocus() {}, selectedCommand() {} }, drawing: { drawGame() {} },
     storage: { load: () => ({ data: saved, ok: true, message: '' }), save: data => { saved = data; return { data, ok: true, message: '' }; } },
     audio: { begin: async () => '', beep: async () => '', cue() {}, stop() {} }, platform: { info: () => ({}), requestExit: () => '' }, display: { setFullscreen: async () => '' },
     random, resetTiming() {}, clearInput() {}, openDiagnostics() {} });
-  app.command('adventure'); for (let i = 0; i < 12; i++) app.frame(250);
+  app.command('campaign'); app.command(relaxed ? 'relaxed' : 'adventure');
+  assert.equal(app.snapshot().round.remainingMs, relaxed ? null : 120000);
+  for (let i = 0; i < 12; i++) app.frame(250);
   let previous = '';
   for (let i = 0; i < 6000 && app.snapshot().round.phase !== 'over'; i++) {
     const game = app.snapshot().round.game, head = game.snake[0], identity = head.x + ':' + head.y + ':' + game.food?.x + ':' + game.food?.y;
     if (identity !== previous) {
-      const targets = game.gateOpen ? [game.rules.exit] : [game.food, ...game.extraFood];
+      const targets = game.gateOpen && game.rules.exit ? [game.rules.exit] : [game.food, ...game.extraFood];
       const direction = targets.map(c => c && routeTo(game, c)).find(Boolean) ?? routeTo(game, game.snake.at(-1)) ?? legalDirections(game).find(d => collisionFor(game, d) === null);
       if (direction) app.input({ kind: 'direction', direction }); previous = identity;
     }
@@ -218,4 +220,89 @@ test('a real Adventure session reaches its gate, unlocks the next arena and carr
   assert.equal(app.snapshot().round.game.status, 'won', JSON.stringify({ collision: app.snapshot().round.game.collision, score: app.snapshot().round.game.score, length: app.snapshot().round.game.snake.length, time: app.snapshot().round.remainingMs })); assert.equal(saved.adventureLevel, 1);
   const score = app.snapshot().round.game.score; app.command('nextLevel'); assert.equal(app.snapshot().round.game.score, score);
   assert.equal(app.snapshot().round.levelIndex, 1);
+  assert.equal(app.snapshot().round.relaxed, relaxed);
+  assert.equal(app.snapshot().round.game.rules.goalValue, relaxed ? 4 : 22);
+  assert.equal(app.snapshot().round.game.fruitEaten, 0);
+});
+
+test('Custom collision switches are independent and the player can steer during a wall stun', () => {
+  const snake = [{ x: 4, y: 4 }, { x: 3, y: 4 }, { x: 3, y: 3 }, { x: 4, y: 3 }, { x: 5, y: 3 }, { x: 5, y: 4 }, { x: 5, y: 5 }];
+  for (const cutOnBite of [false, true]) for (const stunOnWall of [false, true]) {
+    const rules = rulesForCustom({ ...defaultCustom(), obstacles: false, cutOnBite, stunOnWall });
+    const game = base(rules);
+    const bite = step({ ...game, snake }, null, random).state;
+    assert.equal(bite.status, cutOnBite ? 'running' : 'lost');
+    assert.equal(bite.snake.length, cutOnBite ? 5 : 7);
+    const wall = step({ ...game, snake: [{ x: 29, y: 8 }, { x: 28, y: 8 }, { x: 27, y: 8 }] }, null, random).state;
+    assert.equal(wall.status, stunOnWall ? 'running' : 'lost');
+    assert.equal(wall.stunMs, stunOnWall ? 1000 : 0);
+  }
+  const session = createClassicSession(random);
+  session.start('normal', { mode: 'custom', custom: { ...defaultCustom(), stunOnWall: true, obstacles: false } });
+  for (let i = 0; i < 12; i++) session.advance(250);
+  for (let i = 0; i < 12; i++) session.advance(180);
+  assert.equal(session.snapshot().game.stunMs, 1000);
+  session.turn('down');
+  for (let i = 0; i < 4; i++) session.advance(250);
+  session.advance(180);
+  assert.equal(session.snapshot().game.direction, 'down');
+  assert.equal(session.snapshot().game.status, 'running');
+});
+test('Custom counts fruits separately from growth, and score or length can win instantly', () => {
+  for (const [goal, goalValue, win] of [['fruit', 3, false], ['score', 25, true], ['length', 12, true], ['endless', 0, false]]) {
+    const rules = rulesForCustom({ ...defaultCustom(), growth: 'random', goal, goalValue, obstacles: false });
+    const result = step({ ...base(rules), food: ahead }, null, () => 0.999);
+    assert.equal(result.state.fruitEaten, 1); assert.equal(result.state.snake.length, 14);
+    assert.equal(result.state.status, win ? 'won' : 'running');
+    assert.equal(result.events.some(e => e.type === 'goalCompleted'), win);
+    assert.ok(!result.events.some(e => e.type === 'levelCompleted'));
+  }
+  const game = base({ mode: 'custom', goal: 'fruit', goalValue: 3 });
+  const result = step({ ...game, fruitEaten: 2, food: ahead, mushrooms: [ahead] }, null, random).state;
+  assert.equal(result.fruitEaten, 2); assert.equal(result.status, 'running');
+});
+test('Custom exit requires entry after growth and cannot advance the campaign', () => {
+  const rules = rulesForCustom({ ...defaultCustom(), obstacles: false, goal: 'gate', goalValue: 10 });
+  const game = createGame(ARENAS[1].config, random, rules);
+  const x = rules.exit.x, y = rules.exit.y;
+  const snake = game.snake.map((_, i) => ({ x: x - 2 - i, y }));
+  const grown = step({ ...game, snake, food: { x: x - 1, y } }, null, random).state;
+  assert.equal(grown.gateOpen, true); assert.equal(grown.status, 'running');
+  const end = step(grown, null, random);
+  assert.equal(end.state.status, 'won'); assert.deepEqual(end.events, [{ type: 'goalCompleted' }]);
+});
+
+test('first relaxed arena can be beaten with one turn on a real session clock', () => {
+  const session = createClassicSession(() => 0.9);
+  session.start('fast', { mode: 'adventure', relaxed: true });
+  for (let i = 0; i < 17; i++) session.advance(250);
+  assert.equal(session.snapshot().game.fruitEaten, 2);
+  session.turn('down');
+  for (let i = 0; i < 3; i++) session.advance(250);
+  assert.equal(session.snapshot().game.status, 'won');
+  assert.equal(session.snapshot().game.fruitEaten, 3);
+});
+
+test('timed Custom goals allow collecting 30 fruits in 60 seconds with Plenty and Eden', () => {
+  for (const fruits of [3, 5]) {
+    const session = createClassicSession(random);
+    const custom = { ...defaultCustom(), layout: 0, obstacles: false, items: false, cutOnBite: true,
+      stunOnWall: true, fruits, seconds: 60, goal: 'fruit', goalValue: 30 };
+    session.start('normal', { mode: 'custom', custom });
+    for (let i = 0; i < 12; i++) session.advance(250);
+    let lastHead;
+    for (let i = 0; i < 3000 && session.snapshot().phase === 'playing'; i++) {
+      const game = session.snapshot().game;
+      if (game.snake[0] !== lastHead) {
+        assert.ok(1 + game.extraFood.length >= game.rules.fruitCount);
+        const turn = [game.food, ...game.extraFood].map(food => routeTo(game, food)).find(Boolean)
+          ?? legalDirections(game).find(d => !collisionFor(game, d)) ?? legalDirections(game)[0];
+        if (turn) session.turn(turn);
+        lastHead = game.snake[0];
+      }
+      session.advance(20);
+    }
+    assert.equal(session.snapshot().game.fruitEaten, 30);
+    assert.equal(session.snapshot().game.status, 'won');
+  }
 });

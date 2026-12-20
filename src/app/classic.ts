@@ -7,12 +7,13 @@ import { createClassicSession } from '../play/index.ts';
 import type { PlaySnapshot } from '../play/index.ts';
 import { CAMERA_MODES, CONTROL_MODES, DIFFICULTIES, POINTER_SENSITIVITIES, SNAKE_COLORS, SNAKE_PATTERNS, VOLUME_STEPS } from '../settings/index.ts';
 import type { SavedData, StoragePort } from '../storage/index.ts';
-import { ARENAS, LEVELS, randomCustom } from '../levels/index.ts';
+import { ARENAS, GOALS, GOAL_VALUES, LEVELS, randomCustom } from '../levels/index.ts';
 
-export type ClassicRoute = 'home' | 'game' | 'settings' | 'presentation' | 'custom' | 'help' | 'discard' | 'exit';
+export type ClassicRoute = 'campaign' | 'arena' | 'collisions' | 'goals' | 'home' | 'game' | 'settings' | 'presentation' | 'custom' | 'help' | 'discard' | 'exit';
 export type ClassicCommand = 'start' | 'pause' | 'resume' | 'restart' | 'home' |
   'settings' | 'difficulty' | 'controls' | 'sensitivity' | 'mute' | 'help' | 'diagnostics' | 'exit' |
   'confirmExit' | 'confirmDiscard' | 'cancel' | 'presentation' | 'music' | 'musicVolume' | 'effectsVolume' | 'snakeColor' | 'snakePattern' | 'fullscreen' |
+  'campaign' | 'relaxed' | 'relaxedRestart' | 'arena' | 'collisions' | 'goals' | 'customSpeed' | 'customCut' | 'customStun' | 'customGoal' | 'customValue' |
   'adventure' | 'newAdventure' | 'nextLevel' | 'custom' | 'startCustom' | 'customLayout' | 'customFruits' | 'customObstacles' | 'customItems' | 'customWrap' | 'customTime' | 'customRandom' | 'customGrowth' | 'camera' | 'overview' | 'speedUp';
 export interface ClassicSnapshot {
   readonly route: ClassicRoute;
@@ -55,6 +56,7 @@ export function createClassicApp(ports: ClassicDependencies) {
   let disposed = false;
   let displayRun = 0;
   let locatorMs = 0;
+  let roundCustom = saved.custom;
   const snapshot = (): ClassicSnapshot => ({ route, round: session.snapshot(), saved, storageMessage, message, pending });
   const refresh = () => ports.view.update(snapshot());
   const silence = () => { audioRun++; ports.audio.stop(); ports.resetTiming(); };
@@ -81,11 +83,14 @@ export function createClassicApp(ports: ClassicDependencies) {
     }
   };
   const start = (mode: GameMode = session.snapshot().mode,
-    levelIndex = session.snapshot().phase === 'idle' ? saved.adventureLevel : session.snapshot().levelIndex, carryScore = 0) => {
+    levelIndex = session.snapshot().phase === 'idle' ? saved.adventureLevel : session.snapshot().levelIndex,
+    carryScore = 0, relaxed = session.snapshot().phase !== 'idle' && session.snapshot().relaxed,
+    custom = session.snapshot().phase === 'idle' ? saved.custom : roundCustom) => {
     silence();
     locatorMs = 0;
-    session.setSpeedUp(saved.speedUp);
-    session.start(saved.difficulty, { mode, levelIndex, custom: saved.custom }, carryScore);
+    session.setSpeedUp(mode === 'custom' ? custom.speedUp ?? saved.speedUp : saved.speedUp);
+    roundCustom = custom;
+    session.start(saved.difficulty, { mode, levelIndex, custom, relaxed }, carryScore);
     route = 'game';
     pending = null;
     message = '';
@@ -115,20 +120,45 @@ export function createClassicApp(ports: ClassicDependencies) {
   const command = (value: ClassicCommand): void => {
     switch (value) {
       case 'start': if (route === 'home') start('classic'); else if (route === 'game' && session.snapshot().phase === 'over') start(); return;
-      case 'adventure': if (route === 'home') start('adventure'); return;
-      case 'newAdventure': if (route === 'home') start('adventure', 0); return;
+      case 'campaign': if (route === 'home') { route = 'campaign'; refresh(); } return;
+      case 'adventure': case 'newAdventure': case 'relaxed': case 'relaxedRestart':
+        if (route === 'game' && session.snapshot().phase === 'over' && session.snapshot().mode === 'adventure' && value === 'relaxed') {
+          start('adventure', session.snapshot().levelIndex, 0, true);
+        } else if (route === 'campaign' || route === 'home') {
+          start('adventure', value === 'newAdventure' || value === 'relaxedRestart' ? 0 : saved.adventureLevel, 0,
+            value === 'relaxed' || value === 'relaxedRestart');
+        }
+        return;
       case 'nextLevel': {
         const round = session.snapshot();
         if (route === 'game' && round.mode === 'adventure' && round.game.status === 'won' && round.levelIndex < LEVELS.length - 1) start('adventure', round.levelIndex + 1, round.game.score);
         return;
       }
-      case 'custom': if (route === 'home') { route = 'custom'; refresh(); } return;
+      case 'custom':
+        if (route === 'game' && session.snapshot().phase === 'over' && session.snapshot().mode === 'custom') home();
+        if (['home', 'arena', 'goals', 'collisions'].includes(route)) { route = 'custom'; refresh(); }
+        return;
+      case 'arena': case 'collisions': case 'goals':
+        if (route === 'custom') { route = value; refresh(); }
+        return;
       case 'startCustom': if (route === 'custom') start('custom'); return;
-      case 'customGrowth': case 'customLayout': case 'customFruits': case 'customObstacles': case 'customItems': case 'customWrap': case 'customTime': case 'customRandom': {
-        if (route !== 'custom') return;
+      case 'customRandom':
+        if (route === 'custom') {
+          start('custom', 0, 0, false, randomCustom(ports.random));
+        }
+        return;
+      case 'customSpeed': case 'customCut': case 'customStun': case 'customGoal': case 'customValue':
+      case 'customGrowth': case 'customLayout': case 'customFruits': case 'customObstacles': case 'customItems': case 'customWrap': case 'customTime': {
+        if (!['arena', 'collisions', 'goals'].includes(route)) return;
         const current = saved.custom;
         const cycle = (values: readonly number[], currentValue: number) => values[(values.indexOf(currentValue) + 1) % values.length]!;
-        const custom = value === 'customRandom' ? randomCustom(ports.random) : { ...current,
+        const goal = GOALS[(GOALS.indexOf(current.goal) + 1) % GOALS.length]!;
+        const custom = { ...current,
+          ...(value === 'customGoal' ? { goal, goalValue: GOAL_VALUES[goal][0]! } : {}),
+          ...(value === 'customValue' ? { goalValue: cycle(GOAL_VALUES[current.goal], current.goalValue) } : {}),
+          ...(value === 'customSpeed' ? { speedUp: current.speedUp === null ? true : current.speedUp ? false : null } : {}),
+          ...(value === 'customCut' ? { cutOnBite: !current.cutOnBite } : {}),
+          ...(value === 'customStun' ? { stunOnWall: !current.stunOnWall } : {}),
           ...(value === 'customLayout' ? { layout: (current.layout + 1) % ARENAS.length } : {}),
           ...(value === 'customGrowth' ? { growth: current.growth === 'classic' ? 'random' as const : 'classic' as const } : {}),
           ...(value === 'customFruits' ? { fruits: cycle([1, 3, 5], current.fruits) } : {}),
@@ -273,7 +303,7 @@ export function createClassicApp(ports: ClassicDependencies) {
         if (route === 'home') command('exit');
         else if (route === 'discard' || route === 'exit') command('cancel');
         else if (route === 'game') command(phase === 'paused' ? 'resume' : phase === 'over' ? 'home' : 'pause');
-        else command(route === 'presentation' ? 'settings' : 'home');
+        else command(route === 'presentation' ? 'settings' : ['arena', 'collisions', 'goals'].includes(route) ? 'custom' : 'home');
       }
     },
     inactive(reason: string): void {
@@ -309,7 +339,7 @@ export function createClassicApp(ports: ClassicDependencies) {
         for (const event of events) {
           if (event.type === 'foodEaten' || event.type === 'itemCollected') ports.audio.cue('eat');
           else if (event.type === 'gameOver') ports.audio.cue('lose');
-          else if (event.type === 'boardCompleted' || event.type === 'levelCompleted') ports.audio.cue('win');
+          else if (event.type === 'boardCompleted' || event.type === 'levelCompleted' || event.type === 'goalCompleted') ports.audio.cue('win');
         }
       }
       if (after.phase === 'paused' && before.phase !== 'paused') {

@@ -1,10 +1,10 @@
-# Snake on LG installieren – 0.3.0
+# Snake on LG installieren – 0.4.0
 
 Zielgerät: LG OLED55G49LS (G4, 2024). Die lokale Browserprüfung ist bestanden;
 Installation und Bediengefühl auf echter LG-Hardware sind noch unbestätigt.
 Diese Version ist deshalb eine Beta zur Geräteabnahme.
 
-1. `de.local.snakeonlg_0.3.0_all.ipk` aus den Release-Assets herunterladen.
+1. `de.local.snakeonlg_0.4.0_all.ipk` aus den Release-Assets herunterladen.
    Ein Quellcode-ZIP ist kein TV-Installationspaket.
 2. Optional die übrigen Assets und `SHA256SUMS` herunterladen und im selben
    Verzeichnis unter Linux mit `sha256sum --check SHA256SUMS` prüfen.
@@ -17,8 +17,22 @@ Diese Version ist deshalb eine Beta zur Geräteabnahme.
 
 ## Modi
 
+**Für die erste Runde** im Menü Abenteuer → Entspannt wählen. Die ersten
+zwei Früchte liegen geradeaus. Gleich nach der zweiten in der Draufsicht nach
+unten abbiegen, mit Verfolgerkamera nach rechts. Die dritte Frucht schließt die
+Arena sofort ab. Es gibt kein Zeitlimit. Beide Varianten teilen sich Freischaltungen
+und Bestwert. Standard behält das Tor oben rechts und die Uhr.
+
+Unter **Benutzerdefiniert → Kollisionen** kannst du „Eigener Körper“ auf „Kürzen“
+und „Wand & Hindernis“ auf „Betäubung“ stellen. Unter **Rundenziel** durchläuft
+OK die Zielarten und die angebotenen Werte. Wähle Endlos, Früchte, Länge,
+Punkte oder Länge und Tor. Unter **Arena & Futter** findest du die Karte mit
+Vorschau, Wachstum, Power-ups und die Beschleunigung. Die Zufallsrunde startet
+direkt und lässt deine Einstellungen gespeichert.
+
+
 - **Classic spielen:** eine Frucht, Wachstum und Bestwertjagd. Wände und Körper beenden die Runde.
-- **Abenteuer:** fünf Level-Stufen × zehn Arenen, Ziellänge und Tor vor Zeitablauf.
+- **Abenteuer im Standardmodus** mit fünf Level-Stufen × zehn Arenen, Ziellänge und Tor vor Zeitablauf.
   Wandkontakt wirft zurück, Körperbiss kürzt; Sackgasse/Zeitablauf verliert.
 - **Benutzerdefiniert:** zehn Karten, Food Classic/Plenty/Eden, Wachstum Classic/Random,
   Hindernisse, Specials, Randdurchgang und Zeitlimit einstellen.
@@ -53,8 +67,9 @@ im Quellcode-Repository unter docs/GAMEPLAY.md.
 - Start/Fortsetzen beginnen mit 3–2–1. Neustart und Verlassen einer laufenden Runde
   brauchen eine Bestätigung. Bestwerte, Fortschritt, Design und Einstellungen werden lokal gespeichert.
 
-Beim Update werden Bestwerte alter Punktregeln einmalig archiviert; neue
-Bestwerttabellen beginnen bei 0. Einstellungen und Fortschrittsindex bleiben erhalten.
+Beim Update von 0.3 bleiben Bestwerte und Fortschritt erhalten. Nur für ältere
+Punktregeln aus 0.2 und früher werden Bestwerte einmalig archiviert und
+neue Tabellen gestartet. Einstellungen und Fortschrittsindex bleiben erhalten.
 
 „TV-Diagnose“ bietet Geräteinfo, Tastenevents, Speicher- und Tontest.
 Die Musik ist eine eigene lokale Synthese der gemeinfreien Traditionsmelodie

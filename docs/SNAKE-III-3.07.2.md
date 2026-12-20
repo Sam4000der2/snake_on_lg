@@ -1,6 +1,6 @@
 # Originalreferenz: Snake III 3.07.2 gegen unsere Version 0.2.0
 
-**Umsetzung 0.3.0:** Der aktuelle Regelvertrag steht in [GAMEPLAY.md](GAMEPLAY.md).
+**Umsetzung 0.4.0** Der aktuelle Regelvertrag steht in [GAMEPLAY.md](GAMEPLAY.md).
 Diese Recherchematrix vergleicht weiterhin mit dem unveränderten Stand 0.2.0;
 „fehlt“ in den historischen Spalten ist keine aktuelle Funktionsliste.
 
@@ -258,3 +258,21 @@ Ergänzung für die unabhängige Implementierung (20.12.): `h` enthält außerde
 Special-Längenschwellen 11/13/14/15/16/16/18/20/22/24 für die zehn Arenen
 (Dekompilat: statischer Initialisierer, Verwendung in der Spawnprüfung). Auch diese
 Zahlen sind Parameterbefunde, keine Bestätigung eines durchgespielten Originals.
+
+## Vertiefter Abgleich für Version 0.4.0
+
+Erneut geprüft wurden die mitgelieferte englische Hilfe sowie die lokalen
+CFR-Dateien `z.java` und `ar.java`. Die folgenden Angaben beziehen sich auf
+3.07.2. Die Darstellung wurde statisch untersucht, ein Lauf auf einem Nokia
+wurde nicht beobachtet.
+
+| Aspekt | Befund | Umsetzung auf dem TV |
+| --- | --- | --- |
+| Perspektive | `z`, Konstruktor und Kamerazweige 0/1 verwenden 60° Sichtfeld und eine um 55° geneigte Position in Abstand 5,5. Der Verfolgerzweig enthält einen horizontalen Versatz mit Faktor 1,25. | Diese Größen bilden die Ausgangswerte für die Verfolgeransicht. Die Draufsicht bleibt für den TV verfügbar. |
+| Bewegung | `z` aktualisiert Blickziel und Position getrennt mit gewichteten Differenzen. | Eigene Interpolation zwischen Rasterzügen, weicher kurzer Drehbogen. Keine gemessene Gleichheit der Bewegungszeiten. |
+| Custom | Hilfe H2 und `ar.java` um Zeilen 799–801, 875–883 trennen den Start mit gespeicherten Regeln, Zufallsstart und Setup. Die Liste enthält Arena, Futter, Wachstum, Hindernisse, Specials und Beschleunigung. | Direkter Start, Zufallsrunde und drei kurze Einstellungsseiten mit Kartenvorschau. |
+| Kollisionen und Ziele | Die geprüfte Custom-Liste belegt keine freien Schalter für Wandbetäubung, Selbstbiss oder eine Siegbedingung. Die Abenteuerhilfe nennt Ziellänge und Tor. | Nutzerspezifische Ergänzungen sind die Kollisionswahl, fünf Custom-Ziele und Entspannt. Standard bleibt bei Länge und Tor. |
+
+Die Spielgrafik und Menüs sind eigenständig gezeichnet. Die statischen
+Fundstellen belegen weder ein identisches Menüdesign noch eine identische
+3D-Darstellung. Der [Regelvertrag](GAMEPLAY.md) nennt die TV-Entscheidungen.

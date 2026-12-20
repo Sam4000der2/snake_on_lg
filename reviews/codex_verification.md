@@ -1,70 +1,32 @@
-# Unabhängige Auftrags- und Abnahmeprüfung
+# Unabhängige Abnahme 0.4.0 · 20.12.2026
 
-Datum: 20.12.2026. Reviewer: `rules_verification`, zweite vollständige Reviewrunde.
-Prüfumfang: sämtliche uncommitted Änderungen gegenüber `da02fa8`, Version 0.3.0,
-gegen den Nutzerauftrag „bitte einbauen“ nach dem Snake-III-JAR-/Dekompilatvergleich.
-Keine Implementierungsänderungen vorgenommen; dieser Bericht wurde selbst geschrieben.
+**0 Findings** im zweiten Prüflauf der lokalen Änderungen seit `60d1a27`.
 
-## Ergebnis: 0 Findings
+## Nutzeranforderungen und Nachweise
 
-Die drei Findings der ersten Abnahmeprüfung und die zusätzlichen Eingabe-/
-Brückenkorrekturen sind behoben. Die vollständige erneute Prüfung hat keine
-weiteren offenen Findings ergeben.
+- Verfolgerkamera, kurze Menüseiten und Zielanzeige gegen die Aufgabenstellung
+  geprüft. Den Vergleich der Kamera und der Menühierarchie mit den bereitgestellten
+  Dateien `z.java`, `ar.java` und `lang.en-US` nachvollzogen. Der [Regelvertrag](../docs/GAMEPLAY.md)
+  benennt die eigenen TV-Erweiterungen.
+- Hauptmenü, Kollisionsmenü, Abenteuerwahl mit Abbiegehinweis und Perspektive
+  visuell geprüft. Der Browserdurchlauf bei 1152 × 648 erreicht im Verfolger
+  mit einer Rechtskurve nach der zweiten Frucht die dritte und öffnet Arena 2.
+  Die Controllerprüfung spielt auch den Standardweg mit Tor.
+- Unabhängig 2880 Kombinationen aus Arena, Ziel, Zielwert, Randdurchgang,
+  Hindernissen und Futter sowie alle 100 Abenteuerstarts beider Varianten
+  initialisiert. Die Tests bestätigen getrennte Körper- und Wandreaktionen
+  und das Sammeln von 30 Früchten in 60 Sekunden mit Plenty sowie Eden auf
+  einer freien Karte unter kontrollierten Bedingungen.
+- Der im ersten Durchlauf reproduzierte Regelverlust beim bestätigten Neustart
+  einer Zufallsrunde ist behoben. Mit sechs festen Zufallswerten über alle fünf
+  Zielarten blieben die Regeln, Beschleunigung und Zeitlimit erhalten. Das
+  gespeicherte Profil blieb unverändert.
+- `npm run check`, 89/89 Modultests, 16/16 Browserabläufe und
+  `npm run release:prepare` erfolgreich. Alle drei SHA-256-Prüfsummen stimmen.
+  Alle sieben Appdateien aus dem IPK stimmen byteweise mit `dist/` überein.
 
-- Stationärer Bildschirmcursor wird mit dem aktuellen Spielzustand vor jedem
-  Rasterzug und für Snapshots neu projiziert. Der frühere Browser-Repro zeigt
-  den Zielring nun vor und nach einer Kamerakurve unverändert bei (673; 279)
-  auf dem 990×594-Canvas. Die zusätzliche Mehrzug-Regression besteht.
-- Schnelle relative Fernbedienungskurven beziehen sich auf die letzte gepufferte
-  Richtung. Brückenausfahrt berücksichtigt den konfigurierten Randdurchgang;
-  passende Unit-Regressionen bestehen.
-- Separat ausgelieferte Installationsanleitung enthält keinen Verweis auf eine
-  fehlende relative Datei. Release-Dokumente nach frischem Paketlauf geprüft.
-- Herkunftstext unterscheidet eigene Karten/Grafik/Implementierung von unabhängig
-  nachgebildeten Referenzregeln und Parametern; aktualisierte Fassung liegt im IPK.
+## Grenzen
 
-## Unabhängig ausgeführte Nachweise
-
-- `npm run check`: Typen, Modulgrenzen, Importzyklen, Syntax und Manifest erfolgreich.
-- `npm test`: **80/80** bestanden.
-- `npm run test:browser`: **15/15** bestanden, einschließlich stationärem
-  Perspektivcursor über zwei Züge, Remote-Menüs, drei Steuerungen, Vollbild,
-  Offline-Datei-URL, Audio und Persistenz.
-- Zusätzliche Browserprüfung des früheren Cursorfehlers sowie des längeren
-  Hilfemenüs: FHD-Inhalte vollständig innerhalb 1920×1080; Detail endet bei y=791,66.
-- `npm run release:prepare`: erfolgreich; alle drei SHA256SUMS stimmen.
-  Sieben App-Dateien unabhängig aus dem IPK gelesen und bytegleich zu `dist` verglichen.
-- Manifest, npm-Paket und beide Lockfile-Versionsstellen einheitlich 0.3.0.
-  Release-Dokumentlinks gültig; 96 lokale Repositorylinks ohne Fehler.
-  `git diff --check` erfolgreich.
-
-## Auftragsabgleich
-
-Classic, Abenteuer und Benutzerdefiniert verwenden einen modularen Rasterkern.
-Zehn eigene variable Arenen werden in fünf Level-Stufen wiederverwendet; Raster,
-Ziele und Zeiten folgen den dokumentierten statischen Befunden. Pilzkorrektur,
-sechs Specials, Growth/Food-Optionen, Körperbiss, Rückstoß, Brücken, Torfreigabe
-und Acht-Nachbarn-Zerstörung sind implementiert und verhaltensbezogen geprüft.
-Kamera/Übersicht, Haltebeschleunigung, anpassbare Schlange, gemeinfreie Synthesemusik,
-Positionshinweise und Vollbild ergänzen die drei gewünschten Remote-Steuerungen.
-Profilwechsel archiviert frühere Bestwerte und erhält gültige Einstellungen.
-
-Projektplan, AGENTS, Übergabe, Regeln, Architektur, Referenzfundstellen,
-Release-Anleitung und TV-Testplan ermöglichen die Fortsetzung ohne ursprünglichen
-Chat. Originalquelltext/-assets/-karten wurden in der geprüften Dateiliste nicht
-übernommen. Vibe-Coding-Hinweis und MIT-/Musikherkunft sind vorhanden.
-Mehrspieler bleibt gemäß Nutzerpräzisierung ausgenommen.
-
-## Nachweisgrenzen
-
-Keine vollständige Originalidentität behauptet: eigene Karten und offene
-Mindestlängen-/Brücken-/Kistenrandfälle sind als TV-Festlegungen dokumentiert.
-Historische Recherchematrizen vergleichen ausdrücklich weiter mit 0.2.0.
-Die fünfzig kontrollierten Abschlusszeugen sind kein zufälliger Komplettlauf;
-der Ego-Browsertest verwendet einen abgeschlossenen Profilstand als Fixture.
-
-Echte G4-Installation/Update, Magic-Remote-Latenz, Ton/Lesbarkeit und Dauerleistung,
-offizieller LG-CLI-Vergleich, Originalausführung und eigener Chromium108-Lauf
-bleiben offen. GitHub-Veröffentlichung ist autorisiert, API-Zugang weiter blockiert;
-Repository/Release werden deshalb nicht als veröffentlicht bezeichnet. Diese
-externen Abnahmen sind im Projektstand und der weiteren Roadmap getrennt erfasst.
+Die Originaldateien wurden statisch geprüft. Das Nokia-Spiel wurde nicht
+ausgeführt. Eine vollständig durchgespielte Kampagne, Magic Remote,
+Bildrate und Installation auf dem LG-TV bleiben offen.

@@ -1,7 +1,7 @@
 import type { Cell, Direction } from '../game/index.ts';
 import type { SnakeColor, SnakePattern } from '../settings/index.ts';
 
-const palettes = {
+export const palettes = {
   coral: { base: '#dd6848', light: '#ffac72', dark: '#8b3e31', ring: '#f5cb67' },
   lime: { base: '#6f9d41', light: '#c4e979', dark: '#365e32', ring: '#f3d479' },
   gold: { base: '#e4b139', light: '#ffe28b', dark: '#966528', ring: '#a47eb9' },

@@ -27,7 +27,7 @@ test('top view preserves square cells and rejects pointer positions in pillarbox
 test('a stationary screen cursor is projected again after every camera movement and turn', () => {
   const session = createClassicSession(() => 0); session.start('normal');
   for (let i = 0; i < 12; i++) session.advance(250);
-  const point = { x: 0.68, y: 0.47 };
+  const point = { x: 0.68, y: 0.66 };
   session.setTarget(point, (game, position) => screenTarget(game, 'chaser', position, 990, 594));
   session.advance(180); assert.equal(session.snapshot().game.direction, 'down');
   const snapshot = session.snapshot(), projected = createCamera(snapshot.game, 'chaser', 990, 594).project(snapshot.target);
@@ -56,4 +56,28 @@ test('old rule scores are archived once and new camera/growth preferences surviv
   const saved = { ...migrated.data, camera: 'first', adventureCompleted: true, overview: false, speedUp: false, custom: { ...migrated.data.custom, growth: 'random' }, highScores: { easy: 0, normal: 15, fast: 0 } };
   assert.equal(storage().save(saved).ok, true); assert.deepEqual(storage().load().data, saved);
   assert.equal(storage().save({ ...defaultData(), camera: 'first' }).ok, false);
+});
+
+test('chaser follows the short arc across the heading seam and keeps the head on screen', () => {
+  const before = createGame(DEFAULT_GAME_CONFIG, () => 0);
+  const after = { ...before, direction: 'up', snake: [{ x: 10, y: 8 }, ...before.snake.slice(0, -1)] };
+  const middle = createCamera(after, 'chaser', 990, 594, before, 0.5);
+  const head = middle.segment(0);
+  assert.equal(head.y, 8.5);
+  const forward = middle.project({ x: head.x + 1, y: head.y - 1 });
+  assert.ok(Math.abs(forward.x - 495) < 0.01);
+  const p = middle.project(head);
+  assert.ok(p.y > 297 && p.y < 540);
+});
+test('0.3 profiles retain records and Custom options while new fields are validated', () => {
+  const data = defaultData();
+  const custom = { layout: 4, fruits: 5, growth: 'random', obstacles: true, items: false, wrap: true, seconds: 60 };
+  const old = { ...data, custom, highScores: { ...data.highScores, normal: 85 } };
+  const storage = createStorage(() => ({ getItem: () => JSON.stringify(old), setItem() {} }));
+  const migrated = storage.load().data;
+  assert.equal(migrated.highScores.normal, 85);
+  assert.deepEqual(migrated.custom, { ...data.custom, ...custom });
+  for (const patch of [{ goal: 'score', goalValue: -1 }, { goal: 'gate', goalValue: 9 }, { cutOnBite: 1 }, { stunOnWall: null }]) {
+    assert.equal(storage.save({ ...migrated, custom: { ...migrated.custom, ...patch } }).ok, false);
+  }
 });
