@@ -199,7 +199,7 @@ test('a collected mushroom stops movement while its timer runs, pause preserves 
   assert.equal(session.snapshot().game.stunMs, 1400);
 });
 for (const relaxed of [false, true]) test('Adventure unlocks the next arena and carries score, relaxed=' + relaxed, () => {
-  let saved = defaultData();
+  let saved = { ...defaultData(), reference: false, camera: 'top' };
   const app = createClassicApp({ view: { update() {}, moveFocus() {}, selectedCommand() {} }, drawing: { drawGame() {} },
     storage: { load: () => ({ data: saved, ok: true, message: '' }), save: data => { saved = data; return { data, ok: true, message: '' }; } },
     audio: { begin: async () => '', beep: async () => '', cue() {}, stop() {} }, platform: { info: () => ({}), requestExit: () => '' }, display: { setFullscreen: async () => '' },

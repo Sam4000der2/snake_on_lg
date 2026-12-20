@@ -16,10 +16,11 @@ Zu Beginn jeder Aufgabe lesen:
 5. Bei Originaltreue/Regeländerungen den [Snake-III-Vergleich](docs/SNAKE-III-3.07.2.md)
    lesen: Quellenstärke, Gerätevarianten und unbestätigte Zahlen nicht vermischen.
 
-**Aktueller Stand (20.12.2026):** 0.4.0 baut die statisch geprüften Einzelspieler-
+**Aktueller Stand (20.12.2026):** 0.5.0 baut die statisch geprüften Einzelspieler-
 Mechaniken von Snake III 3.07.2 unabhängig nach. Zehn eigene Arenen × fünf Stufen,
 sechs Specials/Pilz, Körperbiss/Brücken/Umschließen, Kameras und Positionshinweise.
-Lokale Prüfungen und offene Geräteabnahme in MEMORY.md lesen.
+Klassisch ist die Vorgabe. TV-Arcade bleibt umschaltbar. Spielstände pro Modus
+über play/checkpoint.ts prüfen. Lokale Prüfungen und offene Geräteabnahme in MEMORY.md lesen.
 
 ## Arbeitsweise
 
@@ -57,7 +58,7 @@ Lokale Prüfungen und offene Geräteabnahme in MEMORY.md lesen.
 - Richtungswiederholungen lösen keine weiteren Kurven aus; Halten/Loslassen steuert den optionalen Boost, Pause löscht ihn; Menüwiederholungen begrenzen. Alte OK-/Klick-Regressionen auch nach Controller-Wechsel erhalten.
 - Build vollständig lokal paketierbar: relative Assetpfade, kein CDN oder Backend.
 - Plattformzugriff auf `src/platform/` begrenzen; Browser-Vorschau ohne LG-Globals lauffähig halten.
-- Draufsicht sowie Canvas-Softwareperspektive für Verfolger/Ego; reine Projektion und inverse Cursorabbildung in `camera`. Keine zusätzliche 3D-Engine. Ego erst nach Stufe 5/Arena 10.
+- Draufsicht sowie Canvas-Softwareperspektive für Verfolger/Ego; reine Projektion und inverse Cursorabbildung in `camera`. Keine zusätzliche 3D-Engine. Ego regulär nach Stufe 5/Arena 10, alternativ per Profilcode.
 - Keine Originalgrafiken, Audiodateien oder Level aus Snake III übernehmen.
 - Farben/Muster, Vollbild und getrennte Musik-/Effektlautstärke speichern. Vollbild benötigt immer eine Rückkehrmöglichkeit per Remote und fallbackfähige Browser-API.
 - Musik: gemeinfreie Greensleeves-Melodie, eigene Synthese/Begleitung; Nachweis in docs/MUSIC.md und THIRD_PARTY.md. Audio erst nach Nutzeraktion, veraltete Anfragen und Hintergrund vollständig stoppen.

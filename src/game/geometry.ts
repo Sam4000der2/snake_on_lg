@@ -24,7 +24,7 @@ export function collisionFor(state: GameState, direction: Direction): GameState[
   if (collision) return collision;
   const grows = state.snake.length < Math.min(149, state.config.columns * state.config.rows) &&
     [state.food, ...state.extraFood].some(c => c && same(c, next)) && !state.mushrooms.some(c => same(c, next));
-  return (grows ? state.snake : state.snake.slice(0, -1)).some(c => same(c, next)) ? 'self' : null;
+  return (grows || state.rules.reference ? state.snake : state.snake.slice(0, -1)).some(c => same(c, next)) ? 'self' : null;
 }
 export function canBridge(state: GameState, direction: Direction): boolean {
   if (!state.arrow || state.snake.some(c => c.raised)) return false;

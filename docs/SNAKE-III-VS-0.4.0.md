@@ -19,7 +19,7 @@ die englische Spielhilfe und der Bytecode. Identität und SHA-256 stehen im
 auf die CFR-0.152-Fassung mit `--renamedupmembers true`. Zeilen in anderen
 Dekompilaten können abweichen. Die Tabellen wurden erneut ausgezählt und mit
 den von [levels](../src/levels/index.ts) erzeugten TV-Karten verglichen.
-Die [TV-Regeln](GAMEPLAY.md) und die [lokalen Tests](test-runs/2026-12-20-camera.md)
+Die [TV-Regeln](GAMEPLAY-0.4.0.md) und die [lokalen Tests](test-runs/2026-12-20-camera.md)
 beschreiben den geprüften Build. Ein [Bericht zum J2ME-Loader](https://github.com/nikita36078/J2ME-Loader/issues/466)
 erwähnt 3.07.2, liefert aber keine Messungen zu diesen Regeln. Die folgenden
 Spielbefunde stammen aus den Dateien. Weder ein Nokia noch ein Emulator lief

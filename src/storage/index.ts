@@ -1,10 +1,16 @@
 import { CAMERA_MODES, DIFFICULTIES, SNAKE_COLORS, SNAKE_PATTERNS, VOLUME_STEPS } from '../settings/index.ts';
 import type { CameraMode, ControlMode, Difficulty, PointerSensitivity, SnakeColor, SnakePattern } from '../settings/index.ts';
-import { defaultCustom, LEVELS, validCustom } from '../levels/index.ts';
+import { validCheckpoint } from '../play/index.ts';
+import type { Checkpoint } from '../play/index.ts';
+import { referenceCustom, defaultCustom, LEVELS, validCustom } from '../levels/index.ts';
 import type { CustomSettings } from '../levels/index.ts';
 
 export interface SavedData {
   readonly version: 2;
+  readonly reference: boolean;
+  readonly player: string;
+  readonly dates: Readonly<Record<Difficulty | 'adventure' | 'custom', number>>;
+  readonly slots: Partial<Record<'classic' | 'adventure' | 'custom', Checkpoint>>;
   readonly probeCount: number;
   readonly muted: boolean;
   readonly difficulty: Difficulty;
@@ -44,10 +50,11 @@ interface KeyValueStore {
 const KEY = 'snake-on-lg.settings.v2';
 const LEGACY_KEY = 'snake-on-lg.diagnostics.v1';
 export function defaultData(): SavedData {
-  return { version: 2, probeCount: 0, muted: false, difficulty: 'normal', highScores: { easy: 0, normal: 0, fast: 0 }, controlMode: 'dpad', pointerSensitivity: 3,
+  return { version: 2, reference: true, player: 'Spieler', slots: {},
+    dates: { normal: 0, easy: 0, fast: 0, adventure: 0, custom: 0 }, probeCount: 0, muted: false, difficulty: 'normal', highScores: { easy: 0, normal: 0, fast: 0 }, controlMode: 'dpad', pointerSensitivity: 3,
     music: true, musicVolume: 40, effectsVolume: 60, snakeColor: 'coral', snakePattern: 'rings', fullscreen: false,
-    camera: 'top', overview: true, speedUp: true, adventureCompleted: false, rulesVersion: 3, legacyHighScores: null, legacyModeHighScores: null,
-    custom: defaultCustom(), adventureLevel: 0, modeHighScores: { adventure: 0, custom: 0 } };
+    camera: 'fixed', overview: true, speedUp: true, adventureCompleted: false, rulesVersion: 3, legacyHighScores: null, legacyModeHighScores: null,
+    custom: referenceCustom(), adventureLevel: 0, modeHighScores: { adventure: 0, custom: 0 } };
 }
 function isCounter(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value < Number.MAX_SAFE_INTEGER;
@@ -58,6 +65,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isSavedData(value: unknown): value is SavedData {
   if (!isRecord(value) || !isRecord(value.highScores)) return false;
   const scores = value.highScores;
+  if (typeof value.reference !== 'boolean' || typeof value.player !== 'string' || value.player.length > 24 ||
+      !isRecord(value.dates) || !isRecord(value.slots)) return false;
+  const { dates, slots } = value;
+  for (const name of [...DIFFICULTIES, 'custom', 'adventure']) if (!isCounter(dates[name]) || dates[name] > 8640000000000000) return false;
+  for (const mode of ['classic', 'custom', 'adventure'] as const) {
+    if (slots[mode] !== undefined && !validCheckpoint(slots[mode], mode)) return false;
+  }
   return value.rulesVersion === 3 && CAMERA_MODES.some(c => c === value.camera) && typeof value.overview === 'boolean' && typeof value.speedUp === 'boolean' && typeof value.adventureCompleted === 'boolean' &&
     (value.camera !== 'first' || value.adventureCompleted) &&
     (value.legacyHighScores === null || (isRecord(value.legacyHighScores) && DIFFICULTIES.every(d => isCounter((value.legacyHighScores as Record<string, unknown>)[d])))) &&
@@ -88,7 +102,11 @@ export function createStorage(getStore: () => KeyValueStore): StoragePort {
           const parsed: unknown = JSON.parse(raw);
           // Earlier Classic v2 records did not yet contain control preferences.
           let value: unknown = isRecord(parsed) ? {
+            reference: true, player: 'Spieler', dates: defaultData().dates,
             ...parsed,
+            slots: isRecord(parsed.slots) ? Object.fromEntries((['classic', 'custom', 'adventure'] as const)
+              .filter(mode => validCheckpoint((parsed.slots as Record<string, unknown>)[mode], mode))
+              .map(mode => [mode, (parsed.slots as Record<string, unknown>)[mode]])) : {},
             controlMode: Object.hasOwn(parsed, 'controlMode') ? parsed.controlMode : 'dpad',
             pointerSensitivity: Object.hasOwn(parsed, 'pointerSensitivity') ? parsed.pointerSensitivity : 3,
             ...Object.fromEntries(['music', 'musicVolume', 'effectsVolume', 'snakeColor', 'snakePattern', 'fullscreen', 'custom', 'adventureLevel', 'modeHighScores', 'camera', 'overview', 'speedUp', 'adventureCompleted', 'rulesVersion', 'legacyHighScores', 'legacyModeHighScores'].map(key =>

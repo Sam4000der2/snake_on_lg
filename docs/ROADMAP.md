@@ -1,6 +1,6 @@
 # Roadmap und Arbeitsstand
 
-Stand: 20.12.2026, 0.4.0. Nur tatsächlich ausgeführte Arbeit abhaken.
+Stand: 20.12.2026, 0.5.0. Nur tatsächlich ausgeführte Arbeit abhaken.
 
 ## Projektbasis und P0
 
@@ -78,16 +78,25 @@ bleiben ausgenommen. Keine vollständige Originalidentität behaupten.
 
 - [x] [Unterschiede zu 0.4.0](SNAKE-III-VS-0.4.0.md) untersuchen und zehn Arenen auszählen.
 - [ ] Grundtempo, Kurvenzeit, Torübergang und Wiederaufnahme am laufenden Original messen.
-- Der Vergleich ändert die TV-Regeln nicht. Eine weitere Angleichung ist eine eigene Entscheidung.
+## P5 – Klassische Spielweise 0.5.0
 
-## Öffentliche Ausgabe 0.4.0
+- [x] Umschaltbare Spielweise mit Referenztempo, Kurvenpuffer und früheren Kollisionszeitpunkten.
+- [x] Zehn eigene Karten mit Rand, variablen Start- und Torpositionen sowie zufälligen Hindernissen.
+- [x] Stufenwahl, Übergänge, Punktebonus und Wiederholung der letzten Stufe.
+- [x] Futterabstand, Sortenfolge, Nachfüllzeiten, Freigaben, Kisten und Brücken überarbeiten.
+- [x] Getrennte Spielstände, lokale Namen, Bestwerte mit Datum, Neues Spiel und Hilfe.
+- [x] Feste Blickrichtung, gedämpfte Verfolgung, Ego-Perspektive und Ereignistöne.
+- [x] Alle 50 Abschnitte mit regulärer Futterplatzierung durch Richtungswechsel abschließen.
+- [ ] Bildrate, Kurven, Ton und Wiederaufnahme am G4 erproben.
+
+## Öffentliche Ausgabe 0.5.0
 
 - [x] MIT, sichtbarer Vibe-Coding-Hinweis, gemeinfreie Musik und Paket-Lizenzhinweise.
 - [x] Release Notes/Installationsanleitung und GitHub-CI für aktuelle Version pflegen.
 - [x] Frisches Releasepaket, drei Prüfsummen und sieben Appdateien gegen dist geprüft.
 - [ ] GitHub-Repository und Pre-release veröffentlichen; bisher API-Zugang blockiert.
 
-Aktuelles [Prüfprotokoll](test-runs/2026-12-20-camera.md),
+Aktuelles [Prüfprotokoll](test-runs/2026-12-20-reference.md),
 [TV-Testplan](TV-TESTPLAN.md), [Veröffentlichungsablauf](RELEASING.md).
 Historischer Gartenstand: [0.2.0](test-runs/2026-12-19-garden.md).
 

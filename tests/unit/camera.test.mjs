@@ -76,7 +76,7 @@ test('0.3 profiles retain records and Custom options while new fields are valida
   const storage = createStorage(() => ({ getItem: () => JSON.stringify(old), setItem() {} }));
   const migrated = storage.load().data;
   assert.equal(migrated.highScores.normal, 85);
-  assert.deepEqual(migrated.custom, { ...data.custom, ...custom });
+  assert.deepEqual(migrated.custom, { ...data.custom, speedUp: null, ...custom });
   for (const patch of [{ goal: 'score', goalValue: -1 }, { goal: 'gate', goalValue: 9 }, { cutOnBite: 1 }, { stunOnWall: null }]) {
     assert.equal(storage.save({ ...migrated, custom: { ...migrated.custom, ...patch } }).ok, false);
   }

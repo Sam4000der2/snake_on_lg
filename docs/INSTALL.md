@@ -1,10 +1,10 @@
-# Snake on LG installieren – 0.4.0
+# Snake on LG installieren – 0.5.0
 
 Zielgerät: LG OLED55G49LS (G4, 2024). Die lokale Browserprüfung ist bestanden;
 Installation und Bediengefühl auf echter LG-Hardware sind noch unbestätigt.
 Diese Version ist deshalb eine Beta zur Geräteabnahme.
 
-1. `de.local.snakeonlg_0.4.0_all.ipk` aus den Release-Assets herunterladen.
+1. `de.local.snakeonlg_0.5.0_all.ipk` aus den Release-Assets herunterladen.
    Ein Quellcode-ZIP ist kein TV-Installationspaket.
 2. Optional die übrigen Assets und `SHA256SUMS` herunterladen und im selben
    Verzeichnis unter Linux mit `sha256sum --check SHA256SUMS` prüfen.
@@ -17,18 +17,27 @@ Diese Version ist deshalb eine Beta zur Geräteabnahme.
 
 ## Modi
 
-**Für die erste Runde** im Menü Abenteuer → Entspannt wählen. Die ersten
-zwei Früchte liegen geradeaus. Gleich nach der zweiten in der Draufsicht nach
+Die neue Spielweise **Klassisch** ist voreingestellt. Unter Einstellungen kannst du
+zur schnelleren **TV-Arcade** wechseln. Dort stehen die drei Modi direkt im Hauptmenü.
+Bei Klassisch öffnet **Neues Spiel** die Auswahl. Mit **Pause → Speichern und zurück**
+bleibt je eine Runde pro Modus erhalten. Über **Fortsetzen** wählst du den Spielstand.
+
+**Für die erste Runde** wähle Abenteuer → Entspannt. Die ersten
+zwei Früchte liegen geradeaus. Gleich nach der zweiten mit Classic-Kamera oder Draufsicht nach
 unten abbiegen, mit Verfolgerkamera nach rechts. Die dritte Frucht schließt die
 Arena sofort ab. Es gibt kein Zeitlimit. Beide Varianten teilen sich Freischaltungen
-und Bestwert. Standard behält das Tor oben rechts und die Uhr.
+und Bestwert. Bei Standard sind zuerst 20 Segmente in 120 Sekunden nötig.
+Das Tor öffnet rechts. Fahre hindurch, um mit Bonus automatisch weiterzuspielen.
+In späteren Arenen wechselt die Torseite. Unter **Level auswählen** kannst du
+bereits freigeschaltete Level bei Arena 1 beginnen.
 
 Unter **Benutzerdefiniert → Kollisionen** kannst du „Eigener Körper“ auf „Kürzen“
 und „Wand & Hindernis“ auf „Betäubung“ stellen. Unter **Rundenziel** durchläuft
 OK die Zielarten und die angebotenen Werte. Wähle Endlos, Früchte, Länge,
 Punkte oder Länge und Tor. Unter **Arena & Futter** findest du die Karte mit
-Vorschau, Wachstum, Power-ups und die Beschleunigung. Die Zufallsrunde startet
-direkt und lässt deine Einstellungen gespeichert.
+Vorschau, Wachstum, Power-ups und die Beschleunigung. Bei Klassisch speichert die Zufallsrunde Karte,
+Futter, Wachstum, Hindernisse und Power-ups. Boost und eigene Ziel- und
+Kollisionsregeln bleiben erhalten. TV-Arcade würfelt nur für die laufende Runde.
 
 
 - **Classic spielen:** eine Frucht, Wachstum und Bestwertjagd. Wände und Körper beenden die Runde.
@@ -61,13 +70,13 @@ im Quellcode-Repository unter docs/GAMEPLAY.md.
   Pausenmenü über dem Feld; dort lässt sich Vollbild ebenfalls umschalten. Im Browser
   wird zusätzlich Browser-Vollbild angefragt. Bei fehlender Unterstützung bleibt die
   große Spielfeldansicht verfügbar. Verlassen des Browser-Vollbilds pausiert die Runde.
-- Kameras: Classic-Draufsicht, 3D-Verfolger, Ego nach Abenteuerabschluss. Draufsicht
+- Kameras: Classic mit fester Blickrichtung, Draufsicht, 3D-Verfolger, Ego nach Abenteuerabschluss. Draufsicht
   lenkt absolut, Verfolger/Ego dreht mit Links/Rechts; Hoch halten beschleunigt.
-  In Draufsicht die aktuelle Richtung halten. Halte-Boost ist abschaltbar.
+  In Draufsicht die aktuelle Richtung halten. Boost bei Klassisch gilt im Abenteuer und optional in Custom.
 - Start/Fortsetzen beginnen mit 3–2–1. Neustart und Verlassen einer laufenden Runde
   brauchen eine Bestätigung. Bestwerte, Fortschritt, Design und Einstellungen werden lokal gespeichert.
 
-Beim Update von 0.3 bleiben Bestwerte und Fortschritt erhalten. Nur für ältere
+Beim Update von 0.3 oder 0.4 bleiben Bestwerte und Fortschritt erhalten. Nur für ältere
 Punktregeln aus 0.2 und früher werden Bestwerte einmalig archiviert und
 neue Tabellen gestartet. Einstellungen und Fortschrittsindex bleiben erhalten.
 

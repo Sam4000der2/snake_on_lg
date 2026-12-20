@@ -8,11 +8,11 @@ ausdrücklich autorisiert; kein weiterer Freigabedialog dafür nötig.
 
 - Projektlizenz: MIT; `LICENSE.txt` und `THIRD_PARTY.txt` liegen auch im IPK.
 - README, Installationsanleitung und Release Notes nennen Vibe Coding mit OpenAI Codex.
-- Version `0.4.0`; [Release Notes](releases/v0.4.0.md), [Installation](INSTALL.md).
+- Version `0.5.0`; [Release Notes](releases/v0.5.0.md), [Installation](INSTALL.md).
 - `npm run release:prepare` erzeugt das aktuelle IPK, `INSTALL.md`,
   `RELEASE_NOTES.md` und `SHA256SUMS` unter dem ignorierten `release/`.
 - [GitHub-Workflow](../.github/workflows/ci.yml) prüft Pull Requests und `main`.
-  Ein Tag `v0.4.0` startet dieselben Checks und publiziert nach Erfolg die vier
+  Ein Tag `v0.5.0` startet dieselben Checks und publiziert nach Erfolg die vier
   Release-Assets. Der Release-Job allein hat Schreibrechte. Das erste Release
   ist wegen der offenen TV-Abnahme ein Pre-release.
 
@@ -33,16 +33,16 @@ Der Workflow wurde hier noch nicht auf GitHub ausgeführt.
    --remote origin --push --description "Modular offline Snake for LG webOS TV, built with OpenAI Codex"`
    veröffentlichen. Diesen Schritt nur ausführen, wenn Name frei und kein Remote vorhanden ist.
 5. Commit auf `main` prüfen; CI erfolgreich abwarten. Annotierten Tag
-   `git tag -a v0.4.0 -m "Snake on LG 0.4.0 Garten Beta"` anlegen und
-   `git push origin v0.4.0` ausführen. Tags nicht verschieben oder erzwingen.
-6. Mit `gh release view v0.4.0` kontrollieren: Pre-release sichtbar, Vibe-Coding-Hinweis,
+   `git tag -a v0.5.0 -m "Snake on LG 0.5.0 Garten Beta"` anlegen und
+   `git push origin v0.5.0` ausführen. Tags nicht verschieben oder erzwingen.
+6. Mit `gh release view v0.5.0` kontrollieren: Pre-release sichtbar, Vibe-Coding-Hinweis,
    installierbares IPK und alle Begleitdateien vorhanden. Assets frisch herunterladen
    und `sha256sum --check SHA256SUMS` prüfen. Erst dann Status auf veröffentlicht setzen.
 
 Falls Actions nicht verfügbar ist, dieselben Checks lokal ausführen,
 `npm run release:prepare` verwenden, Commit/Tag pushen und das Release einmalig
-mit `gh release create v0.4.0 --verify-tag --prerelease --title "Snake on LG v0.4.0 – Garten Beta"
---notes-file release/RELEASE_NOTES.md release/de.local.snakeonlg_0.4.0_all.ipk
+mit `gh release create v0.5.0 --verify-tag --prerelease --title "Snake on LG v0.5.0 – Garten Beta"
+--notes-file release/RELEASE_NOTES.md release/de.local.snakeonlg_0.5.0_all.ipk
 release/INSTALL.md release/RELEASE_NOTES.md release/SHA256SUMS` anlegen.
 Nicht parallel zum automatischen Release laufen lassen.
 

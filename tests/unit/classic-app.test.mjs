@@ -5,7 +5,8 @@ import { defaultData, createStorage } from '../../src/storage/index.ts';
 
 function fixture(overrides = {}) {
   let selected = 'start';
-  let saved = defaultData();
+  // The legacy 180 ms control and score regressions run with the TV-Arcade rules.
+  let saved = { ...defaultData(), camera: 'top', reference: false };
   const calls = { resets: 0, cleared: 0, stops: 0, diagnostics: 0, exits: 0, writes: 0 };
   const ports = {
     view: { update() {}, moveFocus() {}, selectedCommand: () => selected },
@@ -133,7 +134,7 @@ test('diagnostics and exit are explicit menu actions and never discard a running
 test('unavailable storage preserves current-session settings and records across diagnostics', () => {
   const storage = createStorage(() => { throw new Error('Storage disabled'); });
   const { app } = fixture({ storage });
-  app.command('settings'); app.command('difficulty'); app.command('mute'); app.command('home');
+  app.command('settings'); app.command('reference'); app.command('difficulty'); app.command('mute'); app.command('home');
   app.command('start'); advance(app, 3000); advance(app, 130);
   assert.equal(app.snapshot().saved.highScores.fast, 5);
   app.command('home'); app.command('confirmDiscard');

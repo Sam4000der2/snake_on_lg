@@ -1,6 +1,6 @@
 # Architektur
 
-Stand: Version 0.4.0, 20.12.2026. Classic, Abenteuer, Custom und Diagnose verwenden
+Stand: Version 0.5.0, 20.12.2026. Classic, Abenteuer, Custom und Diagnose verwenden
 eine gemeinsame App-Verdrahtung. [Produktziel](../PROJECT.md), [Regeln](GAMEPLAY.md).
 
 ## Module und Verträge
@@ -53,8 +53,8 @@ Classic verliert bei Kollision. Custom steuert Körperkürzung und Wandbetäubun
 getrennt. Standard-Abenteuer hat Rückstoß und Tor, Entspannt zählt Früchte.
 Nur der Kern darf ein Ziel abschließen. Für Custom löst er `goalCompleted` aus,
 für Kampagnenfortschritt ausschließlich `levelCompleted`. Die Sitzung behält die
-Variante bei Neustart und Arenawechsel. Die Zufallsrunde benutzt eine eigene
-Konfiguration im Controller. Speicherprofile aus 0.3 bekommen nur fehlende neue Felder.
+Variante bei Neustart und Arenawechsel. Klassisch speichert die fünf Zufallswerte.
+TV-Arcade hält sie nur in der Runde. Speicherprofile aus 0.3 bekommen nur fehlende neue Felder.
 
 `ui/rules.ts` erzeugt die kompakten Menüseiten und das laufende Ziel.
 `render/orchard.ts` zeichnet Startmotiv und Kartenvorschau. Die Sitzung stellt
@@ -68,8 +68,10 @@ stehen in GAMEPLAY.md. Interne Kernteile: `geometry` für Kollisionen/legale Zü
 Acht-Nachbarn-Zerstörung. Öffentlicher Zugang bleibt `game/index.ts`.
 
 `play` besitzt die Phasen `idle`, `ready`, `playing`, `paused`, `over`. Countdown
-3 Sekunden, erster Zug danach erst nach vollem Intervall. Pro Rasterzug höchstens
-eine gepufferte Kurve. Keine Repeats im Spiel, höchstens zwei gültige Kurven FIFO.
+je nach Runde 2250, 3250 oder 3000 ms. Klassisch merkt sich eine Kurve für
+das Ende des laufenden Feldschritts. TV-Arcade puffert zwei Kurven.
+`play/tempo.ts` bestimmt die Intervalle. `game/contact.ts` liefert die anteilige
+Wegstrecke bis zum Kontakt. Die Perspektivkamera führt Auge und Ziel getrennt nach.
 Bei langen Lücken über 250 ms pausieren und keine Nachholzüge ausführen.
 
 Nur `playing` verbraucht Timerzeit. Pilz/Rückstoß/Wirbel halten Bewegung an,
@@ -116,7 +118,11 @@ wird weiterhin übernommen. Explizit ungültige Werte werden abgewiesen. Bei
 Schreibfehlern hält der geteilte Adapter Werte für die laufende Sitzung vor.
 `rulesVersion: 3` archiviert alte Punktetabellen einmalig in Legacy-Feldern und
 setzt aktive Tabellen zurück; neue Werte dürfen Archive nicht überschreiben.
-Neue Rekorde/Einstellungen speichern, nicht pro Frame; keine laufende Runde speichern.
+Pro Modus ein Spielstand in `slots`. Die Sitzung liefert bei Pause, Hintergrund
+und automatischem Arenawechsel ein `Checkpoint` mit Regeln, Raster und Uhren.
+`play/checkpoint.ts` prüft die Struktur und die zum Modus passende Arena.
+`storage` filtert defekte Plätze separat. Fortsetzen setzt den Countdown neu auf.
+`ui/progress.ts` enthält Levelauswahl, Fortsetzen, Namen und Bestwerte mit Datum.
 
 `GameAudioPort` erweitert den Diagnose-Audioport um `begin(options)`, `cue` und optional `locate`.
 Positionshinweise alle 1500 ms zum nächsten Objekt mit Distanzdämpfung und

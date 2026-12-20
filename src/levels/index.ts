@@ -1,7 +1,8 @@
+import { generateLayout, arrange, classicConfig, classicOptions } from './classic.ts';
 import type { Breakable, Cell, GameConfig, GameOptions, Goal, RandomSource } from '../game/index.ts';
 
-export interface Arena { readonly name: string; readonly config: GameConfig; readonly obstacles: readonly Cell[]; readonly breakables: readonly Breakable[]; readonly exit: Cell; readonly targetLength: number; readonly seconds: number; readonly specialLength: number }
-export interface Level extends Arena { readonly tier: number; readonly arena: number }
+import type { Arena, Level, CustomSettings } from './types.ts';
+export type { Arena, Level, CustomSettings } from './types.ts';
 const dimensions = [[22, 13], [20, 22], [20, 22], [20, 20], [20, 20], [23, 21], [23, 21], [25, 20], [24, 20], [26, 20]] as const;
 const targets = [20, 22, 24, 26, 28, 30, 34, 38, 40, 40];
 const times = [120, 150, 180, 210, 210, 240, 270, 270, 300, 300];
@@ -36,13 +37,6 @@ export const GOAL_VALUES: Record<Goal, readonly number[]> = {
 export const GOAL_NAMES: Record<Goal, string> = {
   endless: 'Endlos', fruit: 'Früchte', length: 'Länge', score: 'Punkte', gate: 'Länge und Tor',
 };
-export interface CustomSettings {
-  readonly speedUp: boolean | null;
-  readonly cutOnBite: boolean;
-  readonly stunOnWall: boolean;
-  readonly goal: Goal;
-  readonly goalValue: number;
-  readonly layout: number; readonly fruits: number; readonly growth: 'classic' | 'random'; readonly obstacles: boolean; readonly items: boolean; readonly wrap: boolean; readonly seconds: number }
 export const defaultCustom = (): CustomSettings => ({ speedUp: null, cutOnBite: false, stunOnWall: false, goal: 'endless', goalValue: 0, layout: 1, fruits: 3, growth: 'classic', obstacles: true, items: true, wrap: false, seconds: 0 });
 export function validCustom(value: unknown): value is CustomSettings {
   if (!value || typeof value !== 'object') return false;
@@ -91,4 +85,15 @@ export function validateLevels(_config?: GameConfig): void {
     }
     if (seen.size !== columns * rows - blocked.size || !seen.has(arena.exit.x + ':' + arena.exit.y)) throw new Error('Unreachable arena: ' + arena.name);
   }
+}
+
+export { classicConfig, classicOptions };
+export const CLASSIC_LAYOUTS = ARENAS.map(generateLayout);
+export function referenceCustom(): CustomSettings {
+  return { ...defaultCustom(), layout: 0, obstacles: false, items: false, fruits: 1, speedUp: false };
+}
+export function referenceRules(index: number, random: RandomSource, custom?: CustomSettings): GameOptions {
+  const layout = CLASSIC_LAYOUTS[index % 10]!;
+  const rules = custom ? rulesForCustom(custom) : rulesForLevel(index);
+  return { ...rules, ...arrange(layout, index % 10, random, custom) };
 }

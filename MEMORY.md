@@ -1,6 +1,30 @@
 # Übergabe
 
-Stand 20.12.2026 · 0.4.0 auf Basis von `60d1a27`
+Stand 20.12.2026 · 0.5.0 auf Basis von `7ecfa50`
+
+- Der [Ausgangsvergleich](docs/SNAKE-III-VS-0.4.0.md) beschreibt den alten
+  Stand. Die aktuellen [Regeln](docs/GAMEPLAY.md) dokumentieren Klassisch,
+  TV-Arcade, Unterschiede zur statischen Referenz und zusätzliche TV-Optionen.
+- Neue Profile starten mit fester Classic-Kamera. Auch beim Update ist
+  Klassisch aktiv, alte Kamera und vorhandene Einstellungen bleiben erhalten.
+  `levels/classic.ts` erzeugt eigene Wege. `game/contact.ts` und `play/tempo.ts`
+  trennen Trefferzeitpunkte und Tempo. Normal hat nominell 500 ms pro Feld.
+- Neues Spiel → Abenteuer → Standard erfordert zunächst Länge 20 und das Tor
+  rechts. Wechsel mit Bonus und automatischer Sicherung. Entspannt bleibt
+  ohne Zeitdruck. Die freigegebenen Stufen sind bei Arena 1 auswählbar.
+- `play/checkpoint.ts` prüft jeweils einen Stand pro Modus in `slots` im
+  bisherigen v2-Profil. Pause speichert automatisch. Laden stellt ganze
+  Feldpositionen und Restzeiten wieder her. Steuerung, Kamera und Ton folgen
+  den globalen Einstellungen. Bestwerte und Fortschritt sind gemeinsam.
+- [Prüfprotokoll](docs/test-runs/2026-12-20-reference.md) mit Durchläufen
+  aller 50 Standardabschnitte. Aktuelles Paket unter
+  `release/de.local.snakeonlg_0.5.0_all.ipk`.
+- Nächste Schritte sind [G4-Abnahme](docs/TV-TESTPLAN.md) und die beauftragte
+  [GitHub-Veröffentlichung](docs/RELEASING.md). `gh api user` erreicht die API
+  weiterhin nicht. Kein Remote und kein veröffentlichtes Release.
+  Die bereitgestellten Originaldateien bleiben außerhalb des Repositorys.
+
+## Historischer Stand 0.4.0
 
 - Nach dem Implementierungscommit `f27a594` folgte der [Vergleich 0.4.0](docs/SNAKE-III-VS-0.4.0.md).
   Die ältere Matrix betrifft 0.2.0. Wichtig sind nominell 500 ms pro Feld im Original

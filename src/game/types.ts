@@ -10,6 +10,8 @@ export interface Breakable { readonly position: Cell; readonly kind: 'stone' | '
 export interface PlacedItem { readonly kind: ItemKind; readonly position: Cell }
 export type Goal = 'endless' | 'fruit' | 'length' | 'score' | 'gate';
 export interface GameOptions {
+  readonly reference?: boolean;
+  readonly start?: Cell;
   readonly startingFood?: readonly Cell[];
   readonly cutOnBite?: boolean;
   readonly stunOnWall?: boolean;
@@ -27,6 +29,7 @@ export interface GameOptions {
   readonly targetLength?: number;
 }
 export interface GameRules {
+  readonly reference: boolean;
   readonly cutOnBite: boolean;
   readonly stunOnWall: boolean;
   readonly goal: Goal;
@@ -58,6 +61,8 @@ export interface GameState {
   readonly serum: boolean;
   readonly arrow: boolean;
   readonly gateOpen: boolean;
+  readonly fruitKinds: readonly number[];
+  readonly lastFruit: number;
   readonly fruitEaten: number;
   readonly growthSteps: number;
   readonly score: number;
@@ -65,6 +70,7 @@ export interface GameState {
   readonly collision: Collision | null;
 }
 export type GameEvent =
+  | { readonly type: 'spawn' | 'gateOpened' }
   | { readonly type: 'foodEaten'; readonly score: number }
   | { readonly type: 'gameOver'; readonly reason: Collision }
   | { readonly type: 'goalCompleted' }

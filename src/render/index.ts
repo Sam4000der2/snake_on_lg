@@ -1,5 +1,7 @@
 import { paintMenu } from './orchard.ts';
-import { boardLayout } from '../camera/index.ts';
+import { boardLayout, createCamera, createTracker, screenTarget } from '../camera/index.ts';
+import type { Cell, GameState } from '../game/index.ts';
+import type { CameraMode } from '../settings/index.ts';
 import { paintPerspective } from './scene.ts';
 import { paintOverview } from './overview.ts';
 import { PROBE_COLUMNS, PROBE_ROWS } from '../probe/index.ts';
@@ -11,11 +13,24 @@ import { paintSnake } from './snake.ts';
 import { paintFruit } from './fruit.ts';
 import { paintGate, paintItem, paintMushroom, paintWalls } from './objects.ts';
 
+export function createGameCamera(state: ClassicSnapshot, width: number, height: number,
+  tracker: ReturnType<typeof createTracker>, elapsedMs: number) {
+  const { round, saved } = state;
+  const playing = round.phase === 'playing';
+  const speed = round.reference ? 500 / round.stepMs : round.boosting ? 2 : 1;
+  // Follow chooses its destination at the field boundary. Entering the canvas must not shift the body.
+  const predictive = round.game.rules.reference && playing && !round.game.stunMs && saved.controlMode !== 'follow';
+  return createCamera(round.game, saved.camera, width, height, round.previous,
+    round.progress, tracker, playing ? elapsedMs : 0, speed, predictive);
+}
+
 export function createRenderer(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D ist auf diesem Gerät nicht verfügbar.');
   const background = canvas.ownerDocument.createElement('canvas');
   background.width = canvas.width; background.height = canvas.height;
+  const tracker = createTracker();
+  let activeCamera: ReturnType<typeof createCamera> | null = null;
   let backgroundKey = '';
   let animation = 0, lastScore = 0, celebration = 1000;
   const board = (columns: number, rows: number) => {
@@ -39,6 +54,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     ctx.fillText(subtitle, canvas.width / 2, canvas.height / 2 + 38);
   };
   return {
+    target(game: GameState, mode: CameraMode, point: Cell) {
+      if (mode !== 'top' && activeCamera) return activeCamera.target(point);
+      return screenTarget(game, mode, point, canvas.width, canvas.height);
+    },
     draw(state: ProbeState, running: boolean): void {
       const layout = board(PROBE_COLUMNS, PROBE_ROWS), size = layout.size;
       ctx.save(); ctx.translate(layout.x, layout.y);
@@ -51,10 +70,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const moving = phase === 'playing' || phase === 'ready' || phase === 'idle';
       if (moving && Number.isFinite(elapsedMs)) { animation += Math.max(0, Math.min(250, elapsedMs)); celebration += Math.max(0, elapsedMs); }
       if (!['game', 'discard'].includes(state.route)) {
+        tracker.reset(); activeCamera = null;
         paintMenu(ctx, state, animation);
         return;
       }
-      if (state.saved.camera !== 'top') paintPerspective(ctx, canvas.width, canvas.height, state, animation);
+      if (state.saved.camera !== 'top') {
+        if (phase === 'ready') tracker.reset();
+        activeCamera = createGameCamera(state, canvas.width, canvas.height, tracker, elapsedMs);
+        paintPerspective(ctx, canvas.width, canvas.height, state, animation, activeCamera);
+      }
       else {
         const layout = board(game.config.columns, game.config.rows), size = layout.size;
         ctx.save(); ctx.translate(layout.x, layout.y);
@@ -68,7 +92,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         paintSnake(ctx, game.snake, game.direction, size, state.saved.snakeColor, state.saved.snakePattern, animation);
         [game.food, ...game.extraFood].forEach((cell, index) => { if (cell) {
           if (game.mushrooms.some(c => c.x === cell.x && c.y === cell.y)) paintMushroom(ctx, cell, size);
-          else paintFruit(ctx, cell, size, index % 3, animation);
+          else paintFruit(ctx, cell, size, game.fruitKinds[index] ?? index % 3, animation);
         } });
         game.items.forEach(item => paintItem(ctx, item.position, item.kind, size, animation));
         for (const cell of game.snake.filter(c => c.raised)) { ctx.strokeStyle = '#f9edab'; ctx.lineWidth = 3; ctx.strokeRect(cell.x * size, cell.y * size, size, size); }
@@ -90,7 +114,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (state.saved.fullscreen && (state.route === 'discard' || phase === 'paused' || phase === 'over')) {
         ctx.fillStyle = '#334d3655'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       } else if (state.route === 'discard') overlay('Runde angehalten', 'Bestätige deine Auswahl im Menü.');
-      else if (phase === 'ready') overlay(String(countdown), CONTROL_NAMES[state.saved.controlMode] + ' · Gleich geht es los.');
+      else if (phase === 'ready') overlay(String(countdown), state.message.startsWith('Torbonus') ? state.message.split(' · Level')[0]! : CONTROL_NAMES[state.saved.controlMode] + ' · Gleich geht es los.');
       else if (phase === 'paused') overlay('Verschnaufpause', 'OK oder Zurück zum Fortsetzen');
       else if (phase === 'over') overlay(game.status === 'won' ? 'Geschafft!' : 'Eine Runde geht noch!', game.score + ' Punkte · Dein Garten wartet.');
     },

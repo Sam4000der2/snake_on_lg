@@ -20,6 +20,19 @@ export function reachableCells(state: GameState, includeExit = false): Cell[] {
 export function freeCell(state: GameState, random: RandomSource): Cell | null {
   const occupied = new Set([...state.snake, ...(state.food ? [state.food] : []), ...state.extraFood, ...state.items.map(i => i.position)].map(key));
   const free = reachableCells(state).filter(c => !occupied.has(key(c))).sort((a, b) => a.y - b.y || a.x - b.x);
+  if (state.rules.reference && free.length) {
+    const head = state.snake[0]!;
+    const open = new Set(free.map(key));
+    const distant = free.filter(c => {
+      if (Math.abs(head.x - c.x) < 3 || Math.abs(head.y - c.y) < 3) return false;
+      for (let x = c.x - 1; x <= c.x + 1; x++) for (let y = c.y - 1; y <= c.y + 1; y++) {
+        if (!open.has(key({ x, y }))) return false;
+      }
+      return true;
+    });
+    if (distant.length) return distant[sample(random, distant.length)]!;
+    // Keep dense arenas playable, even when no empty 3×3 square remains.
+  }
   return free.length ? free[sample(random, free.length)]! : null;
 }
 export function refillFood(state: GameState, random: RandomSource, allowMushroom = true): GameState {
@@ -27,6 +40,7 @@ export function refillFood(state: GameState, random: RandomSource, allowMushroom
   const position = freeCell(state, random);
   if (!position) return state;
   const mushroom = allowMushroom && state.rules.mode !== 'classic' && state.mushrooms.length < 2 && sample(random, 12) === 7;
-  return { ...state, food: state.food ?? position, extraFood: state.food ? [...state.extraFood, position] : state.extraFood,
+  const kind = state.rules.reference ? (state.lastFruit + 1 + sample(random, state.lastFruit < 0 ? 3 : 2)) % 3 : state.fruitKinds.length % 3;
+  return { ...state, lastFruit: kind, fruitKinds: [...state.fruitKinds, kind], food: state.food ?? position, extraFood: state.food ? [...state.extraFood, position] : state.extraFood,
     mushrooms: mushroom ? [...state.mushrooms, position] : state.mushrooms };
 }

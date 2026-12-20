@@ -4,7 +4,7 @@ Ein modulares Snake-Spiel für den **LG OLED55G49LS (G4, Modelljahr 2024)**.
 Offline als `.ipk` über den webOS Dev Manager installieren und mit der
 Fernbedienung spielen. Farbiger Gartenstil, angelehnt an Nokia Snake III.
 
-**Version 0.4.0:** Classic, Abenteuer mit fünf Level-Stufen × zehn eigenen Arenen
+**Version 0.5.0:** Classic, Abenteuer mit fünf Level-Stufen × zehn eigenen Arenen
 und Benutzerdefiniert; Snake-III-Regeln, sechs Specials, Verfolger-/Ego-Kamera,
 drei Steuerungen, anpassbare Schlange, Musik, Positionshinweise und Vollbild.
 Lokale Verifikation vorhanden; die echte LG-Geräteabnahme steht aus.
@@ -17,23 +17,32 @@ eigene Grafik unter [MIT-Lizenz](LICENSE).
 
 Die öffentliche GitHub-Veröffentlichung samt Release ist beauftragt. Sie bleibt
 bis zu einem erreichbaren GitHub-API-Zugang offen.
-[Release Notes](docs/releases/v0.4.0.md), [Installation](docs/INSTALL.md),
+[Release Notes](docs/releases/v0.5.0.md), [Installation](docs/INSTALL.md),
 [Veröffentlichungsablauf](docs/RELEASING.md).
 
 ## Spielen
 
-**Für die erste Runde** im Menü Abenteuer → Entspannt wählen. Die ersten
-zwei Früchte liegen geradeaus. Gleich nach der zweiten in der Draufsicht nach
+Die neue Spielweise **Klassisch** ist voreingestellt. Unter Einstellungen kannst du
+zur schnelleren **TV-Arcade** wechseln. Dort stehen die drei Modi direkt im Hauptmenü.
+Bei Klassisch öffnet **Neues Spiel** die Auswahl. Mit **Pause → Speichern und zurück**
+bleibt je eine Runde pro Modus erhalten. Über **Fortsetzen** wählst du den Spielstand.
+
+**Für die erste Runde** wähle Abenteuer → Entspannt. Die ersten
+zwei Früchte liegen geradeaus. Gleich nach der zweiten mit Classic-Kamera oder Draufsicht nach
 unten abbiegen, mit Verfolgerkamera nach rechts. Die dritte Frucht schließt die
 Arena sofort ab. Es gibt kein Zeitlimit. Beide Varianten teilen sich Freischaltungen
-und Bestwert. Standard behält das Tor oben rechts und die Uhr.
+und Bestwert. Bei Standard sind zuerst 20 Segmente in 120 Sekunden nötig.
+Das Tor öffnet rechts. Fahre hindurch, um mit Bonus automatisch weiterzuspielen.
+In späteren Arenen wechselt die Torseite. Unter **Level auswählen** kannst du
+bereits freigeschaltete Level bei Arena 1 beginnen.
 
 Unter **Benutzerdefiniert → Kollisionen** kannst du „Eigener Körper“ auf „Kürzen“
 und „Wand & Hindernis“ auf „Betäubung“ stellen. Unter **Rundenziel** durchläuft
 OK die Zielarten und die angebotenen Werte. Wähle Endlos, Früchte, Länge,
 Punkte oder Länge und Tor. Unter **Arena & Futter** findest du die Karte mit
-Vorschau, Wachstum, Power-ups und die Beschleunigung. Die Zufallsrunde startet
-direkt und lässt deine Einstellungen gespeichert.
+Vorschau, Wachstum, Power-ups und die Beschleunigung. Bei Klassisch speichert die Zufallsrunde Karte,
+Futter, Wachstum, Hindernisse und Power-ups. Boost und eigene Ziel- und
+Kollisionsregeln bleiben erhalten. TV-Arcade würfelt nur für die laufende Runde.
 
 
 | Modus | Aufgabe |
@@ -54,16 +63,16 @@ Der letzte Modus steuert bei jedem Zug zur Cursorposition und beachtet die
 erlaubten Nachbarzellen. Die Schlange fährt nach Ankunft weiter; lokale Lenkung
 garantiert keinen vollständigen sicheren Weg. Zeiger-Modi brauchen den sichtbaren
 Cursor innerhalb des Spielfelds. Empfindlichkeit 1–5 gilt für relative Zeigerbewegung.
-Menüs bleiben in allen Modi mit dem Steuerkreuz bedienbar. Draufsicht lenkt
+Menüs bleiben in allen Modi mit dem Steuerkreuz bedienbar. Classic und Draufsicht lenken
 absolut; Verfolger/Ego dreht mit Links/Rechts und beschleunigt beim Halten von
-Hoch. In der Draufsicht die aktuelle Richtung halten. Beschleunigen ist abschaltbar.
+Hoch. In der Draufsicht die aktuelle Richtung halten. Bei Klassisch hat Classic keinen Boost, Abenteuer immer und Custom nach Wahl.
 
 **OK** bestätigt oder pausiert, **Zurück** navigiert beziehungsweise öffnet die
 Pause. Start/Fortsetzen beginnen mit 3–2–1. Neustart und Verlassen einer laufenden
 Runde benötigen eine Bestätigung. Nach Home oder Fokusverlust bleibt die Runde
 pausiert. Im Browser: Pfeile, Enter und Escape.
 
-Einstellungen → **Bild und Ton**: Draufsicht, Verfolgerkamera, Übersichtskarte,
+Einstellungen → **Bild und Ton**: Classic mit fester Blickrichtung, Draufsicht, Verfolgerkamera, Übersichtskarte,
 Ego-Kamera nach Abenteuerabschluss, drei Farben und drei Muster, Vollbild,
 Musikschalter sowie getrennte Musik-/Effektlautstärken. „Ton“ ist der gemeinsame
 Hauptschalter. Musik ist eine eigene synthetische Wiedergabe der gemeinfreien
@@ -102,7 +111,7 @@ Vollbild, Offline-Datei-URL und Screenshots unter dem ignorierten `test-results/
 Browserpfad bei Bedarf über `BROWSER_EXECUTABLE` setzen; sonst vorhandenes
 Chrome/Chromium oder einen installierten Playwright-Browser nutzen.
 
-`release:prepare` erzeugt `release/de.local.snakeonlg_0.4.0_all.ipk`,
+`release:prepare` erzeugt `release/de.local.snakeonlg_0.5.0_all.ipk`,
 `INSTALL.md`, `RELEASE_NOTES.md` und `SHA256SUMS`. `npm run package` erzeugt nur
 das IPK. `.npmrc` deaktiviert Dependency-Lifecycle-Skripte; der echte Build prüft
 esbuild. Keine globale Installation oder Runtime-Abhängigkeit erforderlich.
@@ -123,7 +132,7 @@ belegt keine TV-Framerate oder echte Magic-Remote-Latenz.
 | [Roadmap](docs/ROADMAP.md) | Arbeitsstand und Geräteabnahme |
 | [Architektur](docs/ARCHITECTURE.md) | Module, Verträge und Build |
 | [Spielregeln](docs/GAMEPLAY.md) | Modi, Level, Items und belegte Snake-III-Orientierung |
-| [Aktueller Vergleich mit Snake III](docs/SNAKE-III-VS-0.4.0.md) | Unterschiede zu 0.4.0 bei Takt, Arenen, Regeln, Menüs und Spielständen |
+| [Ausgangsvergleich mit Snake III](docs/SNAKE-III-VS-0.4.0.md) | Unterschiede zu 0.4.0 bei Takt, Arenen, Regeln, Menüs und Spielständen |
 | [Historischer Snake-III-Vergleich](docs/SNAKE-III-3.07.2.md) | JAR-/Dekompilatbefunde, Vergleich mit 0.2.0 und offene Detailregeln |
 | [Musik](docs/MUSIC.md) | Gemeinfreies Werk, Bearbeitung und Audioverhalten |
 | [TV-Testplan](docs/TV-TESTPLAN.md) | Offene Hardware-Pflichtfälle |
@@ -135,9 +144,8 @@ und Plattformzugriff liegen in eigenen Modulen. Ein geteilter Kern bedient alle
 drei Modi; automatisch geprüfte Importkanten erhalten die Modularität.
 Die bisherige „TV-Diagnose“ bleibt mit Testton, Geräteinfo, Speicher und
 Tasteneventanzeige erreichbar. Speicherformat v2 ergänzt alte Profile um Defaults
-und übernimmt ursprüngliche Diagnose-v1-Werte. Ältere Bestwerte werden wegen
-der geänderten Punktregeln einmalig archiviert; neue Rekordtabellen beginnen bei 0.
+und übernimmt ursprüngliche Diagnose-v1-Werte. Die Bestwerte aus 0.3 und 0.4 bleiben erhalten. Bestwerte aus 0.2 und früher werden einmalig archiviert.
 
 Nächste Schritte: echte Geräteabnahme und öffentliche Veröffentlichung bei
 verfügbarem GitHub-Zugang. Das aktuelle lokale Ergebnis steht im
-[Prüfprotokoll 0.4.0](docs/test-runs/2026-12-20-camera.md).
+[Prüfprotokoll 0.5.0](docs/test-runs/2026-12-20-reference.md).

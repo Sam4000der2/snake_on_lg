@@ -1,3 +1,4 @@
+import { destination } from '../game/index.ts';
 import type { Cell, GameState } from '../game/index.ts';
 import type { CameraMode } from '../settings/index.ts';
 export function boardLayout(columns: number, rows: number, width: number, height: number) {
@@ -6,24 +7,58 @@ export function boardLayout(columns: number, rows: number, width: number, height
 }
 const heading = { right: 0, down: 1, left: 2, up: 3 };
 const focal = 0.5 / Math.tan(Math.PI / 6);
+// The eye and the aim settle independently. Reset after a teleport or a change of view.
+interface Pose { eye: Cell; aim: Cell }
+export function createTracker() {
+  let pose: Pose | undefined;
+  let last: Cell | undefined;
+  let view: CameraMode | undefined;
+  const blend = (a: Cell, b: Cell, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  return {
+    reset() { pose = undefined; },
+    update(mode: CameraMode, head: Cell, wanted: Pose, elapsed: number, speed: number) {
+      if (!pose || !last || mode !== view || Math.hypot(last.x - head.x, last.y - head.y) > 2) pose = wanted;
+      else {
+        const eye = blend(pose.eye, wanted.eye, 1 - Math.exp(-elapsed / (mode === 'fixed' ? 85 : 65)));
+        const aim = blend(pose.aim, wanted.aim, 1 - Math.exp(-elapsed / (35 + 8 / speed)));
+        pose = { eye, aim };
+      }
+      last = head; view = mode;
+      return pose;
+    },
+  };
+}
 export function createCamera(state: GameState, mode: CameraMode, width: number, height: number,
-  previous: GameState | null = null, progress = 1) {
+  previous: GameState | null = null, progress = 1, tracker?: ReturnType<typeof createTracker>, elapsed = 0, speed = 1, continuous = false) {
   const t = Math.min(1, Math.max(0, progress));
   const eased = t * t * (3 - 2 * t);
   const from = heading[previous?.direction ?? state.direction];
   const turn = (heading[state.direction] - from + 6) % 4 - 2;
-  const angle = (from + turn * eased) * Math.PI / 2;
-  const forward = { x: Math.cos(angle), y: Math.sin(angle) };
-  const segment = (index: number) => {
-    const end = state.snake[index]!, start = previous?.snake[index];
-    if (!start || Math.abs(end.x - start.x) + Math.abs(end.y - start.y) > 1) return end;
+  const angle = mode === 'fixed' ? -Math.PI / 2 : (from + turn * eased) * Math.PI / 2;
+  let forward = { x: Math.cos(angle), y: Math.sin(angle) };
+  const segment = (index: number): GameState['snake'][number] => {
+    const start = continuous ? state.snake[index] : previous?.snake[index];
+    const end = continuous ? (index ? state.snake[index - 1]! : destination(state, state.direction)) : state.snake[index]!;
+    if (!start || Math.abs(end.x - start.x) + Math.abs(end.y - start.y) > 1) return continuous && start ? start : end;
     return { ...end, x: start.x + t * (end.x - start.x), y: start.y + t * (end.y - start.y) };
   };
-  const head = segment(0), right = { x: -forward.y, y: forward.x };
-  const first = mode === 'first', pitch = first ? 0.26 : 55 * Math.PI / 180;
+  const head = segment(0), first = mode === 'first';
+  let pitch = (first ? 2 : 55) * Math.PI / 180;
+  const look = mode === 'fixed' ? 0 : 1.25;
+  const back = first ? 0.2 : 5.5 * Math.cos(pitch) - look, elevation = first ? 0.8 : 5.5 * Math.sin(pitch);
+  let eye = { x: head.x + 0.5 - forward.x * back, y: head.y + 0.5 - forward.y * back };
+  if (tracker && !first) {
+    const aim = { x: head.x + 0.5 + forward.x * look, y: head.y + 0.5 + forward.y * look };
+    const pose = tracker.update(mode, head, { eye, aim }, elapsed, speed);
+    eye = pose.eye;
+    const dx = pose.aim.x - eye.x, dy = pose.aim.y - eye.y, distance = Math.hypot(dx, dy);
+    if (distance > 0.001) {
+      forward = { x: dx / distance, y: dy / distance };
+      pitch = Math.atan2(elevation, distance);
+    }
+  }
+  const right = { x: -forward.y, y: forward.x };
   const sin = Math.sin(pitch), cos = Math.cos(pitch);
-  const back = first ? 0.2 : 5.5 * cos - 1.25, elevation = first ? 0.92 : 5.5 * sin;
-  const eye = { x: head.x + 0.5 - forward.x * back, y: head.y + 0.5 - forward.y * back };
   return {
     segment,
     project(cell: Cell, z = 0) {

@@ -3,7 +3,7 @@ export { MUSIC_TITLE, MUSIC_SAMPLE_RATE, synthesizeMusic } from './music.ts';
 
 export interface AudioPort { beep(): Promise<string>; stop(): void }
 export interface GameAudioOptions { readonly music: boolean; readonly musicVolume: number; readonly effectsVolume: number }
-export type SoundCue = 'countdown' | 'start' | 'eat' | 'lose' | 'win';
+export type SoundCue = 'countdown' | 'start' | 'eat' | 'lose' | 'win' | 'gate' | 'crush' | 'spawn';
 export interface AudioLocation { readonly pan: number; readonly distance: number; readonly special: boolean }
 export interface GameAudioPort extends AudioPort {
   locate?(location: AudioLocation): void;
@@ -101,7 +101,7 @@ export function createAudio(createContext: () => AudioContext): GameAudioPort {
         try { musicSource.stop(); } catch { /* Already ended. */ }
         musicSource = undefined;
       }
-      const notes = { countdown: [440], start: [523, 659, 784], eat: [784, 1047], lose: [330, 247, 165], win: [523, 659, 784, 1047] }[sound];
+      const notes = { gate: [523, 784, 1047], crush: [196, 123], spawn: [880], countdown: [440], start: [523, 659, 784], eat: [784, 1047], lose: [330, 247, 165], win: [523, 659, 784, 1047] }[sound];
       notes.forEach((frequency, index) => tone(frequency, context!.currentTime + index * 0.075, sound === 'lose' ? 0.18 : 0.09, effectsVolume * 0.12));
     },
   };

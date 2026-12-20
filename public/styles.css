@@ -121,3 +121,8 @@ button:hover { border-color: #d8edae; }
 [data-mode="classic"][data-expanded="true"][data-phase="playing"] .control-panel,
 [data-mode="classic"][data-expanded="true"][data-phase="ready"] .control-panel { visibility: hidden; }
 [data-mode="classic"][data-expanded="true"] .control-panel h2 { font-size: 35px; }
+
+[data-mode="classic"][data-route="home"] button,
+[data-mode="classic"][data-route="settings"] button { min-height: 64px; padding: 9px 22px; }
+[data-mode="classic"][data-route="profile"] #panel-description { overflow-wrap: anywhere; }
+[data-mode="classic"][data-route="records"] #panel-detail { font-size: 27px; }

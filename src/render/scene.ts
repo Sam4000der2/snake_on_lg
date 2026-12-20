@@ -1,11 +1,11 @@
-import { createCamera } from '../camera/index.ts';
+import type { createCamera } from '../camera/index.ts';
 import type { ClassicSnapshot } from '../app/index.ts';
 import { landscape } from './orchard.ts';
 import { palettes } from './snake.ts';
 import { paintFruit } from './fruit.ts';
 import { paintGate, paintItem, paintMushroom } from './objects.ts';
-export function paintPerspective(ctx: CanvasRenderingContext2D, width: number, height: number, state: ClassicSnapshot, animation: number): void {
-  const game = state.round.game, camera = createCamera(game, state.saved.camera, width, height, state.round.previous, state.round.progress);
+export function paintPerspective(ctx: CanvasRenderingContext2D, width: number, height: number, state: ClassicSnapshot, animation: number, camera: ReturnType<typeof createCamera>): void {
+  const game = state.round.game;
   ctx.save();
   ctx.translate(0, -height * 0.21); landscape(ctx, width, height * 1.21);
   ctx.restore();
@@ -99,7 +99,7 @@ export function paintPerspective(ctx: CanvasRenderingContext2D, width: number, h
     const p = camera.project(cell, 0.3); if (!p) return;
     nodes.push({ depth: p.depth, draw() { const size = Math.min(height, p.scale); ctx.save(); ctx.translate(p.x - size / 2, p.y - size / 2); draw(size); ctx.restore(); } });
   };
-  [game.food, ...game.extraFood].forEach((cell, i) => { if (cell) sprite(cell, size => game.mushrooms.some(c => c.x === cell.x && c.y === cell.y) ? paintMushroom(ctx, { x: 0, y: 0 }, size) : paintFruit(ctx, { x: 0, y: 0 }, size, i % 3, animation)); });
+  [game.food, ...game.extraFood].forEach((cell, i) => { if (cell) sprite(cell, size => game.mushrooms.some(c => c.x === cell.x && c.y === cell.y) ? paintMushroom(ctx, { x: 0, y: 0 }, size) : paintFruit(ctx, { x: 0, y: 0 }, size, game.fruitKinds[i] ?? i % 3, animation)); });
   game.items.forEach(item => sprite(item.position, size => paintItem(ctx, { x: 0, y: 0 }, item.kind, size, animation)));
   if (game.rules.exit) sprite(game.rules.exit, size => paintGate(ctx, game, size, animation, { x: 0, y: 0 }));
   nodes.sort((a, b) => b.depth - a.depth).forEach(n => n.draw());

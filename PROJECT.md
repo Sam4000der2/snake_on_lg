@@ -1,6 +1,6 @@
 # Projekt: Snake on LG
 
-Stand: 20.12.2026, Version **0.4.0**. Lokal implementiert, echte Geräteabnahme offen.
+Stand: 20.12.2026, Version **0.5.0**. Lokal implementiert, echte Geräteabnahme offen.
 
 ## Auftrag und Zielgerät
 
@@ -36,18 +36,27 @@ ursprünglichen Chat. Projektplan, AGENTS und MEMORY sind deshalb Teil des Produ
 
 ## Spielkonzept und Regeln
 
-**Für die erste Runde** im Menü Abenteuer → Entspannt wählen. Die ersten
-zwei Früchte liegen geradeaus. Gleich nach der zweiten in der Draufsicht nach
+Die neue Spielweise **Klassisch** ist voreingestellt. Unter Einstellungen kannst du
+zur schnelleren **TV-Arcade** wechseln. Dort stehen die drei Modi direkt im Hauptmenü.
+Bei Klassisch öffnet **Neues Spiel** die Auswahl. Mit **Pause → Speichern und zurück**
+bleibt je eine Runde pro Modus erhalten. Über **Fortsetzen** wählst du den Spielstand.
+
+**Für die erste Runde** wähle Abenteuer → Entspannt. Die ersten
+zwei Früchte liegen geradeaus. Gleich nach der zweiten mit Classic-Kamera oder Draufsicht nach
 unten abbiegen, mit Verfolgerkamera nach rechts. Die dritte Frucht schließt die
 Arena sofort ab. Es gibt kein Zeitlimit. Beide Varianten teilen sich Freischaltungen
-und Bestwert. Standard behält das Tor oben rechts und die Uhr.
+und Bestwert. Bei Standard sind zuerst 20 Segmente in 120 Sekunden nötig.
+Das Tor öffnet rechts. Fahre hindurch, um mit Bonus automatisch weiterzuspielen.
+In späteren Arenen wechselt die Torseite. Unter **Level auswählen** kannst du
+bereits freigeschaltete Level bei Arena 1 beginnen.
 
 Unter **Benutzerdefiniert → Kollisionen** kannst du „Eigener Körper“ auf „Kürzen“
 und „Wand & Hindernis“ auf „Betäubung“ stellen. Unter **Rundenziel** durchläuft
 OK die Zielarten und die angebotenen Werte. Wähle Endlos, Früchte, Länge,
 Punkte oder Länge und Tor. Unter **Arena & Futter** findest du die Karte mit
-Vorschau, Wachstum, Power-ups und die Beschleunigung. Die Zufallsrunde startet
-direkt und lässt deine Einstellungen gespeichert.
+Vorschau, Wachstum, Power-ups und die Beschleunigung. Bei Klassisch speichert die Zufallsrunde Karte,
+Futter, Wachstum, Hindernisse und Power-ups. Boost und eigene Ziel- und
+Kollisionsregeln bleiben erhalten. TV-Arcade würfelt nur für die laufende Runde.
 
 
 Verbindliche Beschreibung: [Spielregeln](docs/GAMEPLAY.md). Der
@@ -56,7 +65,7 @@ Verbindliche Beschreibung: [Spielregeln](docs/GAMEPLAY.md). Der
 
 | Modus | Umgesetzter Umfang |
 | --- | --- |
-| Classic | 30×18, Startlänge 9, eine Frucht, +5 Punkte/+1 Segment, tödliche Kollisionen, Längenlimit 149, Bestwert je Tempo |
+| Classic | 20×11 freie Felder bei Klassisch, 30×18 bei TV-Arcade, Startlänge 9, eine Frucht, +5 Punkte/+1 Segment, tödliche Kollisionen, Längenlimit 149, Bestwert je Tempo |
 | Abenteuer | Zehn eigene variable Arenen × fünf Level-Stufen, Eden-Food, Ziellänge/Tor/Timer, Rückstoß/Körperbiss, Specials und gespeicherter Fortschritt |
 | Benutzerdefiniert | Zehn Karten, Food Classic/Plenty/Eden, Wachstum Classic/Random, Hindernisse/Specials, Randdurchgang, optional 60/120/180 s und Zufall |
 
@@ -66,18 +75,18 @@ Referenzbefunden. Körperbrücken und Zerstören von Steinen/Kisten durch acht
 Nachbarzellen sind implementiert; offene Original-Randfälle mit eigenen
 Festlegungen in GAMEPLAY.md. Keine vollständige Originalidentität behaupten.
 Alle Arenen haben zusammenhängende freie Felder; kontrollierte Fruchtpositionen
-belegen legale Abschlusswege für 50 Stufen, keinen zufälligen Komplettlauf.
+belegen in TV-Arcade legale Abschlusswege für 50 Stufen, keinen zufälligen Komplettlauf.
 
 Start und Fortsetzen mit 3–2–1; begrenzter Richtungspuffer, kein 180°-Wenden.
 Pause/Hintergrund stoppt Timer, Bewegung und Audio; Rückkehr startet nicht automatisch.
-Neu starten oder zum Hauptmenü wechseln benötigt bei laufender Runde eine Bestätigung.
+Verwerfen oder Überschreiben erfordert eine Bestätigung.
 Menüs, Hilfe, Pause, Game-over, Diagnose und Beenden sind mit Remote erreichbar.
 
 ## Eingaben und Vollbild
 
 | Eingabe | Verhalten |
 | --- | --- |
-| Steuerkreuz | Menüs in allen Steuerungsarten; D-pad: Draufsicht absolut, Verfolger/Ego relativ links/rechts; optional Halte-Boost |
+| Steuerkreuz | Menüs in allen Steuerungsarten; Classic und Draufsicht absolut, Verfolger/Ego relativ links/rechts; optional Halte-Boost |
 | Relative Zeigerbewegung | Kurzer Impuls lenkt nach dominanter Achse, Schwelle abhängig von Empfindlichkeit 1–5 |
 | Cursor direkt folgen | Zielposition pro Rasterzug erneut auswerten, erlaubten Nachbar wählen; kein vollständiger Wegfinde-Autopilot |
 | OK / Canvas-Klick | Bestätigen oder pausieren; Doppelereignisse/Repeat unterdrücken |
@@ -94,7 +103,7 @@ Ablehnung bleibt das große Layout nutzbar. Verlassen der Browser-Vollansicht pa
 
 ## Darstellung, Ton und Modularität
 
-Draufsicht sowie Canvas-Softwareperspektive für Verfolger/Ego; reine
+Draufsicht sowie Canvas-Softwareperspektive für Classic, Verfolger und Ego; reine
 Kameraprojektion und inverse Cursorabbildung im Modul `camera`. Ego nach
 Abschluss von Stufe 5/Arena 10, Übersicht zuschaltbar. Die Schlange ist in drei
 Paletten (Koralle, Limette, Sonnengelb) und Ringel/Punkte/einfarbig anpassbar.
@@ -115,7 +124,7 @@ Ports und automatischer Importprüfung. Drei Modi verwenden denselben Kern.
 
 Lokal: Check, Verhaltenstests, Browserabläufe, sichtbare Screenshots, deterministisches
 IPK und Release-Prüfsummen; zwei unabhängige Reviews nach AGENTS vor Commit.
-Aktuelle Ergebnisse im [Prüfprotokoll](docs/test-runs/2026-12-20-camera.md).
+Aktuelle Ergebnisse im [Prüfprotokoll](docs/test-runs/2026-12-20-reference.md).
 
 Offen: Installation/Update am G4, tatsächliche Firmware, echte Remote-Latenz,
 Audio/Lesbarkeit und 20-Minuten-Leistungstest; offizieller CLI-Vergleich.
@@ -133,6 +142,6 @@ README enthält Einstieg/Befehle, AGENTS Arbeitsregeln, MEMORY aktuelle Übergab
 Roadmap und Architektur nach jeder Etappe aktualisieren. Eigener Code unter MIT;
 Vibe-Coding-Hinweis in README, Installationsanleitung und Release Notes erhalten.
 
-Aktuelles Releaseziel `v0.4.0` mit IPK, Anleitung, Release Notes und Prüfsummen,
+Aktuelles Releaseziel `v0.5.0` mit IPK, Anleitung, Release Notes und Prüfsummen,
 wegen offener Hardwareprüfung als Pre-release. Die Veröffentlichung ist autorisiert;
 bei verfügbarem Zugang nach [RELEASING.md](docs/RELEASING.md) ausführen.

@@ -1,5 +1,7 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { defaultData } from '../../src/storage/index.ts';
+import { defaultCustom } from '../../src/levels/index.ts';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -19,15 +21,20 @@ after(async () => {
   await browser?.close();
   if (server) await new Promise(resolve => server.close(resolve));
 });
-async function openPage(target = url) {
+async function openPage(target = url, arcade = true) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.clock.install({ time: new Date('2026-12-19T12:00:00Z') });
   await page.clock.pauseAt(new Date('2026-12-19T12:00:01Z'));
   await page.addInitScript(() => { Math.random = () => 272.25 / 531; });
+  if (arcade) await page.addInitScript(data => {
+    if (!localStorage.getItem('snake-on-lg.settings.v2')) localStorage.setItem('snake-on-lg.settings.v2', JSON.stringify(data));
+  }, { ...defaultData(), reference: false, custom: defaultCustom(), camera: 'top' });
   await page.goto(target);
-  await page.getByRole('button', { name: 'Classic spielen', exact: true }).waitFor();
+  assert.deepEqual(errors, []);
+  assert.equal(await page.locator('#stage').count(), 1, await page.locator('body').innerText());
+  await page.getByRole('button', { name: arcade ? 'Classic spielen' : 'Neues Spiel', exact: true }).waitFor();
   return { page, errors };
 }
 async function phase(page) { return page.locator('#stage').getAttribute('data-phase'); }
@@ -63,7 +70,7 @@ test('pause, discard dialogs and delayed OK release after blur do not resume a r
     await page.clock.runFor(3300);
     await page.keyboard.press('Escape');
     assert.equal(await phase(page), 'paused');
-    await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
     assert.equal(await page.locator('#stage').getAttribute('data-route'), 'discard');
     await page.keyboard.press('Escape');
     assert.equal(await phase(page), 'paused');
@@ -127,6 +134,7 @@ test('Classic starts from a local file and remains playable offline with legacy 
     await page.getByRole('button', { name: 'Ton: aus', exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
     assert.equal(await phase(page), 'ready');
     const box = await page.locator('#stage').boundingBox();
     assert.ok(Math.abs(box.width - 1280) < 1 && Math.abs(box.height - 720) < 1);
@@ -168,7 +176,8 @@ test('pointer controls and sensitivity are selectable, persistent and independen
     assert.match(await page.locator('[data-command="sensitivity"]').innerText(), /5\/5/);
     await page.getByRole('button', { name: 'Steuerung: Zeigerbewegung', exact: true }).click();
     await page.getByRole('button', { name: 'Steuerung: Zeiger folgen', exact: true }).click();
-    await page.keyboard.press('Escape'); await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape'); await page.locator('[data-command="start"]').click();
+    await page.locator('[data-command="confirmReplace"]').click();
     await page.clock.runFor(3300);
     await page.mouse.move(x, y); await page.mouse.move(x, y + 100);
     await page.clock.runFor(180);
@@ -303,6 +312,8 @@ test('Adventure and Custom expose distinct rules, timers, maps and persistent pr
     await page.screenshot({ path: join(projectRoot, 'test-results/adventure.png') });
     await page.clock.runFor(6000);
     assert.equal(await phase(page), 'playing');
+    if (await phase(page) === 'playing') await page.keyboard.press('Escape');
+    await page.locator('[data-command="saveHome"]').click({ timeout: 2000 });
     await page.evaluate(() => {
       const saved = JSON.parse(localStorage.getItem('snake-on-lg.settings.v2'));
       localStorage.setItem('snake-on-lg.settings.v2', JSON.stringify({ ...saved, adventureLevel: 5 }));
@@ -323,7 +334,7 @@ test('cameras, overview and relative remote steering persist and held accelerati
     await page.locator('[data-command="camera"]').click();
     assert.match(await page.locator('[data-command="camera"]').innerText(), /Verfolger/);
     await page.locator('[data-command="camera"]').click();
-    assert.match(await page.locator('[data-command="camera"]').innerText(), /Classic/);
+    assert.match(await page.locator('[data-command="camera"]').innerText(), /Draufsicht/);
     await page.locator('[data-command="camera"]').click();
     for (const command of ['overview', 'overview']) await page.locator('[data-command="' + command + '"]').click();
     const boxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
@@ -343,6 +354,8 @@ test('cameras, overview and relative remote steering persist and held accelerati
     await page.keyboard.up('ArrowUp');
     assert.equal(await phase(page), 'paused');
     assert.doesNotMatch(await page.locator('#round-info').innerText(), /Beschleunigt/);
+    if (await phase(page) === 'playing') await page.keyboard.press('Escape');
+    await page.locator('[data-command="saveHome"]').click({ timeout: 2000 });
     await page.evaluate(() => {
       const saved = JSON.parse(localStorage.getItem('snake-on-lg.settings.v2'));
       localStorage.setItem('snake-on-lg.settings.v2', JSON.stringify({ ...saved, adventureLevel: 49, adventureCompleted: true }));
@@ -352,7 +365,8 @@ test('cameras, overview and relative remote steering persist and held accelerati
     await page.getByRole('button', { name: 'Bild und Ton', exact: true }).click();
     await page.locator('[data-command="camera"]').click();
     assert.match(await page.locator('[data-command="camera"]').innerText(), /Ego/);
-    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.locator('[data-command="start"]').click();
+    await page.locator('[data-command="confirmReplace"]').click();
     await page.clock.runFor(3300);
     await page.screenshot({ path: join(projectRoot, 'test-results/first-person.png') });
     await page.reload();
@@ -438,6 +452,50 @@ test('remote menus, relaxed adventure and a moving chaser fit the scaled TV stag
     assert.equal(await page.locator('#motion-status').innerText(), 'GESCHAFFT');
     await page.keyboard.press('Enter');
     assert.match(await page.locator('#round-info').innerText(), /Arena 2\/10.*Früchte 0\/4/);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('fresh 0.5 profile plays Classic at phone tempo and restores a saved game after reload', async () => {
+  const { page, errors } = await openPage(url, false);
+  try {
+    await page.setViewportSize({ width: 1152, height: 648 });
+    const go = command => page.locator('[data-command="' + command + '"]').click();
+    const shot = async name => {
+      await page.clock.runFor(40);
+      const bottom = await page.locator('button, #panel-detail, .board-panel').evaluateAll(nodes =>
+        Math.max(...nodes.map(node => node.getBoundingClientRect().bottom)));
+      assert.ok(bottom <= 648, name + ' exceeds display ' + bottom);
+      await page.screenshot({ path: join(projectRoot, 'test-results/v5-' + name + '.png') });
+    };
+    await page.keyboard.press('Enter');
+    await shot('modes'); await page.keyboard.press('Enter');
+    await page.clock.runFor(2400);
+    assert.equal(await phase(page), 'playing');
+    await page.keyboard.press('ArrowUp');
+    await page.clock.runFor(800); await shot('classic');
+    await page.clock.runFor(1150);
+    assert.equal(await page.locator('#score').innerText(), '5');
+    await page.keyboard.press('Escape');
+    await go('saveHome'); await shot('home');
+    await page.reload(); await go('load'); await shot('load');
+    await go('loadClassic'); assert.equal(await phase(page), 'ready');
+    assert.equal(await page.locator('#score').innerText(), '5');
+    await page.keyboard.press('Escape'); await go('saveHome');
+    await go('records'); await shot('scores');
+    assert.match(await page.locator('#panel-detail').innerText(), /Classic · Normal.*5/);
+    await go('profile'); await page.keyboard.press('Enter'); await page.clock.runFor(450); await go('applyName');
+    assert.equal(await page.locator('#panel-description').innerText(), 'A');
+    await go('home'); await go('settings'); await shot('settings');
+    await go('presentation'); await go('camera'); await go('settings'); await go('home');
+    await go('newGame'); await go('campaign'); await shot('campaign'); await go('tiers'); await shot('tiers');
+    await go('tier2'); assert.equal(await page.locator('#stage').getAttribute('data-route'), 'tiers');
+    await go('tier1'); await go('adventure'); await page.clock.runFor(3500);
+    assert.match(await page.locator('#round-info').innerText(), /Tor rechts/); await shot('chaser');
+    await page.keyboard.press('ArrowLeft'); await page.clock.runFor(450); await shot('turn');
+    await page.keyboard.press('Escape'); await go('saveHome'); await go('load');
+    await page.locator('[data-command="loadAdventure"]').waitFor();
+    await page.locator('[data-command="loadClassic"]').waitFor();
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

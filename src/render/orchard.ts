@@ -1,5 +1,5 @@
 import type { ClassicSnapshot } from '../app/index.ts';
-import { ARENAS, LEVELS } from '../levels/index.ts';
+import { CLASSIC_LAYOUTS, ARENAS, LEVELS } from '../levels/index.ts';
 import { paintFruit } from './fruit.ts';
 import { palettes, paintSnake } from './snake.ts';
 import { paintWalls } from './objects.ts';
@@ -83,7 +83,9 @@ export function paintMenu(ctx: Context, state: ClassicSnapshot, time: number) {
     mascot(ctx, state, time);
     return;
   }
-  const arena = campaign ? LEVELS[state.saved.adventureLevel]! : ARENAS[state.saved.custom.layout]!;
+  const index = campaign ? state.campaignIndex % 10 : state.saved.custom.layout;
+  const layoutPreview = state.saved.reference ? CLASSIC_LAYOUTS[index] : undefined;
+  const arena = layoutPreview ?? (campaign ? LEVELS[state.campaignIndex]! : ARENAS[index]!);
   const { columns, rows, initialLength } = arena.config;
   const layout = boardLayout(columns, rows, 932, 470);
   ctx.fillStyle = '#224d41'; ctx.fillRect(0, 0, 990, 594);
@@ -94,8 +96,12 @@ export function paintMenu(ctx: Context, state: ClassicSnapshot, time: number) {
   for (let i = 0; i < rows; i++) for (let j = 0; j < columns; j++) {
     ctx.fillStyle = (i + j) % 2 ? '#a4ce73' : '#b0d97e'; ctx.fillRect(j * size, i * size, size + 0.5, size + 0.5);
   }
-  if (campaign || state.saved.custom.obstacles) paintWalls(ctx, [...arena.obstacles, ...arena.breakables.map(b => b.position)], size);
-  paintSnake(ctx, Array.from({ length: initialLength }, (_, i) => ({ x: initialLength - 1 - i, y: Math.floor(rows / 2) })),
+  if (layoutPreview) {
+    const border = !campaign && state.saved.custom.wrap ? [] : layoutPreview.border.filter(c =>
+      (!campaign && state.saved.custom.goal !== 'gate') || c.x !== arena.exit.x || c.y !== arena.exit.y);
+    paintWalls(ctx, [...border, ...layoutPreview.interior], size);
+  } else if (campaign || state.saved.custom.obstacles) paintWalls(ctx, [...arena.obstacles, ...arena.breakables.map(b => b.position)], size);
+  paintSnake(ctx, Array.from({ length: initialLength }, (_, i) => ({ x: (layoutPreview?.start.x ?? initialLength - 1) - i, y: layoutPreview?.start.y ?? Math.floor(rows / 2) })),
     'right', size, state.saved.snakeColor, state.saved.snakePattern, time);
   if (campaign || state.saved.custom.goal === 'gate') {
     ctx.fillStyle = '#fff2ab'; ctx.fillRect(arena.exit.x * size, arena.exit.y * size, size, size);

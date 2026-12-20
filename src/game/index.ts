@@ -1,3 +1,4 @@
+export { contactFraction } from './contact.ts';
 import type { Collision, GameConfig, GameEvent, GameOptions, GameRules, GameState, RandomSource, StepResult, Direction } from './types.ts';
 import { collisionFor, canBridge, destination, inside, isOpposite, key, relativeDirection, same, staticCollision } from './geometry.ts';
 import { collectSpecial, crush, shrink } from './specials.ts';
@@ -14,17 +15,18 @@ export function createGame(config: GameConfig, random: RandomSource, options: Ga
       !Number.isSafeInteger(initialLength) || initialLength < 2 || initialLength > Math.min(149, columns - 2)) throw new RangeError('Invalid board dimensions or initial snake length.');
   const targetLength = options.targetLength ?? initialLength + 5;
   const rules: GameRules = {
-    cutOnBite: options.cutOnBite ?? false, stunOnWall: options.stunOnWall ?? false,
+    reference: options.reference ?? false, cutOnBite: options.cutOnBite ?? false, stunOnWall: options.stunOnWall ?? false,
     goal: options.goal ?? (options.exit ? 'gate' : 'endless'), goalValue: options.goalValue ?? (options.exit ? targetLength : 0),
     mode: options.mode ?? 'classic', obstacles: (options.obstacles ?? []).map(c => ({ ...c })),
     breakables: (options.breakables ?? []).map(c => ({ ...c, position: { ...c.position } })), fruitCount: options.fruitCount ?? 1,
     maxFood: options.maxFood ?? options.fruitCount ?? 1, growth: options.growth ?? 'classic', items: options.items ?? false,
     wrap: options.wrap ?? false, exit: options.exit ? { ...options.exit } : null, targetLength };
-  const x = Math.max(initialLength - 1, Math.floor(columns / 3)), y = Math.floor(rows / 2);
+  const x = options.start?.x ?? Math.max(initialLength - 1, Math.floor(columns / 3)), y = options.start?.y ?? Math.floor(rows / 2);
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < initialLength - 1 || x >= columns || y < 0 || y >= rows) throw new RangeError('Invalid start.');
   const snake = Array.from({ length: initialLength }, (_, i) => ({ x: x - i, y }));
   let state: GameState = { config: { ...config }, rules, snake, direction: 'right', previousTail: null, food: null, extraFood: [], mushrooms: [],
     items: [], effect: null, effectMs: 0, stunMs: 0, serum: false, arrow: false, gateOpen: initialLength >= rules.targetLength,
-    fruitEaten: 0, growthSteps: 0, score: 0, status: 'running', collision: null };
+    fruitKinds: [], lastFruit: -1, fruitEaten: 0, growthSteps: 0, score: 0, status: 'running', collision: null };
   const cells = [...rules.obstacles, ...rules.breakables.map(c => c.position), ...(rules.exit ? [rules.exit] : [])];
   if (!['classic', 'custom', 'adventure'].includes(rules.mode) || !['classic', 'random'].includes(rules.growth) ||
       !Number.isInteger(rules.fruitCount) || rules.fruitCount < 1 || rules.fruitCount > 10 || !Number.isInteger(rules.maxFood) || rules.maxFood < rules.fruitCount || rules.maxFood > 10 ||
@@ -41,7 +43,8 @@ export function createGame(config: GameConfig, random: RandomSource, options: Ga
     const free = new Set(reachableCells(state).map(key));
     for (const cell of snake) free.delete(key(cell));
     if (fixed.length > rules.fruitCount || fixed.some(cell => !free.delete(key(cell)))) throw new RangeError('Invalid starting food.');
-    state = { ...state, food: fixed[0]!, extraFood: fixed.slice(1) };
+    const first = rules.reference ? sample(random, 3) : 0;
+    state = { ...state, food: fixed[0]!, extraFood: fixed.slice(1), lastFruit: first, fruitKinds: fixed.map((_, i) => (first + i) % 3) };
   }
   for (let i = fixed.length; i < rules.fruitCount; i++) state = refillFood(state, random, false);
   if (!state.food) throw new RangeError('No space for food.');
@@ -84,7 +87,7 @@ export function step(state: GameState, turn: Direction | null, random: RandomSou
       events.push({ type: 'damaged', removed: state.snake.length - index });
     } else return loseGame(state, collision);
   } else if (collision) {
-    if (state.rules.exit && same(next, state.rules.exit) && !state.gateOpen) return { state, events: [{ type: 'blocked' }] };
+    if (!state.rules.reference && state.rules.exit && same(next, state.rules.exit) && !state.gateOpen) return { state, events: [{ type: 'blocked' }] };
     if (state.rules.stunOnWall) return stunAtWall(state);
     if (state.rules.mode === 'adventure') return rebound(state, direction);
     return loseGame(state, collision);
@@ -92,15 +95,18 @@ export function step(state: GameState, turn: Direction | null, random: RandomSou
   const eaten = [state.food, ...state.extraFood].some(c => c && same(c, next)), mushroom = state.mushrooms.some(c => same(c, next));
   const requestedGrowth = eaten && !mushroom ? (state.rules.growth === 'random' ? 1 + sample(random, 5) : 1) : 0;
   const growth = Math.min(requestedGrowth, Math.max(0, Math.min(149, state.config.columns * state.config.rows) - base.snake.length));
+  const credited = state.rules.reference && requestedGrowth > growth ? growth + 1 : growth;
   let snake = [{ ...next, ...(raised ? { raised: true } : {}) }, ...base.snake.slice(0, -1)];
   const tail = base.snake.at(-1)!;
-  for (let i = 0; i < growth && snake.length < Math.min(149, state.config.columns * state.config.rows); i++) snake.push({ ...tail });
+  for (let i = 0; i < growth && snake.length < Math.min(149, state.config.columns * state.config.rows); i++) snake.push({ x: tail.x, y: tail.y });
   // Duplicate tails represent pending growth. They disappear naturally as movement advances.
-  const foods = [state.food, ...state.extraFood].filter((c): c is NonNullable<typeof c> => c !== null && !same(c, next));
+  const oldFood = [state.food, ...state.extraFood];
+  const fruitKinds = state.fruitKinds.filter((_, i) => !oldFood[i] || !same(oldFood[i]!, next));
+  const foods = oldFood.filter((c): c is NonNullable<typeof c> => c !== null && !same(c, next));
   let result: GameState = { ...base, snake, direction, previousTail: growth ? null : tail,
-    food: foods[0] ?? null, extraFood: foods.slice(1), mushrooms: state.mushrooms.filter(c => !same(c, next)),
+    fruitKinds, food: foods[0] ?? null, extraFood: foods.slice(1), mushrooms: state.mushrooms.filter(c => !same(c, next)),
     fruitEaten: state.fruitEaten + (eaten && !mushroom ? 1 : 0),
-    score: base.score + growth * 5, growthSteps: state.growthSteps + growth };
+    score: base.score + credited * 5, growthSteps: state.growthSteps + credited };
   if (mushroom) { result = { ...shrink(result, 1 + sample(random, 3)), stunMs: 1500 }; events.push({ type: 'mushroom' }); }
   else if (eaten) events.push({ type: 'foodEaten', score: result.score });
   const picked = state.items.find(i => same(i.position, next));
@@ -109,7 +115,7 @@ export function step(state: GameState, turn: Direction | null, random: RandomSou
   result = { ...result, gateOpen: state.gateOpen || result.snake.length >= state.rules.targetLength };
   if (eaten && state.rules.maxFood === 1) result = refillFood(result, random);
   const wonExit = state.rules.exit && same(result.snake[0]!, state.rules.exit) && result.gateOpen;
-  const wonBoard = !result.food && !state.rules.exit && result.rules.maxFood === 1;
+  const wonBoard = !state.rules.reference && !result.food && !state.rules.exit && result.rules.maxFood === 1;
   const { goal, goalValue, mode } = result.rules;
   const reached = goal === 'fruit' ? result.fruitEaten >= goalValue : goal === 'length' ? result.snake.length >= goalValue :
     goal === 'score' ? result.score >= goalValue : false;
