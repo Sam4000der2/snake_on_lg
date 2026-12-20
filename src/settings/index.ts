@@ -16,3 +16,7 @@ export const SNAKE_COLOR_NAMES: Readonly<Record<SnakeColor, string>> = { coral: 
 export const SNAKE_PATTERNS: readonly SnakePattern[] = ['rings', 'spots', 'plain'];
 export const SNAKE_PATTERN_NAMES: Readonly<Record<SnakePattern, string>> = { rings: 'Ringel', spots: 'Punkte', plain: 'Einfarbig' };
 export const VOLUME_STEPS = [0, 20, 40, 60, 80, 100] as const;
+
+export type CameraMode = 'top' | 'chaser' | 'first';
+export const CAMERA_MODES: readonly CameraMode[] = ['top', 'chaser', 'first'];
+export const CAMERA_NAMES: Readonly<Record<CameraMode, string>> = { top: 'Classic', chaser: '3D-Verfolger', first: 'Ego' };

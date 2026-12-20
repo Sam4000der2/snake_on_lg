@@ -1,13 +1,13 @@
-import { createGame, DEFAULT_GAME_CONFIG, loseGame, step } from '../game/index.ts';
+import { advanceEffects, createGame, DEFAULT_GAME_CONFIG, loseGame, refillFood, relativeDirection, spawnSpecial, step } from '../game/index.ts';
 import type { Cell, Direction, GameConfig, GameEvent, GameMode, GameState, RandomSource } from '../game/index.ts';
 import { createTurnBuffer, followTarget } from '../input/index.ts';
+import type { TargetProjection } from '../input/index.ts';
 import { MOVE_INTERVALS } from '../settings/index.ts';
 import type { Difficulty } from '../settings/index.ts';
-import { defaultCustom, LEVELS, rulesForCustom, rulesForLevel } from '../levels/index.ts';
+import { ARENAS, defaultCustom, LEVELS, rulesForCustom, rulesForLevel } from '../levels/index.ts';
 import type { CustomSettings } from '../levels/index.ts';
 
 export interface RoundSetup { readonly mode: GameMode; readonly levelIndex?: number; readonly custom?: CustomSettings }
-
 export interface PlaySnapshot {
   readonly game: GameState;
   readonly phase: 'idle' | 'ready' | 'playing' | 'paused' | 'over';
@@ -18,93 +18,86 @@ export interface PlaySnapshot {
   readonly levelIndex: number;
   readonly levelName: string;
   readonly remainingMs: number | null;
-  readonly freezeMs: number;
+  readonly boosting: boolean;
 }
 export function createClassicSession(random: RandomSource, config: GameConfig = DEFAULT_GAME_CONFIG) {
-  let game = createGame(config, random);
-  let phase: PlaySnapshot['phase'] = 'idle';
-  let difficulty: Difficulty = 'normal';
-  let countdownMs = 0;
-  let accumulatedMs = 0;
-  let target: Cell | null = null;
-  let mode: GameMode = 'classic';
-  let levelIndex = 0;
-  let remainingMs: number | null = null;
-  let freezeMs = 0;
+  let game = createGame(config, random), phase: PlaySnapshot['phase'] = 'idle', difficulty: Difficulty = 'normal';
+  let countdownMs = 0, accumulatedMs = 0, target: Cell | null = null, mode: GameMode = 'classic', levelIndex = 0;
+  let projectTarget: TargetProjection | undefined;
+  let remainingMs: number | null = null, foodMs = 5000, specialMs = 0, held: Direction | null = null, boost = false, speedUp = true;
   const turns = createTurnBuffer();
-  const clear = () => { accumulatedMs = 0; turns.clear(); target = null; };
-  const pause = () => {
-    if (phase === 'playing' || phase === 'ready') phase = 'paused';
-    countdownMs = 0;
-    clear();
+  const clear = () => { accumulatedMs = 0; turns.clear(); target = null; projectTarget = undefined; held = null; boost = false; };
+  const pause = () => { if (phase === 'playing' || phase === 'ready') phase = 'paused'; countdownMs = 0; clear(); };
+  const boosting = () => speedUp && (boost || held === game.direction);
+  const worldTarget = (): Cell | null => {
+    const position = target && (projectTarget ? projectTarget(game, target) : target);
+    return position && Number.isFinite(position.x) && Number.isFinite(position.y) ? {
+      x: Math.max(0, Math.min(game.config.columns - 1, position.x)), y: Math.max(0, Math.min(game.config.rows - 1, position.y)),
+    } : null;
+  };
+  const turn = (direction: Direction, repeat = false): boolean => {
+    return !repeat && (phase === 'playing' || phase === 'ready') && turns.enqueue(direction, game.direction);
   };
   return {
-    snapshot: (): PlaySnapshot => ({
-      game, phase, countdown: phase === 'ready' ? Math.ceil(countdownMs / 1000) : 0, difficulty, target,
-      mode, levelIndex, levelName: mode === 'adventure' ? LEVELS[levelIndex]!.name : mode === 'custom' ? 'Dein Garten' : 'Obstgarten', remainingMs, freezeMs,
-    }),
+    snapshot: (): PlaySnapshot => ({ game, phase, countdown: phase === 'ready' ? Math.ceil(countdownMs / 1000) : 0, difficulty, target: worldTarget(),
+      mode, levelIndex, levelName: mode === 'adventure' ? LEVELS[levelIndex]!.name : mode === 'custom' ? 'Dein Garten' : 'Obstgarten', remainingMs, boosting: boosting() }),
     start(nextDifficulty: Difficulty, setup: RoundSetup = { mode: 'classic' }, carryScore = 0): void {
       mode = setup.mode; levelIndex = setup.levelIndex ?? 0;
       const custom = setup.custom ?? defaultCustom();
-      game = createGame(config, random, mode === 'adventure' ? rulesForLevel(levelIndex) : mode === 'custom' ? rulesForCustom(custom) : {});
+      const board = mode === 'adventure' ? LEVELS[levelIndex]?.config : mode === 'custom' ? ARENAS[custom.layout]?.config : config;
+      if (!board) throw new RangeError('Unknown arena.');
+      game = createGame(board, random, mode === 'adventure' ? rulesForLevel(levelIndex) : mode === 'custom' ? rulesForCustom(custom) : {});
       if (carryScore > 0) game = { ...game, score: carryScore };
       remainingMs = mode === 'adventure' ? LEVELS[levelIndex]!.seconds * 1000 : mode === 'custom' && custom.seconds ? custom.seconds * 1000 : null;
-      freezeMs = 0;
-      difficulty = nextDifficulty;
-      phase = 'ready';
-      countdownMs = 3000;
-      clear();
+      foodMs = 5000; specialMs = 0; difficulty = nextDifficulty; phase = 'ready'; countdownMs = 3000; clear();
     },
     pause,
-    setTarget(value: Cell | null): void {
-      if (value === null) { target = null; return; }
+    setSpeedUp(value: boolean): void { speedUp = value; },
+    hold(value: Direction | null): void { held = value; },
+    boost(value: boolean): void { boost = value; },
+    setTarget(value: Cell | null, project?: TargetProjection): void {
+      if (value === null) { target = null; projectTarget = undefined; return; }
       if (phase !== 'playing' || !Number.isFinite(value.x) || !Number.isFinite(value.y)) return;
-      target = { x: Math.max(0, Math.min(config.columns - 1, value.x)), y: Math.max(0, Math.min(config.rows - 1, value.y)) };
+      target = { ...value }; projectTarget = project;
     },
-    resume(): void {
-      if (phase !== 'paused') return;
-      phase = 'ready';
-      countdownMs = 3000;
-      clear();
-    },
+    resume(): void { if (phase !== 'paused') return; phase = 'ready'; countdownMs = 3000; clear(); },
     leave(): void { phase = 'idle'; countdownMs = 0; clear(); },
-    turn(direction: Direction, repeat = false): boolean {
-      if (repeat || (phase !== 'playing' && phase !== 'ready')) return false;
-      return turns.enqueue(direction, game.direction);
+    turn,
+    turnRelative(offset: -1 | 1, repeat = false): boolean {
+      return turn(relativeDirection(turns.pending().at(-1) ?? game.direction, offset), repeat);
     },
     advance(elapsedMs: number): readonly GameEvent[] {
-      if (!Number.isFinite(elapsedMs) || elapsedMs < 0 || elapsedMs > 250) {
-        pause();
-        return [];
-      }
-      if (phase === 'ready') {
-        countdownMs = Math.max(0, countdownMs - elapsedMs);
-        if (countdownMs === 0) { phase = 'playing'; accumulatedMs = 0; }
-        return [];
-      }
+      if (!Number.isFinite(elapsedMs) || elapsedMs < 0 || elapsedMs > 250) { pause(); return []; }
+      if (phase === 'ready') { countdownMs = Math.max(0, countdownMs - elapsedMs); if (!countdownMs) { phase = 'playing'; accumulatedMs = 0; } return []; }
       if (phase !== 'playing') return [];
-      const frozen = Math.min(freezeMs, elapsedMs);
-      freezeMs -= frozen;
       if (remainingMs !== null) {
-        remainingMs = Math.max(0, remainingMs - (elapsedMs - frozen));
-        if (remainingMs === 0) {
-          const result = loseGame(game, 'time'); game = result.state; phase = 'over'; clear(); return result.events;
-        }
+        remainingMs = Math.max(0, remainingMs - elapsedMs);
+        if (!remainingMs) { const result = loseGame(game, 'time'); game = result.state; phase = 'over'; clear(); return result.events; }
       }
-      accumulatedMs += elapsedMs;
+      const active = Math.max(0, elapsedMs - game.stunMs);
+      game = advanceEffects(game, elapsedMs);
+      if (!game.stunMs) accumulatedMs += active;
+      if (game.rules.maxFood > 1) {
+        foodMs -= elapsedMs;
+        if (foodMs <= 0) { game = refillFood(game, random); foodMs = (game.food ? 1 : 0) + game.extraFood.length < game.rules.fruitCount ? 2500 : 5000; }
+      }
+      specialMs -= elapsedMs;
+      if (game.rules.items && game.snake.length >= (mode === 'adventure' ? LEVELS[levelIndex]!.specialLength : 11) && specialMs <= 0) {
+        game = spawnSpecial(game, random);
+        const value = random(); if (!Number.isFinite(value) || value < 0 || value >= 1) throw new RangeError('Invalid random source.');
+        specialMs = 5000 + Math.floor(value * 5000);
+      }
       const events: GameEvent[] = [];
-      const interval = () => MOVE_INTERVALS[difficulty] * (game.effect === 'slow' ? 2 : 1);
-      while (accumulatedMs >= interval()) {
+      const interval = () => MOVE_INTERVALS[difficulty] / Math.min(4, Math.pow(1.15, Math.floor(game.growthSteps / 20) + (mode === 'adventure' ? LEVELS[levelIndex]!.tier : 0))) *
+        (game.effect === 'slow' ? 2 : game.effect === 'fast' || boosting() ? 0.5 : 1);
+      while (accumulatedMs >= interval() && !game.stunMs) {
         accumulatedMs -= interval();
-        const result = step(game, target ? followTarget(game, target) : turns.take(), random);
-        game = result.state;
-        events.push(...result.events);
-        if (result.events.some(event => event.type === 'itemCollected' && event.kind === 'clock')) freezeMs = 5000;
-        if (game.status !== 'running') {
-          phase = 'over';
-          clear();
-          break;
-        }
+        const currentTarget = worldTarget();
+        const result = step(game, currentTarget ? followTarget(game, currentTarget) : turns.take(), random);
+        game = result.state; events.push(...result.events);
+        if (result.events.some(e => e.type === 'itemCollected' && e.kind === 'twister') || game.snake[0]?.raised) turns.clear();
+        if (game.stunMs) accumulatedMs = 0;
+        if (game.status !== 'running') { phase = 'over'; clear(); break; }
       }
       return events;
     },

@@ -1,11 +1,13 @@
-import type { Cell, Direction } from '../game/index.ts';
+import type { Cell, Direction, GameState } from '../game/index.ts';
 export { followTarget } from './follow.ts';
 export { createTurnBuffer } from './turn-buffer.ts';
 export { createPointerSteering, attachPointer } from './pointer.ts';
 
+export type TargetProjection = (game: GameState, position: Cell) => Cell | null;
 export type InputAction =
-  | { readonly kind: 'target'; readonly position: Cell | null }
+  | { readonly kind: 'target'; readonly position: Cell | null; readonly project?: TargetProjection }
   | { readonly kind: 'direction'; readonly direction: Direction; readonly repeat?: boolean; readonly source?: 'pointer' }
+  | { readonly kind: 'hold'; readonly direction: Direction | null }
   | { readonly kind: 'confirm' }
   | { readonly kind: 'back' };
 export interface KeyData {
@@ -82,10 +84,10 @@ export function attachInput(
     );
     if (!normalizeKey(event)) return;
     event.preventDefault();
-    if (phase === 'up') gate.keyUp(event, now());
+    if (phase === 'up') { gate.keyUp(event, now()); const action = normalizeKey(event); if (action?.kind === 'direction') handlers.action({ kind: 'hold', direction: null }); }
     else {
       const action = gate.keyDown(event, now());
-      if (action) handlers.action(action);
+      if (action) { handlers.action(action); if (action.kind === 'direction') handlers.action({ kind: 'hold', direction: action.direction }); }
     }
   };
   const down = (event: KeyboardEvent) => onKey(event, 'down');

@@ -1,14 +1,20 @@
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export interface Cell { readonly x: number; readonly y: number }
+export interface Segment extends Cell { readonly raised?: boolean }
 export interface GameConfig { readonly columns: number; readonly rows: number; readonly initialLength: number }
 export type RandomSource = () => number;
 export type GameMode = 'classic' | 'adventure' | 'custom';
-export type ItemKind = 'clock' | 'slow' | 'double';
+export type ItemKind = 'slow' | 'fast' | 'serum' | 'twister' | 'arrow' | 'diet';
 export type Collision = 'wall' | 'self' | 'obstacle' | 'time' | 'trapped';
+export interface Breakable { readonly position: Cell; readonly kind: 'stone' | 'crate' }
+export interface PlacedItem { readonly kind: ItemKind; readonly position: Cell }
 export interface GameOptions {
   readonly mode?: GameMode;
   readonly obstacles?: readonly Cell[];
+  readonly breakables?: readonly Breakable[];
   readonly fruitCount?: number;
+  readonly maxFood?: number;
+  readonly growth?: 'classic' | 'random';
   readonly items?: boolean;
   readonly wrap?: boolean;
   readonly exit?: Cell | null;
@@ -17,7 +23,10 @@ export interface GameOptions {
 export interface GameRules {
   readonly mode: GameMode;
   readonly obstacles: readonly Cell[];
+  readonly breakables: readonly Breakable[];
   readonly fruitCount: number;
+  readonly maxFood: number;
+  readonly growth: 'classic' | 'random';
   readonly items: boolean;
   readonly wrap: boolean;
   readonly exit: Cell | null;
@@ -25,14 +34,21 @@ export interface GameRules {
 }
 export interface GameState {
   readonly config: GameConfig;
-  readonly snake: readonly Cell[];
+  readonly snake: readonly Segment[];
   readonly direction: Direction;
+  readonly previousTail: Segment | null;
   readonly food: Cell | null;
   readonly extraFood: readonly Cell[];
+  readonly mushrooms: readonly Cell[];
   readonly rules: GameRules;
-  readonly item: { readonly kind: ItemKind; readonly position: Cell } | null;
-  readonly effect: 'slow' | 'double' | null;
-  readonly effectMoves: number;
+  readonly items: readonly PlacedItem[];
+  readonly effect: 'slow' | 'fast' | null;
+  readonly effectMs: number;
+  readonly stunMs: number;
+  readonly serum: boolean;
+  readonly arrow: boolean;
+  readonly gateOpen: boolean;
+  readonly growthSteps: number;
   readonly score: number;
   readonly status: 'running' | 'lost' | 'won';
   readonly collision: Collision | null;
@@ -43,5 +59,9 @@ export type GameEvent =
   | { readonly type: 'boardCompleted' }
   | { readonly type: 'levelCompleted' }
   | { readonly type: 'itemCollected'; readonly kind: ItemKind }
+  | { readonly type: 'mushroom' }
+  | { readonly type: 'damaged'; readonly removed: number }
+  | { readonly type: 'bridge' }
+  | { readonly type: 'destroyed'; readonly position: Cell }
   | { readonly type: 'blocked' };
 export interface StepResult { readonly state: GameState; readonly events: readonly GameEvent[] }

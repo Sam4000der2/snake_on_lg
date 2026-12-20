@@ -1,6 +1,6 @@
 # Musik und Ton
 
-Stand: 19.12.2026, Version 0.2.0.
+Stand: 20.12.2026, Version 0.3.0.
 
 Das Spiel nutzt die gemeinfreie Traditionsmelodie **Greensleeves** als eigene
 vereinfachte, gezupfte Spielmusik-Fassung. Musikdaten und Klangerzeugung liegen
@@ -42,3 +42,8 @@ Tests prüfen endliche PCM-Werte, Energie, Pegelreserve, Loop-Ränder, getrennte
 Lautstärken und Abbruchfälle. Der Browserlauf startet einen echten AudioContext
 und Quellen, prüft Effekte und Suspendierung. Hörbarkeit und Lautstärke auf dem
 LG-TV sind weiterhin im Gerätetest zu prüfen.
+
+Seit 0.3.0 ergänzt ein kurzer eigener Syntheseton alle 1500 ms Positionshinweise
+für das nächste Objekt (normale Frucht oder Special) mit Distanzdämpfung und
+kamerabezogenem Stereopanorama. Er folgt der Effektlautstärke/Haupt-Mute und
+kann keine gestoppte Audio-Sitzung neu starten; Mono-Fallback ohne StereoPanner.

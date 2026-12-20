@@ -1,5 +1,5 @@
-import { DIFFICULTIES, SNAKE_COLORS, SNAKE_PATTERNS, VOLUME_STEPS } from '../settings/index.ts';
-import type { ControlMode, Difficulty, PointerSensitivity, SnakeColor, SnakePattern } from '../settings/index.ts';
+import { CAMERA_MODES, DIFFICULTIES, SNAKE_COLORS, SNAKE_PATTERNS, VOLUME_STEPS } from '../settings/index.ts';
+import type { CameraMode, ControlMode, Difficulty, PointerSensitivity, SnakeColor, SnakePattern } from '../settings/index.ts';
 import { defaultCustom, LEVELS, validCustom } from '../levels/index.ts';
 import type { CustomSettings } from '../levels/index.ts';
 
@@ -17,6 +17,13 @@ export interface SavedData {
   readonly snakeColor: SnakeColor;
   readonly snakePattern: SnakePattern;
   readonly fullscreen: boolean;
+  readonly camera: CameraMode;
+  readonly overview: boolean;
+  readonly speedUp: boolean;
+  readonly adventureCompleted: boolean;
+  readonly rulesVersion: 3;
+  readonly legacyHighScores: Readonly<Record<Difficulty, number>> | null;
+  readonly legacyModeHighScores: Readonly<{ adventure: number; custom: number }> | null;
   readonly custom: CustomSettings;
   readonly adventureLevel: number;
   readonly modeHighScores: Readonly<{ adventure: number; custom: number }>;
@@ -39,6 +46,7 @@ const LEGACY_KEY = 'snake-on-lg.diagnostics.v1';
 export function defaultData(): SavedData {
   return { version: 2, probeCount: 0, muted: false, difficulty: 'normal', highScores: { easy: 0, normal: 0, fast: 0 }, controlMode: 'dpad', pointerSensitivity: 3,
     music: true, musicVolume: 40, effectsVolume: 60, snakeColor: 'coral', snakePattern: 'rings', fullscreen: false,
+    camera: 'top', overview: true, speedUp: true, adventureCompleted: false, rulesVersion: 3, legacyHighScores: null, legacyModeHighScores: null,
     custom: defaultCustom(), adventureLevel: 0, modeHighScores: { adventure: 0, custom: 0 } };
 }
 function isCounter(value: unknown): value is number {
@@ -50,7 +58,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isSavedData(value: unknown): value is SavedData {
   if (!isRecord(value) || !isRecord(value.highScores)) return false;
   const scores = value.highScores;
-  return value.version === 2 && typeof value.muted === 'boolean' &&
+  return value.rulesVersion === 3 && CAMERA_MODES.some(c => c === value.camera) && typeof value.overview === 'boolean' && typeof value.speedUp === 'boolean' && typeof value.adventureCompleted === 'boolean' &&
+    (value.camera !== 'first' || value.adventureCompleted) &&
+    (value.legacyHighScores === null || (isRecord(value.legacyHighScores) && DIFFICULTIES.every(d => isCounter((value.legacyHighScores as Record<string, unknown>)[d])))) &&
+    (value.legacyModeHighScores === null || (isRecord(value.legacyModeHighScores) && isCounter(value.legacyModeHighScores.adventure) && isCounter(value.legacyModeHighScores.custom))) &&
+    value.version === 2 && typeof value.muted === 'boolean' &&
     isCounter(value.probeCount) && DIFFICULTIES.some(difficulty => value.difficulty === difficulty) &&
     DIFFICULTIES.every(difficulty => Object.hasOwn(scores, difficulty) && isCounter(scores[difficulty])) &&
     (value.controlMode === 'dpad' || value.controlMode === 'pointer' || value.controlMode === 'follow') &&
@@ -75,13 +87,15 @@ export function createStorage(getStore: () => KeyValueStore): StoragePort {
         if (raw !== null) {
           const parsed: unknown = JSON.parse(raw);
           // Earlier Classic v2 records did not yet contain control preferences.
-          const value: unknown = isRecord(parsed) ? {
+          let value: unknown = isRecord(parsed) ? {
             ...parsed,
             controlMode: Object.hasOwn(parsed, 'controlMode') ? parsed.controlMode : 'dpad',
             pointerSensitivity: Object.hasOwn(parsed, 'pointerSensitivity') ? parsed.pointerSensitivity : 3,
-            ...Object.fromEntries(['music', 'musicVolume', 'effectsVolume', 'snakeColor', 'snakePattern', 'fullscreen', 'custom', 'adventureLevel', 'modeHighScores'].map(key =>
+            ...Object.fromEntries(['music', 'musicVolume', 'effectsVolume', 'snakeColor', 'snakePattern', 'fullscreen', 'custom', 'adventureLevel', 'modeHighScores', 'camera', 'overview', 'speedUp', 'adventureCompleted', 'rulesVersion', 'legacyHighScores', 'legacyModeHighScores'].map(key =>
               [key, Object.hasOwn(parsed, key) ? parsed[key] : defaultData()[key as keyof SavedData]])),
           } : parsed;
+          if (isRecord(value) && isRecord(value.custom) && !Object.hasOwn(value.custom, 'growth')) value = { ...value, custom: { ...value.custom, growth: 'classic' } };
+          if (isRecord(parsed) && !Object.hasOwn(parsed, 'rulesVersion') && isSavedData(value)) value = { ...value, legacyHighScores: value.highScores, legacyModeHighScores: value.modeHighScores, highScores: defaultData().highScores, modeHighScores: defaultData().modeHighScores };
           if (!isSavedData(value)) return { data: defaultData(), ok: false, message: 'Ungültige Speicherdaten. Standardwerte werden verwendet.' };
           return { data: value, ok: true, message: 'Lokale Werte geladen.' };
         }

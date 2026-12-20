@@ -1,23 +1,40 @@
-import type { Cell, GameConfig, GameOptions, RandomSource } from '../game/index.ts';
+import type { Breakable, Cell, GameConfig, GameOptions, RandomSource } from '../game/index.ts';
 
-export interface Level { readonly name: string; readonly obstacles: readonly Cell[]; readonly exit: Cell; readonly targetLength: number; readonly seconds: number }
-const line = (x: number, y: number, length: number, vertical = false): Cell[] =>
-  Array.from({ length }, (_, i) => ({ x: x + (vertical ? 0 : i), y: y + (vertical ? i : 0) }));
-export const LEVELS: readonly Level[] = [
-  { name: 'Sonniger Obstgarten', obstacles: [], exit: { x: 28, y: 1 }, targetLength: 9, seconds: 100 },
-  { name: 'Zwischen den Hecken', obstacles: [...line(4, 5, 9), ...line(17, 5, 9), ...line(4, 13, 9), ...line(17, 13, 9)], exit: { x: 28, y: 15 }, targetLength: 12, seconds: 110 },
-  { name: 'Die alten Mauern', obstacles: [...line(5, 2, 5, true), ...line(5, 12, 4, true), ...line(22, 2, 6, true), ...line(22, 11, 5, true)], exit: { x: 2, y: 2 }, targetLength: 15, seconds: 120 },
-  { name: 'Kirschenallee', obstacles: [...line(4, 4, 7), ...line(18, 4, 8), ...line(4, 14, 7), ...line(18, 14, 8), ...line(16, 7, 5, true)], exit: { x: 27, y: 2 }, targetLength: 18, seconds: 130 },
-  { name: 'Der verwunschene Hof', obstacles: [...line(3, 3, 10), ...line(18, 3, 9), ...line(3, 15, 10), ...line(18, 15, 9), ...line(3, 4, 4, true), ...line(26, 10, 5, true)], exit: { x: 27, y: 16 }, targetLength: 21, seconds: 140 },
-  { name: 'Das goldene Gartentor', obstacles: [...line(14, 2, 5, true), ...line(14, 11, 5, true), ...line(3, 5, 6), ...line(21, 12, 6), ...line(20, 3, 5, true), ...line(7, 12, 4, true)], exit: { x: 28, y: 8 }, targetLength: 24, seconds: 150 },
-];
-export interface CustomSettings { readonly layout: number; readonly fruits: number; readonly obstacles: boolean; readonly items: boolean; readonly wrap: boolean; readonly seconds: number }
-export const defaultCustom = (): CustomSettings => ({ layout: 1, fruits: 3, obstacles: true, items: true, wrap: false, seconds: 0 });
+export interface Arena { readonly name: string; readonly config: GameConfig; readonly obstacles: readonly Cell[]; readonly breakables: readonly Breakable[]; readonly exit: Cell; readonly targetLength: number; readonly seconds: number; readonly specialLength: number }
+export interface Level extends Arena { readonly tier: number; readonly arena: number }
+const dimensions = [[22, 13], [20, 22], [20, 22], [20, 20], [20, 20], [23, 21], [23, 21], [25, 20], [24, 20], [26, 20]] as const;
+const targets = [20, 22, 24, 26, 28, 30, 34, 38, 40, 40];
+const times = [120, 150, 180, 210, 210, 240, 270, 270, 300, 300];
+const specialLengths = [11, 13, 14, 15, 16, 16, 18, 20, 22, 24];
+const names = ['Sonniger Obstgarten', 'Zwischen den Hecken', 'Die alten Mauern', 'Kirschenallee', 'Der verwunschene Hof', 'Das goldene Gartentor', 'Birnenlabyrinth', 'Hinter den Rosen', 'Steinerner Garten', 'Der letzte Obstgarten'];
+// Independently designed layouts. Only dimensions, goals and times use researched facts.
+export const ARENAS: readonly Arena[] = dimensions.map(([columns, rows], index) => {
+  const obstacles: Cell[] = [], breakables: Breakable[] = [], center = Math.floor(rows / 2);
+  for (let y = 3; y < rows - 2; y += 4) {
+    if (Math.abs(y - center) <= 1) continue;
+    const gap = 3 + (index * 3 + y) % (columns - 7);
+    for (let x = 2; x < columns - 2; x++) if (Math.abs(x - gap) > 1 && (x + index) % (5 + index % 3) !== 0) obstacles.push({ x, y });
+  }
+  const blocked = new Set(obstacles.map(c => c.x + ':' + c.y));
+  for (let i = 0; i < 2 + index % 4; i++) {
+    const position = { x: 3 + (index + i * 5) % (columns - 6), y: 1 + (index * 2 + i * 3) % (rows - 3) };
+    if (Math.abs(position.y - center) <= 1 || blocked.has(position.x + ':' + position.y)) continue;
+    breakables.push({ position, kind: i % 2 ? 'crate' : 'stone' }); blocked.add(position.x + ':' + position.y);
+  }
+  return { name: names[index]!, config: { columns, rows, initialLength: 9 }, obstacles, breakables,
+    exit: { x: columns - 2, y: 1 }, targetLength: targets[index]!, seconds: times[index]!, specialLength: specialLengths[index]! };
+});
+export const LEVELS: readonly Level[] = Array.from({ length: 50 }, (_, index) => {
+  const arena = index % ARENAS.length, tier = Math.floor(index / ARENAS.length);
+  return { ...ARENAS[arena]!, arena, tier, name: 'Level ' + (tier + 1) + ' · Arena ' + (arena + 1) + ' · ' + ARENAS[arena]!.name };
+});
+export interface CustomSettings { readonly layout: number; readonly fruits: number; readonly growth: 'classic' | 'random'; readonly obstacles: boolean; readonly items: boolean; readonly wrap: boolean; readonly seconds: number }
+export const defaultCustom = (): CustomSettings => ({ layout: 1, fruits: 3, growth: 'classic', obstacles: true, items: true, wrap: false, seconds: 0 });
 export function validCustom(value: unknown): value is CustomSettings {
   if (!value || typeof value !== 'object') return false;
   const data = value as Record<string, unknown>;
-  return Number.isInteger(data.layout) && Number(data.layout) >= 0 && Number(data.layout) < LEVELS.length &&
-    [1, 3, 5].includes(Number(data.fruits)) && typeof data.fruits === 'number' &&
+  return Number.isInteger(data.layout) && Number(data.layout) >= 0 && Number(data.layout) < ARENAS.length &&
+    [1, 3, 5].includes(Number(data.fruits)) && typeof data.fruits === 'number' && ['classic', 'random'].includes(String(data.growth)) &&
     [0, 60, 120, 180].includes(Number(data.seconds)) && typeof data.seconds === 'number' &&
     typeof data.obstacles === 'boolean' && typeof data.items === 'boolean' && typeof data.wrap === 'boolean';
 }
@@ -26,31 +43,28 @@ export function randomCustom(random: RandomSource): CustomSettings {
     const sample = random(); if (!Number.isFinite(sample) || sample < 0 || sample >= 1) throw new RangeError('Invalid random source.');
     return values[Math.floor(sample * values.length)]!;
   };
-  return { layout: pick(LEVELS.map((_, index) => index)), fruits: pick([1, 3, 5]), obstacles: pick([false, true]), items: pick([false, true]), wrap: pick([false, true]), seconds: pick([0, 60, 120, 180]) };
+  return { layout: pick(ARENAS.map((_, i) => i)), fruits: pick([1, 3, 5]), growth: pick(['classic', 'random'] as const), obstacles: pick([false, true]), items: pick([false, true]), wrap: pick([false, true]), seconds: pick([0, 60, 120, 180]) };
 }
 export function rulesForLevel(index: number): GameOptions {
   const level = LEVELS[index]; if (!level) throw new RangeError('Unknown level.');
-  return { mode: 'adventure', obstacles: level.obstacles, items: true, fruitCount: 3, exit: level.exit, targetLength: level.targetLength };
+  return { mode: 'adventure', obstacles: level.obstacles, breakables: level.breakables, items: true, fruitCount: 5, maxFood: 10, exit: level.exit, targetLength: level.targetLength };
 }
 export function rulesForCustom(settings: CustomSettings): GameOptions {
   if (!validCustom(settings)) throw new RangeError('Invalid custom rules.');
-  return { mode: 'custom', fruitCount: settings.fruits, items: settings.items, wrap: settings.wrap,
-    obstacles: settings.obstacles ? LEVELS[settings.layout]!.obstacles : [] };
+  return { mode: 'custom', fruitCount: settings.fruits === 1 ? 1 : settings.fruits === 3 ? 2 : 5, maxFood: settings.fruits === 1 ? 1 : settings.fruits === 3 ? 5 : 10,
+    growth: settings.growth, items: settings.items, wrap: settings.wrap,
+    obstacles: settings.obstacles ? ARENAS[settings.layout]!.obstacles : [], breakables: settings.obstacles ? ARENAS[settings.layout]!.breakables : [] };
 }
-export function validateLevels(config: GameConfig): void {
-  // All floor cells and the exit must be connected, even before considering snake movement.
-  for (const level of LEVELS) {
-    const blocked = new Set(level.obstacles.map(cell => cell.x + ':' + cell.y));
-    const first = { x: Math.floor(config.columns / 3), y: Math.floor(config.rows / 2) };
-    const queue = [first], seen = new Set([first.x + ':' + first.y]);
-    for (let i = 0; i < queue.length; i++) {
-      const current = queue[i]!;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const x = current.x + dx!, y = current.y + dy!, id = x + ':' + y;
-        if (x < 0 || y < 0 || x >= config.columns || y >= config.rows || blocked.has(id) || seen.has(id)) continue;
-        seen.add(id); queue.push({ x, y });
-      }
+export function validateLevels(_config?: GameConfig): void {
+  for (const arena of ARENAS) {
+    const { columns, rows } = arena.config;
+    const blocked = new Set([...arena.obstacles, ...arena.breakables.map(c => c.position)].map(c => c.x + ':' + c.y));
+    const first = { x: 8, y: Math.floor(rows / 2) }, queue = [first], seen = new Set([first.x + ':' + first.y]);
+    for (let i = 0; i < queue.length; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const x = queue[i]!.x + dx!, y = queue[i]!.y + dy!, id = x + ':' + y;
+      if (x < 0 || y < 0 || x >= columns || y >= rows || blocked.has(id) || seen.has(id)) continue;
+      seen.add(id); queue.push({ x, y });
     }
-    if (seen.size !== config.columns * config.rows - blocked.size || !seen.has(level.exit.x + ':' + level.exit.y)) throw new Error('Unreachable level floor: ' + level.name);
+    if (seen.size !== columns * rows - blocked.size || !seen.has(arena.exit.x + ':' + arena.exit.y)) throw new Error('Unreachable arena: ' + arena.name);
   }
 }

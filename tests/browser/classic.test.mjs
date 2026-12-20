@@ -25,7 +25,7 @@ async function openPage(target = url) {
   page.on('pageerror', error => errors.push(error.message));
   await page.clock.install({ time: new Date('2026-12-19T12:00:00Z') });
   await page.clock.pauseAt(new Date('2026-12-19T12:00:01Z'));
-  await page.addInitScript(() => { Math.random = () => 277.25 / 536; });
+  await page.addInitScript(() => { Math.random = () => 272.25 / 531; });
   await page.goto(target);
   await page.getByRole('button', { name: 'Classic spielen', exact: true }).waitFor();
   return { page, errors };
@@ -41,8 +41,8 @@ test('Classic plays a full remote-only round with fruit, record, game-over and r
     assert.equal(await page.locator('#score').innerText(), '0');
     await page.clock.runFor(1300);
     assert.equal(await phase(page), 'playing');
-    assert.equal(await page.locator('#score').innerText(), '10');
-    assert.equal(await page.locator('#best').innerText(), '10');
+    assert.equal(await page.locator('#score').innerText(), '5');
+    assert.equal(await page.locator('#best').innerText(), '5');
     await mkdir(join(projectRoot, 'test-results'), { recursive: true });
     await page.screenshot({ path: join(projectRoot, 'test-results/classic.png') });
     await page.clock.runFor(3600);
@@ -50,9 +50,9 @@ test('Classic plays a full remote-only round with fruit, record, game-over and r
     await page.keyboard.press('Enter');
     assert.equal(await phase(page), 'ready');
     assert.equal(await page.locator('#score').innerText(), '0');
-    assert.equal(await page.locator('#best').innerText(), '10');
+    assert.equal(await page.locator('#best').innerText(), '5');
     await page.reload();
-    assert.equal(await page.locator('#best').innerText(), '10');
+    assert.equal(await page.locator('#best').innerText(), '5');
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
@@ -94,7 +94,7 @@ test('settings, help and diagnostic round trips fit FHD and retain the correct m
     await page.getByRole('button', { name: 'Ton: an', exact: true }).click();
     await page.getByRole('button', { name: 'Hauptmenü', exact: true }).click();
     await page.getByRole('button', { name: 'So wird gespielt', exact: true }).click();
-    assert.match(await page.locator('#panel-detail').innerText(), /10 Punkte/);
+    assert.match(await page.locator('#panel-detail').innerText(), /5 Punkte/);
     await page.keyboard.press('Escape');
     await page.clock.runFor(450);
     await page.getByRole('button', { name: 'TV-Diagnose', exact: true }).click();
@@ -274,8 +274,9 @@ test('Adventure and Custom expose distinct rules, timers, maps and persistent pr
   const { page, errors } = await openPage();
   try {
     await page.getByRole('button', { name: 'Benutzerdefiniert', exact: true }).click();
-    await page.getByRole('button', { name: 'Früchte gleichzeitig: 3', exact: true }).click();
+    await page.getByRole('button', { name: 'Früchte: Plenty · 2–5', exact: true }).click();
     await page.locator('[data-command="customLayout"]').click();
+    await page.locator('[data-command="customGrowth"]').click();
     await page.getByRole('button', { name: 'Randdurchgang: aus', exact: true }).click();
     await page.getByRole('button', { name: 'Zeitlimit: ohne', exact: true }).click();
     const boxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
@@ -286,12 +287,12 @@ test('Adventure and Custom expose distinct rules, timers, maps and persistent pr
     assert.match(await page.locator('#round-info').innerText(), /Zeit/);
     await page.reload();
     await page.getByRole('button', { name: 'Benutzerdefiniert', exact: true }).click();
-    for (const name of ['Früchte gleichzeitig: 5', 'Randdurchgang: an', 'Zeitlimit: 60 s', 'Karte: Die alten Mauern']) await page.getByRole('button', { name, exact: true }).waitFor();
+    for (const name of ['Früchte: Eden · 5–10', 'Randdurchgang: an', 'Zeitlimit: 60 s', 'Karte: Die alten Mauern', 'Wachstum: Zufall · 1–5']) await page.getByRole('button', { name, exact: true }).waitFor();
     await page.getByRole('button', { name: 'Hauptmenü', exact: true }).click();
-    await page.getByRole('button', { name: 'Abenteuer · Level 1', exact: true }).click();
+    await page.getByRole('button', { name: 'Abenteuer · Level 1 · Arena 1', exact: true }).click();
     await page.clock.runFor(3300);
     assert.equal(await page.locator('#mode-label').innerText(), 'ABENTEUER');
-    assert.match(await page.locator('#round-info').innerText(), /Garten 1\/6.*Länge.*Zeit/);
+    assert.match(await page.locator('#round-info').innerText(), /Level 1\/5 · Arena 1\/10.*Länge.*Zeit/);
     await page.screenshot({ path: join(projectRoot, 'test-results/adventure.png') });
     await page.clock.runFor(6000);
     assert.equal(await phase(page), 'playing');
@@ -303,6 +304,71 @@ test('Adventure and Custom expose distinct rules, timers, maps and persistent pr
     await page.getByRole('button', { name: 'Abenteuer von vorne', exact: true }).waitFor();
     const homeBoxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
     assert.ok(homeBoxes.every(bottom => bottom <= 1080), JSON.stringify(homeBoxes));
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('cameras, overview and relative remote steering persist and held acceleration releases safely', async () => {
+  const { page, errors } = await openPage();
+  try {
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    await page.getByRole('button', { name: 'Bild und Ton', exact: true }).click();
+    await page.locator('[data-command="camera"]').click();
+    assert.match(await page.locator('[data-command="camera"]').innerText(), /Verfolger/);
+    await page.locator('[data-command="camera"]').click();
+    assert.match(await page.locator('[data-command="camera"]').innerText(), /Classic/);
+    await page.locator('[data-command="camera"]').click();
+    for (const command of ['overview', 'overview']) await page.locator('[data-command="' + command + '"]').click();
+    const boxes = await page.locator('button, #panel-detail').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
+    assert.ok(boxes.every(bottom => bottom <= 1080), JSON.stringify(boxes));
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Enter');
+    await page.clock.runFor(3300);
+    assert.equal(await page.locator('#stage').getAttribute('data-camera'), 'chaser');
+    await page.keyboard.down('ArrowUp'); await page.clock.runFor(100);
+    assert.match(await page.locator('#round-info').innerText(), /Beschleunigt/);
+    await page.keyboard.up('ArrowUp'); await page.clock.runFor(20);
+    assert.doesNotMatch(await page.locator('#round-info').innerText(), /Beschleunigt/);
+    await page.keyboard.press('ArrowLeft'); await page.clock.runFor(180);
+    assert.equal(await page.locator('#game-direction').innerText(), '↑');
+    await page.screenshot({ path: join(projectRoot, 'test-results/chaser.png') });
+    await page.keyboard.down('ArrowUp');
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await page.keyboard.up('ArrowUp');
+    assert.equal(await phase(page), 'paused');
+    assert.doesNotMatch(await page.locator('#round-info').innerText(), /Beschleunigt/);
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('snake-on-lg.settings.v2'));
+      localStorage.setItem('snake-on-lg.settings.v2', JSON.stringify({ ...saved, adventureLevel: 49, adventureCompleted: true }));
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    await page.getByRole('button', { name: 'Bild und Ton', exact: true }).click();
+    await page.locator('[data-command="camera"]').click();
+    assert.match(await page.locator('[data-command="camera"]').innerText(), /Ego/);
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Enter');
+    await page.clock.runFor(3300);
+    await page.screenshot({ path: join(projectRoot, 'test-results/first-person.png') });
+    await page.reload();
+    assert.equal(await page.locator('#stage').getAttribute('data-camera'), 'first');
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('cursor following steers in world coordinates through the perspective camera', async () => {
+  const { page, errors } = await openPage();
+  try {
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    await page.locator('[data-command="controls"]').click(); await page.locator('[data-command="controls"]').click();
+    await page.getByRole('button', { name: 'Bild und Ton', exact: true }).click();
+    await page.locator('[data-command="camera"]').click();
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Enter');
+    await page.clock.runFor(3300);
+    const box = await page.locator('canvas').boundingBox();
+    await page.mouse.move(box.x + box.width * 0.68, box.y + box.height * 0.47);
+    await page.clock.runFor(180);
+    assert.equal(await page.locator('#game-direction').innerText(), '↓');
+    await page.clock.runFor(180);
+    assert.equal(await page.locator('#game-direction').innerText(), '←');
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

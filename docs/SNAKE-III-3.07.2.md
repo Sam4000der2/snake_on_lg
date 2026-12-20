@@ -1,5 +1,9 @@
 # Originalreferenz: Snake III 3.07.2 gegen unsere Version 0.2.0
 
+**Umsetzung 0.3.0:** Der aktuelle Regelvertrag steht in [GAMEPLAY.md](GAMEPLAY.md).
+Diese Recherchematrix vergleicht weiterhin mit dem unveränderten Stand 0.2.0;
+„fehlt“ in den historischen Spalten ist keine aktuelle Funktionsliste.
+
 Stand: **20.12.2026**. Maßstab ist die vom Nutzer lokal bereitgestellte JAR.
 Der gewünschte Ausbau umfasst **Einzelspieler**. Mehrspieler bleibt außerhalb
 des Umsetzungsziels. Dieses Dokument aktualisiert die frühere
@@ -249,3 +253,8 @@ Für den Einzelspieler-Ausbau zuerst verifizierte Regelverträge ableiten:
 Der Code bleibt bei **0.2.0**. Die begonnenen frei abgeleiteten Regeländerungen
 wurden vollständig zurückgenommen. Diese Etappe liefert den nun am konkreten
 Snake III ausgerichteten Vergleich; sie behauptet keine fertige Originaladaption.
+
+Ergänzung für die unabhängige Implementierung (20.12.): `h` enthält außerdem die
+Special-Längenschwellen 11/13/14/15/16/16/18/20/22/24 für die zehn Arenen
+(Dekompilat: statischer Initialisierer, Verwendung in der Spawnprüfung). Auch diese
+Zahlen sind Parameterbefunde, keine Bestätigung eines durchgespielten Originals.

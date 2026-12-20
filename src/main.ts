@@ -1,4 +1,5 @@
 import { createClassicApp, createDiagnosticApp } from './app/index.ts';
+import { screenTarget } from './camera/index.ts';
 import { createAudio } from './audio/index.ts';
 import { attachInput, attachPointer } from './input/index.ts';
 import { createFrameClock } from './loop/index.ts';
@@ -70,8 +71,8 @@ function start(): void {
       sensitivity: state.saved.pointerSensitivity,
     };
   }, direction => classicApp.input({ kind: 'direction', direction, source: 'pointer' }), () => performance.now(), position => {
-    const config = classicApp.snapshot().round.game.config;
-    classicApp.input({ kind: 'target', position: position ? { x: position.x * config.columns - 0.5, y: position.y * config.rows - 0.5 } : null });
+    const camera = classicApp.snapshot().saved.camera;
+    classicApp.input({ kind: 'target', position, project: (game, point) => screenTarget(game, camera, point, canvas.width, canvas.height) });
   });
   const pauseFromPointer = () => {
     const state = classicApp.snapshot();

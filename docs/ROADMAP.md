@@ -1,6 +1,6 @@
 # Roadmap und Arbeitsstand
 
-Stand: 19.12.2026, 0.2.0. Nur tatsächlich ausgeführte Arbeit abhaken.
+Stand: 20.12.2026, 0.3.0. Nur tatsächlich ausgeführte Arbeit abhaken.
 
 ## Projektbasis und P0
 
@@ -36,62 +36,47 @@ Vom Nutzer ausdrücklich im aktuellen Ausbau beauftragt.
 - [ ] Lesbarkeit/Lautstärke und Eingabegefühl auf dem G4 abstimmen.
 - [ ] 20 Minuten am TV und tatsächliche Framerate (Ziel 60 Bilder/s) messen.
 
-## P3 – Abenteuer und Benutzerdefiniert
+## P3 – Referenztreuer Einzelspieler-Ausbau 0.3.0
 
-Vom Nutzer vorgezogen: alle drei Spielmodi schon in 0.2.0 lokal umgesetzt.
+Vom Nutzer nach JAR-/Dekompilatvergleich ausdrücklich mit „bitte einbauen“ beauftragt.
+Die frühere Sechs-Gärten-/Stern-/Zeitstopp-Auslegung aus 0.2.0 ist ersetzt.
 
-- [x] Sechs eigene Abenteuerkarten mit verbundenem Boden, Ziel-Länge, Tor und Timer.
-- [x] Tolerante Kollisionen: blockierter Zug, Verlust bei Sackgasse oder Zeitablauf.
-- [x] Pilz/Zeitstopp, Schnecke und Stern samt Ablauf und sichtbaren Symbolen.
-- [x] Levelwechsel, Punkteübernahme, gespeicherter Fortschritt und Modus-Bestwerte.
-- [x] Custom: Karte, Fruchtzahl, Hindernisse/Items, Randdurchgang, Timer und Zufallskonfiguration.
-- [x] Reine Tests weisen alle sechs Levelabschlüsse im Zeitbudget nach.
-- [x] Browser prüft beide neuen Modi, Regelmenüs, Timer/HUD und gespeicherte Custom-Werte.
-- [ ] Alle sechs Abenteuerkarten und ausgewählte Custom-Kombinationen auf dem TV spielen.
-- [ ] Original-Abenteuer-Selbstbissdetails und vollständige Itemliste bei zusätzlichem Referenzmaterial abgleichen.
+- [x] Statische Referenz und Dekompilat mit Fundstellen dokumentieren, Mehrspieler ausnehmen.
+- [x] Zehn neue variable Arenen × fünf Level-Stufen; Raster/Ziele/Zeiten nach Referenz.
+- [x] Startlänge 9, +5 Punkte je Wachstumsiteration, Classic-/Random-Wachstum.
+- [x] Pilz: 1500 ms Bewegungssperre, Kürzung/Punkteabzug, weiterlaufende Uhr.
+- [x] Schnecke/Blitz/Serum/Wirbel/Pfeil/Diät, Verbrauch und Effektzeitbudgets.
+- [x] Abenteuer-Wandrückstoß, Körperbiss, Tor-Latch und Brückenfestlegungen.
+- [x] Food Classic/Plenty/Eden, zeitgesteuerter Spawn und höchstens drei Specials.
+- [x] Acht Körpernachbarn zerstören Steine/Kisten, Punkte oder Kistenspecial.
+- [x] Kameras Draufsicht/Verfolger/Ego, Übersicht und invertierte Cursorprojektion.
+- [x] Relative Remote-Kurven, optionaler Halte-Boost und sichere Rückkehr aus Pause.
+- [x] Positionshinweise mit Distanzdämpfung und Stereopanorama, Mono-Fallback.
+- [x] Ego nach Stufe 5/Arena 10 freischalten; Profile/alte Bestwerte sicher migrieren.
+- [x] Eigene offene Randfallregeln und unabhängige Karten ausdrücklich dokumentieren.
+- [x] Check, 80 Verhaltenstests, 15 Browserabläufe und zwei unabhängige Reviews mit 0 Findings.
+- [ ] Alle zehn Karten, spätere Tempo-Stufen und Custom-Kombinationen auf dem TV spielen.
+- [ ] Verbleibende Original-Brücken-/Grenzfälle durch tatsächliche Originalausführung prüfen.
 
-Regeln: [GAMEPLAY.md](GAMEPLAY.md). Der neue
-[Snake-III-Vergleich](SNAKE-III-3.07.2.md) dokumentiert Abweichungen und
-Originaldetails mit unterschiedlicher Belegstärke. Originalkarten,
-3D-Verfolgerkamera, Positionsaudio und Bluetooth-Mehrspieler fehlen weiterhin.
+Verträge: [GAMEPLAY.md](GAMEPLAY.md), [Architektur](ARCHITECTURE.md).
+Die [Referenzmatrix](SNAKE-III-3.07.2.md) bleibt historischer Vergleich mit 0.2.0;
+aktueller Umsetzungsstand steht im Regelvertrag. Originalkarten und Bluetooth
+bleiben ausgenommen. Keine vollständige Originalidentität behaupten.
 
-## Vertiefter Originalvergleich – Recherche abgeschlossen, Detailnachweise offen
+## Öffentliche Ausgabe 0.3.0
 
-- [x] Mehrsprachige Recherche und tatsächlichen Quelltext von 0.2.0 (`0d6f2ce`) vergleichen.
-- [x] Grundprinzipien, fehlende Merkmale, eigene Parameter und ungesicherte Originaldetails getrennt dokumentieren.
-- [x] Quellenqualität und Unterschiede zwischen 3D-/Sprite-Fassungen sowie fremden Snake-Titeln festhalten.
-- [ ] Original-Spielhilfe/Gerätefassung für Schrumpfen, Stun und Selbstbiss eindeutig nachweisen.
-- [x] Nutzerreferenz `SnakeIII-3.07.2.jar` lokal finden, Manifest und Spielhilfe lesen.
-- [x] Sechs Specials, Pilz-Bewegungsstopp, Growth und Umschließen aus Hilfetexten abgleichen.
-- [x] Statisch zehn Arenavorlagen/fünf Level-Stufen, Ziele/Zeiten und Ego-Kamera-Freischaltung prüfen.
-- [x] Kamerabhängiges Beschleunigen durch Halten in der Originalhilfe nachweisen.
-- [x] Bereitgestellte CFR-Dekompilate lesen, kritische Regeln gegen dieselbe JAR prüfen.
-- [x] Zentrale Zeitbudgets, Itemverbrauch, Growth, Spawn, Wand-/Körperreaktionen und Acht-Nachbarn-Regel dokumentieren.
-- [ ] Verbleibende Item-/Brückenrandfälle, Längenobergrenzen und Laufzeitverhalten gezielt prüfen.
-- [ ] Weitere Kollisionspfade, Fortschrittsdetails und Kampagnenende anhand der Referenz prüfen.
-- [ ] Danach Einzelspieler-Regeländerungen sowie Kamera-/Audioausbau modular priorisieren.
+- [x] MIT, sichtbarer Vibe-Coding-Hinweis, gemeinfreie Musik und Paket-Lizenzhinweise.
+- [x] Release Notes/Installationsanleitung und GitHub-CI für aktuelle Version pflegen.
+- [x] Frisches Releasepaket, drei Prüfsummen und sieben Appdateien gegen dist geprüft.
+- [x] Beide aktuellen unabhängigen Reviews in zweiter Runde mit 0 Findings; Berichte unter reviews/.
+- [ ] GitHub-Repository und Pre-release veröffentlichen; bisher API-Zugang blockiert.
 
-**Nutzerpräzisierung:** Tatsächliches Snake III bleibt der Maßstab. Mehrspieler
-ist vom Ausbau ausgenommen; der frühere Mehrspieler-Vergleich bleibt als
-historischer Unterschied dokumentiert. Die ergänzte Itemtabelle ist keine neue
-Regelspezifikation; die tatsächliche JAR-Hilfe weicht bei mehreren Einträgen ab.
-
-Der Rechercheauftrag selbst verändert keine Spiellogik und erhöht die Version nicht.
-
-## Öffentliche Ausgabe 0.2.0
-
-- [x] MIT, sichtbarer Vibe-Coding-Hinweis und Musiknachweis im Paket.
-- [x] Release Notes, Installationsanleitung und `release:prepare` mit Prüfsummen.
-- [x] GitHub-CI mit geprüftem IPK als Release-Asset vorbereiten.
-- [x] Beide aktuellen unabhängigen Reviews auf Basis `4b8c060` nach Race-Korrekturen mit 0 Findings abschließen; Berichte unter `reviews/`, lokaler Abschlussstand in `git log`.
-- [ ] GitHub-Repository und Pre-release tatsächlich veröffentlichen; API-Zugang bislang blockiert.
-
-Aktuelle Ergebnisse: [Prüfprotokoll 0.2.0](test-runs/2026-12-19-garden.md).
-Geräteprüfung: [TV-Testplan](TV-TESTPLAN.md). Veröffentlichung: [RELEASING.md](RELEASING.md).
+Aktuelles [Prüfprotokoll](test-runs/2026-12-20-snakeiii.md),
+[TV-Testplan](TV-TESTPLAN.md), [Veröffentlichungsablauf](RELEASING.md).
+Historischer Gartenstand: [0.2.0](test-runs/2026-12-19-garden.md).
 
 ## Fortsetzung
 
-Zuerst offene Abnahme und Veröffentlichung abschließen, danach aus echten
-Rückmeldungen priorisieren. Neue Originalreferenzen für Regelabgleich mit Quelle
-und Version festhalten. MEMORY und betroffene Verträge aktualisieren; keine
-Gerätetests oder Cloud-Läufe aus Browsererfolgen ableiten.
+Geräteabnahme und Veröffentlichung bei verfügbarem Zugang abschließen. Neue
+Originalbeobachtungen mit Gerätefassung/Fundstelle festhalten; eigene Randfälle
+nur aufgrund klarer Nachweise ändern. MEMORY und Verträge aktuell halten.

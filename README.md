@@ -4,8 +4,9 @@ Ein modulares Snake-Spiel für den **LG OLED55G49LS (G4, Modelljahr 2024)**.
 Offline als `.ipk` über den webOS Dev Manager installieren und mit der
 Fernbedienung spielen. Farbiger Gartenstil, angelehnt an Nokia Snake III.
 
-**Version 0.2.0:** Classic, Abenteuer mit sechs Gärten und Benutzerdefiniert;
-drei Steuerungen, anpassbare Schlange, Musik, Effekte und Vollbildansicht.
+**Version 0.3.0:** Classic, Abenteuer mit fünf Level-Stufen × zehn eigenen Arenen
+und Benutzerdefiniert; Snake-III-Regeln, sechs Specials, Verfolger-/Ego-Kamera,
+drei Steuerungen, anpassbare Schlange, Musik, Positionshinweise und Vollbild.
 Lokale Verifikation vorhanden; die echte LG-Geräteabnahme steht aus.
 
 **Vibe Coding:** Das Projekt entsteht im Dialog mit dem Nutzer mit **OpenAI
@@ -16,7 +17,7 @@ eigene Grafik unter [MIT-Lizenz](LICENSE).
 
 Die öffentliche GitHub-Veröffentlichung samt Release ist beauftragt. Sie bleibt
 bis zu einem erreichbaren GitHub-API-Zugang offen.
-[Release Notes](docs/releases/v0.2.0.md), [Installation](docs/INSTALL.md),
+[Release Notes](docs/releases/v0.3.0.md), [Installation](docs/INSTALL.md),
 [Veröffentlichungsablauf](docs/RELEASING.md).
 
 ## Spielen
@@ -24,27 +25,32 @@ bis zu einem erreichbaren GitHub-API-Zugang offen.
 | Modus | Aufgabe |
 | --- | --- |
 | Classic | Eine Frucht sammeln, wachsen, Wände und Körper meiden; Bestwert je Tempo |
-| Abenteuer | In sechs eigenen Gärten Ziellänge erreichen und das Tor vor Zeitablauf betreten; Fortschritt gespeichert |
-| Benutzerdefiniert | Kartenwahl, 1/3/5 Früchte, Hindernisse, Power-ups, Randdurchgang, Zeitlimit und Zufallskonfiguration |
+| Abenteuer | In 50 Abschnitten auf zehn eigenen Karten Ziellänge erreichen und das Tor vor Zeitablauf betreten; Fortschritt gespeichert |
+| Benutzerdefiniert | Kartenwahl, Food Classic/Plenty/Eden, Classic-/Random-Wachstum, Hindernisse, Power-ups, Randdurchgang, Zeitlimit und Zufallskonfiguration |
 
-Pilz: 5 Sekunden Zeitstopp. Schnecke: 30 Züge langsamer. Stern: 30 Züge doppelte
-Fruchtpunkte. In Abenteuer blockieren Wand-/Körperberührungen die Bewegung;
-Sackgasse oder Zeitablauf beenden die Runde. Die genauen Regeln, Karten und
-eigenen Designwerte stehen unter [Spielregeln](docs/GAMEPLAY.md).
+Normale Frucht: +5 Punkte/+1 Segment, Startlänge 9. Pilz hält die Schlange
+1500 ms an, kürzt und zieht Punkte ab; die Uhr läuft weiter. Schnecke/Blitz,
+Serum, Wirbel, Pfeil und Diätgetränk ersetzen die früheren eigenen Items.
+Abenteuer bietet Wandrückstoß, Körperbiss und ein dauerhaft geöffnetes Tor nach
+Ziellänge. Steine/Kisten durch acht Körpernachbarn zerstören. Referenzwerte,
+eigene Karten und offene Randfälle stehen unter [Spielregeln](docs/GAMEPLAY.md).
 
 Einstellungen → Steuerung: **Steuerkreuz**, **Zeigerbewegung** oder **Zeiger folgen**.
 Der letzte Modus steuert bei jedem Zug zur Cursorposition und beachtet die
 erlaubten Nachbarzellen. Die Schlange fährt nach Ankunft weiter; lokale Lenkung
 garantiert keinen vollständigen sicheren Weg. Zeiger-Modi brauchen den sichtbaren
 Cursor innerhalb des Spielfelds. Empfindlichkeit 1–5 gilt für relative Zeigerbewegung.
-Menüs bleiben in allen Modi mit dem Steuerkreuz bedienbar.
+Menüs bleiben in allen Modi mit dem Steuerkreuz bedienbar. Draufsicht lenkt
+absolut; Verfolger/Ego dreht mit Links/Rechts und beschleunigt beim Halten von
+Hoch. In der Draufsicht die aktuelle Richtung halten. Beschleunigen ist abschaltbar.
 
 **OK** bestätigt oder pausiert, **Zurück** navigiert beziehungsweise öffnet die
 Pause. Start/Fortsetzen beginnen mit 3–2–1. Neustart und Verlassen einer laufenden
 Runde benötigen eine Bestätigung. Nach Home oder Fokusverlust bleibt die Runde
 pausiert. Im Browser: Pfeile, Enter und Escape.
 
-Einstellungen → **Bild und Ton**: drei Farben und drei Muster, Vollbild,
+Einstellungen → **Bild und Ton**: Draufsicht, Verfolgerkamera, Übersichtskarte,
+Ego-Kamera nach Abenteuerabschluss, drei Farben und drei Muster, Vollbild,
 Musikschalter sowie getrennte Musik-/Effektlautstärken. „Ton“ ist der gemeinsame
 Hauptschalter. Musik ist eine eigene synthetische Wiedergabe der gemeinfreien
 Melodie **Greensleeves**; [Herkunft und Nachweis](docs/MUSIC.md). Alle Ressourcen
@@ -75,13 +81,14 @@ npm run release:prepare
 ```
 
 `check` prüft TypeScript, Modulgrenzen, Importzyklen, JS-Syntax und Manifest.
-Verhaltenstests decken alle Modi, abschließbare Karten, Pause/Timer, Steuerung,
+Verhaltenstests decken alle Modi, legale Abschlusszeugen mit kontrollierten
+Früchten für alle 50 Stufen, Pause/Timer, Steuerung,
 Musik, Speicher und Paketformat ab. Browsertests prüfen auch echte Audioquellen,
 Vollbild, Offline-Datei-URL und Screenshots unter dem ignorierten `test-results/`.
 Browserpfad bei Bedarf über `BROWSER_EXECUTABLE` setzen; sonst vorhandenes
 Chrome/Chromium oder einen installierten Playwright-Browser nutzen.
 
-`release:prepare` erzeugt `release/de.local.snakeonlg_0.2.0_all.ipk`,
+`release:prepare` erzeugt `release/de.local.snakeonlg_0.3.0_all.ipk`,
 `INSTALL.md`, `RELEASE_NOTES.md` und `SHA256SUMS`. `npm run package` erzeugt nur
 das IPK. `.npmrc` deaktiviert Dependency-Lifecycle-Skripte; der echte Build prüft
 esbuild. Keine globale Installation oder Runtime-Abhängigkeit erforderlich.
@@ -113,8 +120,9 @@ und Plattformzugriff liegen in eigenen Modulen. Ein geteilter Kern bedient alle
 drei Modi; automatisch geprüfte Importkanten erhalten die Modularität.
 Die bisherige „TV-Diagnose“ bleibt mit Testton, Geräteinfo, Speicher und
 Tasteneventanzeige erreichbar. Speicherformat v2 ergänzt alte Profile um Defaults
-und übernimmt ursprüngliche Diagnose-v1-Werte.
+und übernimmt ursprüngliche Diagnose-v1-Werte. Ältere Bestwerte werden wegen
+der geänderten Punktregeln einmalig archiviert; neue Rekordtabellen beginnen bei 0.
 
 Nächste Schritte: echte Geräteabnahme und öffentliche Veröffentlichung bei
 verfügbarem GitHub-Zugang. Das aktuelle lokale Ergebnis steht im
-[Prüfprotokoll 0.2.0](docs/test-runs/2026-12-19-garden.md).
+[Prüfprotokoll 0.3.0](docs/test-runs/2026-12-20-snakeiii.md).

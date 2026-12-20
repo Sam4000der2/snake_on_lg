@@ -1,6 +1,6 @@
 # Architektur
 
-Stand: Version 0.2.0, 19.12.2026. Classic, Abenteuer, Custom und Diagnose verwenden
+Stand: Version 0.3.0, 20.12.2026. Classic, Abenteuer, Custom und Diagnose verwenden
 eine gemeinsame App-Verdrahtung. [Produktziel](../PROJECT.md), [Regeln](GAMEPLAY.md).
 
 ## Module und Verträge
@@ -8,11 +8,12 @@ eine gemeinsame App-Verdrahtung. [Produktziel](../PROJECT.md), [Regeln](GAMEPLAY
 | Modul | Besitz und Vertrag |
 | --- | --- |
 | `game` | Reiner Rasterzustand, `createGame`/`step`, Fruchtwahl, Kollision, `legalDirections` und Ereignisse; kein DOM/Uhr/Audio/Storage |
-| `levels` | Sechs eigene Kartendaten, Ziele/Zeiten, Custom-Defaults/Validierung/Zufall; liefert Optionen an denselben Kern |
-| `play` | Spielsitzung, Countdown, feste Zeitschritte, Timer/Zeitstopp, Input-Puffer und Cursorziel |
+| `levels` | Zehn eigene variable Arenen × fünf Level-Stufen, Ziele/Zeiten, Custom-Defaults/Validierung/Zufall; liefert Optionen an denselben Kern |
+| `play` | Spielsitzung, Countdown, feste Zeitschritte, Rundenuhr, Bewegungssperren, Effektbudget, Halte-Boost, Input-Puffer und Cursorziel |
 | `settings` | Tempo, Steuerungsarten, Farben/Muster und Lautstärkestufen als Daten |
 | `input` | Tastencodes/Gate, FIFO-Puffer, relative Gesten und absolute Zielposition; `followTarget` nutzt legale Züge des Kerns |
 | `app` | Routen und Commands, Persistenz, Score/Fortschritt und fachliche Audioereignisse über Ports |
+| `camera` | Reine Bodenprojektion/Inverse und quadratische Rastereinpassung, gemeinsam für Pointer und Renderer |
 | `render` | Canvas-Szenen, gecachter Garten, Schlange/Früchte/Mauern/Items/Tor; keine Regelmutation |
 | `ui` | DOM-Menüs/HUD, sichtbarer Fokus, Bild-/Tonwerte und Vollbild-Layout |
 | `platform` | Sichtbarkeit/Back, Cursorwechsel und Fullscreen-API mit Fallback |
@@ -48,20 +49,24 @@ Classic hat eine Frucht; `extraFood` ergänzt weitere Früchte ohne zweiten Kern
 Kollisionsprüfung berücksichtigt Wachstum und die frei werdende Schwanzzelle.
 
 Optionen besitzen Modus, Mauern, Randregel, Früchte, Items und optionales Tor/Ziel.
-Classic/Custom verlieren bei Kollision; Abenteuer blockiert einen unmöglichen Zug
-und verliert erst, wenn kein zulässiger Zug existiert. Tor ist bis zur Ziellänge
-blockiert. Die genaue Auslegung und eigenen Werte stehen in GAMEPLAY.md.
+Classic/Custom verlieren bei Kollision, außer einer möglichen Serum-/Pfeilaktion.
+Abenteuer verwendet Wandrückstoß mit Bewegungssperre oder Körperbiss/Kürzung.
+Tor bleibt nach erstmaliger Ziellänge offen. Details und eigene Festlegungen
+stehen in GAMEPLAY.md. Interne Kernteile: `geometry` für Kollisionen/legale Züge,
+`spawn` für endliche erreichbare Positionslisten, `specials` für Itemregeln und
+Acht-Nachbarn-Zerstörung. Öffentlicher Zugang bleibt `game/index.ts`.
 
 `play` besitzt die Phasen `idle`, `ready`, `playing`, `paused`, `over`. Countdown
 3 Sekunden, erster Zug danach erst nach vollem Intervall. Pro Rasterzug höchstens
 eine gepufferte Kurve. Keine Repeats im Spiel, höchstens zwei gültige Kurven FIFO.
 Bei langen Lücken über 250 ms pausieren und keine Nachholzüge ausführen.
 
-Nur `playing` verbraucht Timerzeit. Zeitstopp reduziert seinen eigenen Rest und
-zieht nur den nicht eingefrorenen Frameanteil vom Timer ab. Pause erhält aktive
-Item-Restzeiten. Schnecke verdoppelt das Rasterintervall; Stern ändert Fruchtpunkte;
-diese beiden Effekte laufen über erfolgreiche Rasterzüge aus. Timerverlust bleibt
-ein Kernereignis, dessen Ablauf von der Sitzung ausgelöst wird.
+Nur `playing` verbraucht Timerzeit. Pilz/Rückstoß/Wirbel halten Bewegung an,
+während die Uhr weiterläuft. Tempoeffekte haben 5000 ms Budget ohne Stoppzeit;
+Pause erhält beide Restzeiten. `advanceEffects(state, elapsed)` ist eine reine
+Kernfunktion, die Sitzung liefert die Zeit. Food-/Special-Spawnintervalle und
+automatische Tempoerhöhungen liegen in `play`, Tabellenwerte in `levels`.
+Haltebeschleunigung ist flüchtig, bei Pause/Start/Verlassen löschen.
 
 ## Cursor und Vollbild
 
@@ -70,7 +75,12 @@ Schwellen 48/36/24/16/10 und Dominanzfaktor 1,2 reduzieren Zittern. Nach Lücken
 Ein-/Austritt und Cursorwechsel wird eine neue Basis gesetzt.
 
 Im Follow-Modus wird eine normalisierte Cursorposition in Rasterkoordinaten
-übersetzt und pro Zug neu bewertet. `followTarget` verwendet `legalDirections`
+übersetzt und pro Zug neu bewertet. `camera.screenTarget` berücksichtigt
+Letterboxing beziehungsweise die inverse Perspektivprojektion; Himmel ist kein Ziel.
+Die Input-Aktion trägt optional eine reine Projektion. `play` hält das rohe
+Bildschirmziel und löst vor jedem Rasterzug und für Snapshots mit dem aktuellen
+Spielzustand neu auf; kein Kameraimport im Kern oder der Sitzung. Relative
+Remote-Kurven werden gegen die letzte gepufferte Richtung aufgelöst. `followTarget` verwendet `legalDirections`
 und `destination` des Kerns, besitzt keine eigenen Kollisionsregeln. Es bevorzugt
 den kleinsten Manhattan-Abstand und bei Gleichstand die aktuelle Richtung.
 Kein vollständiger Wegfinde-Autopilot. Pause/Resize/Cursorwechsel leeren das Ziel.
@@ -88,13 +98,18 @@ verfügbar. Canvas-Auflösung bleibt 990 × 594, Seitenverhältnis bei CSS-Skali
 
 Schlüssel `snake-on-lg.settings.v2`: ursprüngliche Diagnosewerte, Tempo/Bestwerte,
 Steuerungsart/Empfindlichkeit, Farben/Muster, Vollbild, Musik/Lautstärken,
-Custom-Konfiguration, Abenteuerfortschritt und getrennte Modus-Bestwerte.
+Custom-Konfiguration, Kamera/Übersicht/Boost, Abenteuerfortschritt/-abschluss
+und getrennte Modus-Bestwerte.
 Fehlende neue Felder älterer gültiger v2-Profile erhalten Defaults. Diagnose-v1
 wird weiterhin übernommen. Explizit ungültige Werte werden abgewiesen. Bei
 Schreibfehlern hält der geteilte Adapter Werte für die laufende Sitzung vor.
+`rulesVersion: 3` archiviert alte Punktetabellen einmalig in Legacy-Feldern und
+setzt aktive Tabellen zurück; neue Werte dürfen Archive nicht überschreiben.
 Neue Rekorde/Einstellungen speichern, nicht pro Frame; keine laufende Runde speichern.
 
-`GameAudioPort` erweitert den Diagnose-Audioport um `begin(options)` und `cue`.
+`GameAudioPort` erweitert den Diagnose-Audioport um `begin(options)`, `cue` und optional `locate`.
+Positionshinweise alle 1500 ms zum nächsten Objekt mit Distanzdämpfung und
+kamerabezogenem Stereopanorama, Mono-Fallback bei fehlendem StereoPanner.
 Eine einmalig erzeugte Mono-PCM-Fassung von Greensleeves wird geloopt. Klänge
 werden per AudioContext geplant; keine zusätzlichen Scheduler-Timer oder Downloads.
 Nach Pause/Hintergrund alle Quellen stoppen und Context suspendieren. Generationen
@@ -128,5 +143,15 @@ Pre-release. Noch kein Cloud-Lauf wegen API-Zugangssperre. [RELEASING.md](RELEAS
 - Ein gemeinsamer Kern für die drei Snake-III-inspirierten Modi, eigene Leveldaten.
 - Direkte Cursorverfolgung über legalen lokalen Schritt; keine zweite Regelengine.
 - Gemeinfreie Melodie neu synthetisieren, ohne fremde Aufnahme und Offline-Abhängigkeit.
-- Farben/Muster und großes Layout ergänzen den Renderer; feste Draufsicht bleibt erhalten.
+- Farben/Muster und großes Layout ergänzen den Renderer. Seit 0.3.0 zusätzliche
+  Softwareperspektive in `render/scene.ts`, Übersicht in `render/overview.ts`;
+  keine Laufzeitbibliothek oder zusätzliche Plattformabhängigkeit.
 - Hardware-Nachweise und öffentliche Veröffentlichung bleiben von lokalen Checks getrennt.
+
+## Entscheidungen vom 20.12.2026
+
+- Referenzregeln unabhängig nachbauen; Originalcode/-raster/-assets bleiben außerhalb des Git-Repos.
+- Zehn neue Kartendesigns mit statisch geprüften Raster-/Ziel-/Zeittabellen.
+- Brücken-/Mindestlängen-/Kistenlimitfälle ausdrücklich als TV-Festlegungen dokumentieren.
+- Schema v2 beibehalten, Regelgeneration separat erfassen und alte Bestwerte archivieren.
+- Projektion/Inverse gemeinsam verwenden; Weltkoordinaten bleiben Eigentum des Spielkerns.

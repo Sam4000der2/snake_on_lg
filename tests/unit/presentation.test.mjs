@@ -60,8 +60,8 @@ test('fullscreen handles actual enter/exit, unsupported environments and denied 
 test('older profiles acquire presentation and game-mode defaults; bad new values are rejected', () => {
   const old = { version: 2, muted: true, probeCount: 8, difficulty: 'easy', highScores: { easy: 20, normal: 0, fast: 0 }, controlMode: 'pointer', pointerSensitivity: 5 };
   const load = value => createStorage(() => ({ getItem: key => key.endsWith('.v2') ? JSON.stringify(value) : null, setItem() {} })).load();
-  assert.deepEqual(load(old).data, { ...defaultData(), ...old });
-  for (const patch of [{ musicVolume: -1 }, { effectsVolume: 99 }, { snakeColor: 'blue' }, { snakePattern: null }, { fullscreen: 1 }, { custom: { ...defaultData().custom, fruits: 0 } }, { adventureLevel: 6 }, { modeHighScores: { adventure: -1, custom: 0 } }]) assert.equal(load({ ...defaultData(), ...patch }).ok, false);
+  assert.deepEqual(load(old).data, { ...defaultData(), ...old, highScores: defaultData().highScores, legacyHighScores: old.highScores, legacyModeHighScores: defaultData().modeHighScores });
+  for (const patch of [{ musicVolume: -1 }, { effectsVolume: 99 }, { snakeColor: 'blue' }, { snakePattern: null }, { fullscreen: 1 }, { custom: { ...defaultData().custom, fruits: 0 } }, { adventureLevel: 50 }, { modeHighScores: { adventure: -1, custom: 0 } }]) assert.equal(load({ ...defaultData(), ...patch }).ok, false);
 });
 
 test('a terminal cue invalidates delayed music startup without reopening audio after Game over', async () => {
@@ -107,4 +107,16 @@ test('a no-op fullscreen request cannot swallow a following opposite request in 
   assert.equal(doc.fullscreenElement, null);
   await Promise.all([display.setFullscreen(false), display.setFullscreen(true)]);
   assert.ok(doc.fullscreenElement);
+});
+
+test('position cues use stereo panning and cannot restart stopped audio', async () => {
+  const { context, nodes } = audioContext(), panners = [];
+  context.createStereoPanner = () => { const p = { pan: { value: 0 }, connect() {}, disconnect() {} }; panners.push(p); return p; };
+  const audio = createAudio(() => context);
+  audio.locate({ pan: 1, distance: 3, special: false }); assert.equal(nodes.length, 0);
+  await audio.begin({ music: false, musicVolume: 0, effectsVolume: 60 });
+  audio.locate({ pan: -0.75, distance: 3, special: true });
+  assert.equal(panners[0].pan.value, -0.75); assert.equal(nodes[0].starts, 1);
+  audio.stop(); audio.locate({ pan: 1, distance: 2, special: false });
+  assert.equal(nodes.length, 1); assert.ok(nodes[0].stops >= 1);
 });

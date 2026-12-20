@@ -1,6 +1,6 @@
 # Projekt: Snake on LG
 
-Stand: 19.12.2026, Version **0.2.0**. Lokal implementiert, echte Geräteabnahme offen.
+Stand: 20.12.2026, Version **0.3.0**. Lokal implementiert, echte Geräteabnahme offen.
 
 ## Auftrag und Zielgerät
 
@@ -42,15 +42,17 @@ Verbindliche Beschreibung: [Spielregeln](docs/GAMEPLAY.md). Der
 
 | Modus | Umgesetzter Umfang |
 | --- | --- |
-| Classic | 30 × 18, Startlänge 4, eine Frucht, +10 Punkte/+1 Segment, Wände/Körper tödlich, voller Spielplan gewinnt, drei Tempi und getrennte Bestwerte |
-| Abenteuer | Sechs eigene Karten, je drei Früchte, Ziel-Länge und anschließend geöffnetes Tor, Timer, tolerante Kollisionen, Verlust bei Sackgasse/Zeitablauf, Items, Fortschritt und eigener Bestwert |
-| Benutzerdefiniert | Sechs Karten, 1/3/5 Früchte, Hindernisse/Items an/aus, Randdurchgang, optional 60/120/180 s, Zufallskonfiguration, eigener Bestwert |
+| Classic | 30×18, Startlänge 9, eine Frucht, +5 Punkte/+1 Segment, tödliche Kollisionen, Längenlimit 149, Bestwert je Tempo |
+| Abenteuer | Zehn eigene variable Arenen × fünf Level-Stufen, Eden-Food, Ziellänge/Tor/Timer, Rückstoß/Körperbiss, Specials und gespeicherter Fortschritt |
+| Benutzerdefiniert | Zehn Karten, Food Classic/Plenty/Eden, Wachstum Classic/Random, Hindernisse/Specials, Randdurchgang, optional 60/120/180 s und Zufall |
 
-Pilz friert den Timer 5 Sekunden ein, Schnecke verlangsamt 30 Züge, Stern verdoppelt
-Fruchtpunkte für 30 Züge. Dauer, Punkte, Karten und die beiden letzten Itemtypen
-sind dokumentierte eigene Startwerte; vollständige Originalwerte sind nicht belegt.
-Alle sechs Gärten werden auf zusammenhängende freie Felder und legal erreichbare
-Levelabschlüsse geprüft. Die Schlange kann durch ihren Körper Wege selbst versperren.
+Pilz stoppt die Bewegung 1500 ms und kürzt samt Punkteabzug, die Uhr läuft weiter.
+Schnecke/Blitz, Serum, Wirbel, Pfeil und Diätgetränk folgen den statischen
+Referenzbefunden. Körperbrücken und Zerstören von Steinen/Kisten durch acht
+Nachbarzellen sind implementiert; offene Original-Randfälle mit eigenen
+Festlegungen in GAMEPLAY.md. Keine vollständige Originalidentität behaupten.
+Alle Arenen haben zusammenhängende freie Felder; kontrollierte Fruchtpositionen
+belegen legale Abschlusswege für 50 Stufen, keinen zufälligen Komplettlauf.
 
 Start und Fortsetzen mit 3–2–1; begrenzter Richtungspuffer, kein 180°-Wenden.
 Pause/Hintergrund stoppt Timer, Bewegung und Audio; Rückkehr startet nicht automatisch.
@@ -61,7 +63,7 @@ Menüs, Hilfe, Pause, Game-over, Diagnose und Beenden sind mit Remote erreichbar
 
 | Eingabe | Verhalten |
 | --- | --- |
-| Steuerkreuz | Menüs in allen Steuerungsarten; im D-pad-Modus absolute Spielrichtung |
+| Steuerkreuz | Menüs in allen Steuerungsarten; D-pad: Draufsicht absolut, Verfolger/Ego relativ links/rechts; optional Halte-Boost |
 | Relative Zeigerbewegung | Kurzer Impuls lenkt nach dominanter Achse, Schwelle abhängig von Empfindlichkeit 1–5 |
 | Cursor direkt folgen | Zielposition pro Rasterzug erneut auswerten, erlaubten Nachbar wählen; kein vollständiger Wegfinde-Autopilot |
 | OK / Canvas-Klick | Bestätigen oder pausieren; Doppelereignisse/Repeat unterdrücken |
@@ -78,7 +80,9 @@ Ablehnung bleibt das große Layout nutzbar. Verlassen der Browser-Vollansicht pa
 
 ## Darstellung, Ton und Modularität
 
-Feste Draufsicht mit räumlich gezeichneter 2D-Grafik. Die Schlange ist in drei
+Draufsicht sowie Canvas-Softwareperspektive für Verfolger/Ego; reine
+Kameraprojektion und inverse Cursorabbildung im Modul `camera`. Ego nach
+Abschluss von Stufe 5/Arena 10, Übersicht zuschaltbar. Die Schlange ist in drei
 Paletten (Koralle, Limette, Sonnengelb) und Ringel/Punkte/einfarbig anpassbar.
 Gartenhintergrund wird gecacht; keine Regelberechnung im Renderer.
 Rendering-Ziel 60 Bilder/s; echte Leistung und Lesbarkeit aus Sitzentfernung am TV prüfen.
@@ -97,21 +101,17 @@ Ports und automatischer Importprüfung. Drei Modi verwenden denselben Kern.
 
 Lokal: Check, Verhaltenstests, Browserabläufe, sichtbare Screenshots, deterministisches
 IPK und Release-Prüfsummen; zwei unabhängige Reviews nach AGENTS vor Commit.
-Aktuelle Ergebnisse im [Prüfprotokoll](docs/test-runs/2026-12-19-garden.md).
+Aktuelle Ergebnisse im [Prüfprotokoll](docs/test-runs/2026-12-20-snakeiii.md).
 
 Offen: Installation/Update am G4, tatsächliche Firmware, echte Remote-Latenz,
 Audio/Lesbarkeit und 20-Minuten-Leistungstest; offizieller CLI-Vergleich.
 Browser- und Hardware-Ergebnisse strikt trennen. [TV-Testplan](docs/TV-TESTPLAN.md).
 
-Die lokal bereitgestellte JAR 3.07.2 enthält lesbare Original-Spielhilfe.
-Sie belegt sechs Special-Effektklassen, Growth und zerstörbare Hindernisse durch
-Umschließen. Der Pilz hält dort die Schlange an; unser reiner Timerstopp weicht ab.
-Statische Befunde zeigen fünf Level-Stufen mit zehn wiederverwendeten Arenen.
-Das ergänzte Dekompilat klärt Zeitbudgets, Verbrauch, Wachstum und zentrale
-Kollisionsreaktionen; Randfälle und Laufzeitbestätigung bleiben offen.
-Belege und Grenzen stehen im Vergleich; keine Originalausführung behauptet.
-Unsere Auslegung steht in GAMEPLAY.md. Originalkarten, 3D-Verfolgerkamera,
-Positionsaudio und Bluetooth-Mehrspieler werden nicht als vorhanden ausgegeben.
+Die lokal bereitgestellte JAR und das Dekompilat sind nur Vergleichsmaterial.
+Fundstellen, Dateiidentität und ungeklärte Original-Randfälle stehen in
+SNAKE-III-3.07.2.md; dessen Matrix bleibt auf 0.2.0 fixiert. Der aktuelle
+Umsetzungsvertrag steht in GAMEPLAY.md. Originalspiel nicht ausgeführt,
+Originalkarten und Bluetooth-Mehrspieler nicht übernommen.
 
 ## Fortsetzung und Veröffentlichung
 
@@ -119,6 +119,6 @@ README enthält Einstieg/Befehle, AGENTS Arbeitsregeln, MEMORY aktuelle Übergab
 Roadmap und Architektur nach jeder Etappe aktualisieren. Eigener Code unter MIT;
 Vibe-Coding-Hinweis in README, Installationsanleitung und Release Notes erhalten.
 
-Aktuelles Releaseziel `v0.2.0` mit IPK, Anleitung, Release Notes und Prüfsummen,
+Aktuelles Releaseziel `v0.3.0` mit IPK, Anleitung, Release Notes und Prüfsummen,
 wegen offener Hardwareprüfung als Pre-release. Die Veröffentlichung ist autorisiert;
 bei verfügbarem Zugang nach [RELEASING.md](docs/RELEASING.md) ausführen.

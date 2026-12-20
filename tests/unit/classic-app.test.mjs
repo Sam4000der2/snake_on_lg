@@ -17,7 +17,7 @@ function fixture(overrides = {}) {
     audio: { beep: async () => 'tone', begin: async () => 'ready', cue() {}, stop: () => { calls.stops++; } },
     display: { setFullscreen: async () => 'display changed' },
     platform: { info: () => ({ environment: 'test', userAgent: 'test', viewport: '1920 × 1080' }), requestExit: () => { calls.exits++; return 'exit requested'; } },
-    random: () => 277.25 / 536,
+    random: () => 272.25 / 531,
     resetTiming: () => { calls.resets++; },
     clearInput: () => { calls.cleared++; },
     openDiagnostics: () => { calls.diagnostics++; },
@@ -28,6 +28,24 @@ function fixture(overrides = {}) {
 function advance(app, milliseconds) {
   for (let remaining = milliseconds; remaining > 0; remaining -= Math.min(20, remaining)) app.frame(Math.min(20, remaining));
 }
+test('relative pointer gestures remain world directions in a perspective camera', () => {
+  const { app } = fixture();
+  app.command('settings'); app.command('controls'); app.command('presentation'); app.command('camera');
+  app.command('home'); app.command('start'); advance(app, 3000);
+  app.input({ kind: 'direction', direction: 'up', source: 'pointer' }); advance(app, 180);
+  assert.equal(app.snapshot().round.game.direction, 'up');
+  assert.equal(app.snapshot().saved.camera, 'chaser');
+});
+test('relative remote curves use the last queued heading, including repeated left taps', () => {
+  for (const [second, expected] of [['right', 'right'], ['left', 'left']]) {
+    const { app } = fixture();
+    app.command('settings'); app.command('presentation'); app.command('camera');
+    app.command('home'); app.command('start'); advance(app, 3000);
+    app.input({ kind: 'direction', direction: 'left' }); app.input({ kind: 'direction', direction: second });
+    advance(app, 180); assert.equal(app.snapshot().round.game.direction, 'up');
+    advance(app, 180); assert.equal(app.snapshot().round.game.direction, expected);
+  }
+});
 test('a complete Classic round counts down, eats, saves a record, ends and restarts', () => {
   const { app, calls } = fixture();
   app.input({ kind: 'confirm' });
@@ -35,9 +53,9 @@ test('a complete Classic round counts down, eats, saves a record, ends and resta
   advance(app, 3000);
   assert.equal(app.snapshot().round.phase, 'playing');
   advance(app, 180);
-  assert.equal(app.snapshot().round.game.score, 10);
-  assert.equal(app.snapshot().round.game.snake.length, 5);
-  assert.equal(app.snapshot().saved.highScores.normal, 10);
+  assert.equal(app.snapshot().round.game.score, 5);
+  assert.equal(app.snapshot().round.game.snake.length, 10);
+  assert.equal(app.snapshot().saved.highScores.normal, 5);
   assert.equal(calls.writes, 1);
   advance(app, 3600);
   assert.equal(app.snapshot().round.phase, 'over');
@@ -45,7 +63,7 @@ test('a complete Classic round counts down, eats, saves a record, ends and resta
   app.command('start');
   assert.equal(app.snapshot().round.phase, 'ready');
   assert.equal(app.snapshot().round.game.score, 0);
-  assert.equal(app.snapshot().saved.highScores.normal, 10);
+  assert.equal(app.snapshot().saved.highScores.normal, 5);
 });
 test('Home and restart require an explicit discard confirmation while a round is live', () => {
   const { app } = fixture();
@@ -91,7 +109,7 @@ test('settings select independent speeds and best scores and stay out of an acti
   app.command('mute');
   assert.equal(app.snapshot().saved.muted, true);
   app.command('home'); app.command('start'); advance(app, 3000); advance(app, 130);
-  assert.equal(app.snapshot().saved.highScores.fast, 10);
+  assert.equal(app.snapshot().saved.highScores.fast, 5);
   assert.equal(app.snapshot().saved.highScores.normal, 0);
   app.command('settings'); app.command('difficulty');
   assert.equal(app.snapshot().route, 'game');
@@ -117,12 +135,12 @@ test('unavailable storage preserves current-session settings and records across 
   const { app } = fixture({ storage });
   app.command('settings'); app.command('difficulty'); app.command('mute'); app.command('home');
   app.command('start'); advance(app, 3000); advance(app, 130);
-  assert.equal(app.snapshot().saved.highScores.fast, 10);
+  assert.equal(app.snapshot().saved.highScores.fast, 5);
   app.command('home'); app.command('confirmDiscard');
   app.activate();
   assert.equal(app.snapshot().saved.difficulty, 'fast');
   assert.equal(app.snapshot().saved.muted, true);
-  assert.equal(app.snapshot().saved.highScores.fast, 10);
+  assert.equal(app.snapshot().saved.highScores.fast, 5);
 });
 test('selected controls filter gameplay sources while menus keep directional navigation', () => {
   const { app, ports } = fixture();

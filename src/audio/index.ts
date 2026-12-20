@@ -4,7 +4,9 @@ export { MUSIC_TITLE, MUSIC_SAMPLE_RATE, synthesizeMusic } from './music.ts';
 export interface AudioPort { beep(): Promise<string>; stop(): void }
 export interface GameAudioOptions { readonly music: boolean; readonly musicVolume: number; readonly effectsVolume: number }
 export type SoundCue = 'countdown' | 'start' | 'eat' | 'lose' | 'win';
+export interface AudioLocation { readonly pan: number; readonly distance: number; readonly special: boolean }
 export interface GameAudioPort extends AudioPort {
+  locate?(location: AudioLocation): void;
   begin(options: GameAudioOptions): Promise<string>;
   cue(sound: SoundCue): void;
 }
@@ -16,11 +18,11 @@ export function createAudio(createContext: () => AudioContext): GameAudioPort {
   let effectsVolume = 0.6;
   let musicSource: AudioBufferSourceNode | undefined;
   const playing = new Set<AudioScheduledSourceNode>();
-  const track = (source: AudioScheduledSourceNode, volume: GainNode) => {
+  const track = (source: AudioScheduledSourceNode, volume: GainNode, panner?: StereoPannerNode) => {
     playing.add(source);
-    source.onended = () => { playing.delete(source); source.disconnect(); volume.disconnect(); };
+    source.onended = () => { playing.delete(source); source.disconnect(); volume.disconnect(); panner?.disconnect(); };
   };
-  const tone = (frequency: number, at: number, duration: number, level: number) => {
+  const tone = (frequency: number, at: number, duration: number, level: number, pan?: number) => {
     if (!context || level <= 0) return;
     const oscillator = context.createOscillator(), volume = context.createGain();
     oscillator.type = 'triangle';
@@ -28,8 +30,11 @@ export function createAudio(createContext: () => AudioContext): GameAudioPort {
     volume.gain.setValueAtTime(0, at);
     volume.gain.linearRampToValueAtTime(level, at + 0.012);
     volume.gain.linearRampToValueAtTime(0, at + duration);
-    oscillator.connect(volume); volume.connect(context.destination);
-    track(oscillator, volume); oscillator.start(at); oscillator.stop(at + duration + 0.01);
+    oscillator.connect(volume);
+    const panner = pan !== undefined && typeof context.createStereoPanner === 'function' ? context.createStereoPanner() : undefined;
+    if (panner) { panner.pan.value = Math.max(-1, Math.min(1, pan!)); volume.connect(panner); panner.connect(context.destination); }
+    else volume.connect(context.destination);
+    track(oscillator, volume, panner); oscillator.start(at); oscillator.stop(at + duration + 0.01);
   };
   const stop = () => {
     generation++; wantsAudio = false;
@@ -80,6 +85,10 @@ export function createAudio(createContext: () => AudioContext): GameAudioPort {
         }
         return 'Musik und Spieleffekte bereit.';
       } catch { if (request === generation) stop(); return 'Audio nicht verfügbar. Spielen bleibt möglich.'; }
+    },
+    locate(location) {
+      if (!context || !wantsAudio || context.state !== 'running') return;
+      tone(location.special ? 659 : 523, context.currentTime, 0.065, effectsVolume * 0.045 / (1 + Math.max(0, location.distance) / 8), location.pan);
     },
     cue(sound) {
       if (sound === 'lose' || sound === 'win') {

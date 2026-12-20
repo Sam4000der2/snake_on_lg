@@ -1,49 +1,59 @@
 # Übergabe
 
-Stand: 20.12.2026. Aktueller Ausbau **0.2.0**, Implementierungscommit `0d6f2ce`.
+Stand: **20.12.2026, Ausbau 0.3.0**. Ausgangscommit `da02fa8`; lokalen Abschlusscommit über `git log` ermitteln. Letzter Nutzerauftrag **„bitte einbauen“** autorisiert den zuvor
+recherchierten Einzelspieler-Ausbau. Mehrspieler ausdrücklich ausgenommen.
 
-- **Neueste Nutzerpräzisierung:** Tatsächliches Nokia Snake III als Vergleich, Einzelspieler-Ziel; Mehrspieler aus dem Ausbau ausgenommen. Ergänzte Item-/50-Arenen-Liste nicht als neue Regelspezifikation übernehmen. Kein Ausbau 0.3.0 beschlossen; kurz begonnene Regeländerungen vollständig zurückgenommen. Spielcode/Version weiter 0.2.0.
-- **Zusätzlicher Nutzerquellcode (20.12.):** src-decompiled/ enthält 49 CFR-0.152-Dekompilate mit doppelten Feldnamen/teilweise unstrukturiertem Code. Frisch aus derselben unveränderten JAR mit vorhandenem cfr-0.152.jar nach /tmp/snakeiii-readable dekompiliert (--renamedupmembers true), kritische Konstanten/Verwendungen mit javap gegengeprüft. Keine Behauptung bytegleichen oder offiziellen Herstellerquelltextes.
-- Neue statische Regeln im aktuellen Vergleich: Pilz 1500ms Bewegungsstopp samt Kürzung/Punkteabzug, Abenteueruhr läuft; Schnecke/Blitz teilen 5000ms Budget (Pause/Stopp beachten), Serum/Pfeil werden verbraucht. Im Abenteuer Kürzen beim Selbstbiss bereits ohne Serum, Spawn dort ohne Serum. Wandreaktion unterscheidet sich: Ausweichprüfung/Rückschritt/1000ms Stun, keine pauschale Wand-Schrumpfstrafe.
-- Weitere Codebefunde: Startkörper9/Mindestlänge3; normales Wachstum +5Punkte je Iteration, Custom Random1–5; Food-Grenzen1/1,2/5,5/10; Specialversuch5000–9999ms, höchstens3; acht direkte/diagonale Nachbarfelder müssen eigenen Körper tragen. Offene Brücken-/Limit-/Speicherrandfälle explizit dokumentiert. Keine Spiellogik-/Versionsänderungen.
-- **Original-JAR vorhanden:** Nutzerdatei /home/sascha/Dokumente/snake_on_lg/SnakeIII-3.07.2.jar, 266934 Bytes, SHA256 e5ce4ff582af8b5d7e1725c627bcb4fbacea89e4f3badb39164c84bf1d13c930. Manifest nennt Nokia/Snake III/3.07.2. Kein Nachweis unveränderter Herstellerdatei. Nutzer stellte nach gescheitertem eigenen DNS-Download lokal bereit.
-- **Aktueller Vergleich:** docs/SNAKE-III-3.07.2.md. Englische Hilfetexte und Menüs direkt gelesen, Pilz in FR/ES/PT gegengeprüft, Frucht-/Special-Bilder angesehen, ausgewählte Bytecode-Pfade statisch mit javap untersucht. Keine Originalspiel-Ausführung, kein Longplay angesehen. Originalcode/-bilder/-level/-musik nicht importieren.
-- **Korrigierte Originalbefunde:** Pilz stoppt Schlange, Uhr läuft laut geprüftem Tick weiter; Specials Schnecke, Blitz, Serum (Körperbiss/Kürzen), Twister (Kopf/Schwanz), Pfeil (Körper überbrücken), Diätgetränk (Kürzen). Keine bestätigte Herz/Uhr/Geist/Goldfrucht/Scherenliste. Growth separat einstellbar; Steine/Kisten durch Umschließen zerstörbar. Unser Stern ist eigenes Item.
-- **Statische Struktur:** zehn variable Arenavorlagen, fünf freischaltbare Level-Stufen mit Wiederverwendung und Tempoerhöhung; keine 50 separaten Karten. Tor prüft Länge. Tabellen für Raster/Ziele/Zeiten im neuen Vergleich mit Fundstellen. Ego-Kamera wird nach Stufe5/Arena10 freigeschaltet; drei Farben und Custom-Arenen in geprüften Menüpfaden ohne Skin-/Arenafreischaltung. Nicht alles als durchgespieltes Verhalten behaupten.
-- Code787898 ist laut GameFAQs Bounce zugeordnet, kein Snake-III-Beleg. Verbleibende Kollisions-/Brücken-/Limit-/Speicherrandfälle und Laufzeitverhalten weiter gezielt prüfen. Temporäre Disassembly/Analyseordner unter /tmp/snakeiii-reference und /tmp/snakeiii-readable, nicht eingecheckt; Originalpfad kann später fehlen, Identität/Fundstellen im Vergleich erhalten.
-- Frühere Webrecherche docs/SNAKE-III-COMPARISON.md bleibt als historischer Stand vor JAR-Sichtung erhalten; ihr damaliger Pilz-Zeitstopp-Befund wird durch die Originalhilfe korrigiert. Einstieg, Regeln und Roadmap verweisen auf den aktuellen Vergleich.
-- **Abschluss 20.12.:** beide unabhängigen aktuellen Reviews (`source_code_review`, `source_verification`) ausdrücklich **0 Findings**, Berichte unter reviews/. Neun Inhaltsdokumente/75 lokale Links, UTF-8/LF und Whitespace geprüft; keine Implementierungstests nur für docs. Frühere usage-limitierte Versuche zählen nicht. GitHub-API erneut unerreichbar; keine Veröffentlichung oder Spielcode-/Versionsänderung.
+## Aktuell umgesetzt
 
-## Historischer Webvergleich vor Bereitstellung der JAR
+- Ziel LG OLED55G49LS/G4 2024, offline IPK/Dev Manager. Firmware/echte Geräteabnahme offen.
+- Reiner gemeinsamer `game`-Kern modular aufgeteilt: Geometrie, Spawn, Specials;
+  `levels` zehn eigene variable Arenen × fünf Stufen, `play` Uhr/Takt/Effektbudget.
+- Startlänge 9, normale Frucht +5/+1, Custom Random 1–5, Limit 149; alter Stern entfällt.
+- Pilz 1500 ms Bewegungsstopp/Kürzung/Punktabzug, Rundenuhr läuft. Sechs Specials,
+  Serum-/Pfeilverbrauch, Körperbiss/Wandrückstoß, Brücken, Tor-Latch, Acht-Nachbarn-Zerstörung.
+- Food Classic/Plenty/Eden, zeitgesteuerter Spawn/max. 3 Specials. Keine Originalkarten importiert.
+- Neues reines Modul `camera` für Projektion/Inverse. Draufsicht, Software-Verfolger,
+  Ego nach Stufe 5/Arena 10, optionale Übersicht. Keine neue Runtime-Abhängigkeit.
+- Drei Steuerungen erhalten; Verfolger/Ego-D-pad relativ, Halte-Boost abschaltbar,
+  Pause löscht ihn. Relative Zeigergesten wählen Weltrichtung, Follow nutzt inverse Kamera.
+- Drei Farben/Muster, Vollbild, eigene gemeinfreie Greensleeves-Synthese erhalten.
+  Zusätzliche distanzgedämpfte Positionshinweise mit Stereopanner/Mono-Fallback.
+- Speicher bleibt v2, `rulesVersion:3` archiviert Bestwerte älterer Regeln einmalig.
+  Neue Rekorde beginnen bei 0, Einstellungen/Fortschrittsindex bleiben erhalten. Keine Runde speichern.
+- Details/eigene offene Randfallfestlegungen: docs/GAMEPLAY.md. Keine volle Originalidentität.
 
-- **Neuer Auftrag:** „Snake IIO“ als Tippfehler für ausdrücklich genanntes Snake III gelesen; gründlicher Vergleich, keine automatische Regelimplementierung. Ergebnis: docs/SNAKE-III-COMPARISON.md, Codevergleich fixiert auf `0d6f2ce`.
-- Vergleich unterscheidet Modus-Grundprinzipien, belegte/beschriebene Abweichungen, eigene Zahlen und offene Details. Kamera auf Nokia5300 zeitgenössisch belegt; feste Draufsicht hier. Positionsaudio/Minimap/BT beschrieben und hier fehlend.
-- Neue Suchhinweise: GCORES-Nutzerbeitrag beschreibt Verkürzung/Stun ohne Moduszuordnung; keine sichere Kollisionsspezifikation. Grey-Fox-Uploadtext zum C2-01 nennt Umkehr/Boost/Verlangsamen; Video NICHT angesehen. Symbol/Parameter offen, kein Beleg für unseren Stern. Halte-Beschleunigung nur Bericht, 5×10 Arenen nur Community-Angabe. Nicht ungeprüft implementieren.
-- Recherche ohne Originalspiel-/Videoausführung; keine vollständige Originalhilfe/Itemliste/Karten. Viele Textkopien nicht als unabhängige Bestätigung zählen. Kein Anspruch auf „alle Originalmechaniken“. Weiterarbeit mit Quellenregister und Prüfprotokollfragen im Vergleich.
-- Dokumentationsprüfung: lokale Links, UTF-8/LF, Whitespace und Faktenabgleich; keine erneuten Implementierungstests nur wegen Textänderungen. Die folgenden 65/13-Ergebnisse gehören zum historischen 0.2.0-Implementierungsnachweis, nicht zu einem neuen Spiellauf.
-- Dokuabschluss: beide unabhängigen Reviews (`snakeiii_docs_review`, `snakeiii_docs_verification`) ausdrücklich **0 Findings**, Berichte unter reviews/. Acht Inhaltsdokumente/71 lokale Links ohne Fehler geprüft; zusätzlicher Abschlusscheck umfasst die Berichte. GitHub-API erneut nicht erreichbar, keine öffentliche Ausgabe. Spielcode/Version unverändert.
+## Referenz und historische Nachweise
 
-## Implementierungsstand 0.2.0
+- Nutzer-JAR außerhalb dieses Git-Repos: ../SnakeIII-3.07.2.jar, 266934 Bytes,
+  SHA256 e5ce4ff582af8b5d7e1725c627bcb4fbacea89e4f3badb39164c84bf1d13c930.
+- ../src-decompiled enthält 49 CFR 0.152-Dekompilate; kritische Befunde zuvor mit
+  javap aus gleicher JAR geprüft. Temporär /tmp/snakeiii-readable und /tmp/snakeiii-reference.
+- docs/SNAKE-III-3.07.2.md hält Fundstellen und Vergleich mit 0.2.0 fest. Matrix
+  historisch lassen. Keine Originalausführung/Longplay behaupten; keine Assets/Raster/Code übernehmen.
+- Code 787898 gehört zu Bounce, keine Snake-III-Cheatimplementierung. Keine frei erfundene
+  Herz/Uhr/Geist/Goldfrucht/Scherenliste. Keine Skin-/Custom-Arenafreischaltung behaupten.
+- Historische 0.2.0-Implementierung `0d6f2ce`: 65 Unit/13 Browser, siehe früheres
+  Protokoll; letzter Referenzvergleich `da02fa8` nur Dokumentation. Die aktuellen Reviews betreffen den Ausbau 0.3.0.
 
-- Ziel: LG OLED55G49LS (G4, 2024), offline `.ipk` via Dev Manager, TV-Remote; ausdrücklich modular und gut fortsetzbar. Firmware weiterhin unbekannt.
-- Nutzer neu: Snake-III-Charme, Ton mit gemeinfreier Musik, Vollbild; dritter Modus „Zeiger folgen“; Design anpassbar; Classic/Abenteuer/Benutzerdefiniert und Regeln/Items/Level an Snake III orientieren.
-- **Lokal implementiert:** heller Garten, plastische Schlange, drei Farben × drei Muster, Apfel/Birne/Kirschen, Blinzeln/Fruchteffekt. Renderer in Garten/Schlange/Frucht/Objekte aufgeteilt; statischer Hintergrund gecacht.
-- Drei Modi im gemeinsamen `game`-Kern: Classic wie 0.1.0; Abenteuer mit sechs eigenen Karten, Ziel-Länge/Tor/Timer, toleranten Kollisionen, Fortschritt; Custom mit Karte/1–3–5 Früchten/Hindernissen/Items/Wrap/Timer/Zufall.
-- Abenteuer: Wand/Körper blockiert Zug, kein legaler Zug = Sackgasse; Zeitablauf verliert. Tor bis Ziellänge gesperrt. Höchster freigeschalteter Garten gespeichert; nächste Karte übernimmt Score, Neustart derselben Karte setzt Score zurück.
-- Items: Pilz friert Timer 5 s; Schnecke und Stern gelten 30 erfolgreiche Rasterzüge, ersetzen einander. Eigene Zahlen/Item-Ausprägungen, keine bestätigte vollständige Originalkopie. Regeln/Quellen in docs/GAMEPLAY.md.
-- `levels` besitzt sechs eigene Kartendaten und Custom-Validierung/Zufall. Tests prüfen verbundenen Boden und alle sechs Abschlüsse im Zeitbudget, einschließlich langsamer Züge.
-- `play` besitzt Countdown, Zeit/Takt, Zeitstopp und Ziele. Nur playing verbraucht Timer; Pause erhält Effektreste. Lücken >250 ms pausieren ohne Nachholen.
-- Steuerung `dpad`/`pointer`/`follow`. Relativ mit Empfindlichkeit 1–5, Follow bewertet pro Rasterzug Zielposition über legale Kernzüge. Kein Wegfinde-Autopilot; nach Ankunft weiterfahren/kreisen. Ziel bei Austritt, Cursorwechsel, Resize, Pause löschen; ohne Ziel geradeaus.
-- Musik: gemeinfreie Traditionsmelodie **Greensleeves**, eigene vereinfachte WebAudio-Synthese/Begleitung, kein Audio-/MIDI-/Notensatzimport. Quellen/PD-Nachweis docs/MUSIC.md und THIRD_PARTY.md; Hinweis wird ins IPK gepackt. Code MIT.
-- `GameAudioPort.begin/cue/stop` erweitert Diagnose-Beep; Musikloop einmal als 22050-Hz-PCM erzeugen. Musik/Effekt-Lautstärken getrennt, Mute gemeinsam. User-Geste zum Start, Pause/Hintergrund suspendiert alle Quellen; Generationen schützen vor veralteten Anfragen/Fehlern.
-- Einstellungen → Bild und Ton: Farbe/Muster, Vollbild, Musik/Lautstärken. Großes Spielfeld während ready/playing ohne Titel/Seitenpanel; Pause/Game-over mit Overlay-Menü. Browser-Fullscreen optional in platform/fullscreen.ts, Ablehnung lässt Layout nutzbar. Nativer Ausstieg pausiert.
-- Schema bleibt v2 (`snake-on-lg.settings.v2`), fehlende neue Felder alter gültiger Profile mit Defaults ergänzen. Neue Werte streng validieren; Diagnose-v1 weiter migrieren, Schreibfehler sitzungsintern erhalten. Neue Modus-Bestwerte getrennt von Classic-Tempo-Bestwerten.
-- P0-Diagnose separat unter TV-Diagnose, eine RAF-Loop, nur aktiver Controller. OK/Klick-Quarantäne, später Keyup nach Blur und Repeat-Regressionen erhalten.
-- Toolchain unverändert: Node22.21.1/npm11.21.1, TS5.8.3/esbuild0.28.2/Playwright1.63.0, keine neuen Abhängigkeiten. Buildziel Chrome108/IIFE/relative Assets, Tests mit modernem Chrome.
-- Befehle: npm run check; npm test; npm run test:browser; npm run release:prepare. dist-mutierende Prüfungen nacheinander. Release: de.local.snakeonlg_0.2.0_all.ipk + INSTALL.md + RELEASE_NOTES.md + SHA256SUMS, GNU tar/ar; Artefakte ignoriert.
-- Aktuelle lokale Nachweise: Check, 65 Verhaltenstests, 13 Browserabläufe und frisches release:prepare/Prüfsummen erfolgreich, auch unabhängig wiederholt. Finales IPK bytegleich zu dist samt MIT-/Musikhinweisen geprüft, drei Screenshots visuell geprüft. Protokoll docs/test-runs/2026-12-19-garden.md.
-- **Historische Implementierungsreviews:** beide zweiten unabhängigen Reviews auf Basis `4b8c060` ausdrücklich **0 Findings**. Zwei ursprüngliche Races behoben: Terminal-Cue entwertet pending Audio, Countdown nur in ready; versionierte Fullscreen-Wünsche seriell abarbeiten, nur letzte UI-Rückmeldung. Vier neue Tests inklusive No-op/Mehrfachwechsel. Fehlgeschlagener usage-limitierter Review zählte nicht und wurde erfolgreich wiederholt. Damalige Berichte im Implementierungscommit `0d6f2ce` erhalten; aktuelle Berichte betreffen den Dokumentationsvergleich.
-- GitHub-Veröffentlichung samt fertigem Release und Vibe-Coding-Hinweis ist ausdrücklich autorisiert. Bisher kein Remote/öffentlicher Release: auch letzter gh-api-user-Versuch scheitert an api.github.com, Account Sam4000der2 nur lokal konfiguriert/unverifiziert. Ablauf docs/RELEASING.md, jetzt v0.2.0. Keine erneute Freigabe nötig.
-- Offen: echte G4-Installation/Update, genaue Firmware, Remote-Latenz und Zeigergefühl, Hörbarkeit/Framerate/Langzeittest, offizieller LG-CLI-Vergleich. Bisher DNS/Port5173-EPERM außerhalb Testkontext; nicht als erfolgreicher Server/CLI-Lauf behaupten.
-- Referenzgrenzen: sechs Specials und zentrale Parameter/Kollisionsreaktionen statisch belegt; Brücken-/Grenzfälle und Laufzeitbestätigung weiter offen. Unsere aktuellen Regeln ausdrücklich eigene Auslegung. Keine Originalassets/-karten, 3D-Verfolgerkamera oder Bluetooth-Modi als implementiert ausgeben.
-- **Nächster Schritt:** Einzelspieler-Regelverträge aus der Originalreferenz präzisieren, offene Kollisions-/Itemdetails prüfen und danach modular umsetzen; GitHub-Veröffentlichung bei verfügbarem API-Zugang und Geräteabnahme bleiben offen. PROJECT, GAMEPLAY, TV-TESTPLAN und Roadmap sind aktuelle Fortsetzungsdokumente.
+## Nachweise und nächste Schritte
+
+- **80/80 Verhaltenstests, 15/15 Browserabläufe, Check und release:prepare erfolgreich**,
+  unabhängig in zweiter Reviewrunde wiederholt. Beide Reports unter reviews/ ausdrücklich
+  **0 Findings**; Reviewer `rules_code_review` und `rules_verification`.
+- Erste Runde fand relative FIFO-Kurven, Wrap-Brückenausfahrt, veraltetes
+  Perspektivcursorziel, Release-Link und Herkunftstext. Alle fünf Punkte behoben;
+  drei neue Unit-Regressionsprüfungen, Browsercursor über mehrere Züge geprüft.
+- Cursorposition bleibt roh gespeichert; reine injizierte Projektion löst Weltziel
+  vor jedem Rasterzug und für Snapshots neu auf. Keine Kameraabhängigkeit in play/game.
+- Release: de.local.snakeonlg_0.3.0_all.ipk, INSTALL.md, RELEASE_NOTES.md, SHA256SUMS.
+  Drei Prüfsummen korrekt, sieben Appdateien bytegleich zu dist, Release-Dokumentlinks gültig.
+  Vier Screenshots angesehen. Details: docs/test-runs/2026-12-20-snakeiii.md.
+- Generierte Artefakte bleiben ignoriert. npm-Prüfbefehle einzeln, dist-mutierende
+  Läufe nacheinander. Keine globalen Installationen, keine Tests nur für Statusdokumente.
+- **GitHub weiter blockiert:** letzter gh-api-user-Versuch am Abschluss erneut
+  `error connecting to api.github.com`, kein Remote/öffentliches Repository/Release.
+  Veröffentlichung ausdrücklich autorisiert, kein erneuter Freigabedialog. Bei verfügbarem
+  Zugang docs/RELEASING.md ausführen; GitHub-Plugin zuvor ohne passende Schreibwerkzeuge.
+- **Nächster Schritt:** IPK am G4 installieren/aktualisieren und TV-Testplan durchführen:
+  Magic-Remote-Latenz/Zeigergefühl, Stereo/Lesbarkeit, Perspektivleistung/20 Minuten.
+  Firmware erfassen, offizieller ares-CLI-Vergleich und Original-Brückenrandfälle offen.

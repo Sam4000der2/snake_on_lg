@@ -1,60 +1,59 @@
-# Codex Review – Snake-III-Originalvergleich
+# Codex Code Review – 20.12.2026
 
-Datum: **20.12.2026**. Unabhängiger Reviewer: `source_code_review`.
-Basis: HEAD `5e71b5c`; Implementierungsstand 0.2.0, `0d6f2ce`.
-
-**Ergebnis: 0 Findings.**
+Zweiter vollständiger unabhängiger Reviewlauf der uncommitted changes für
+**0.3.0** gegen `da02fa8`, nach den Korrekturen aus der ersten Reviewrunde.
+Ergebnis: **0 Findings**.
 
 ## Prüfumfang
 
-Alle aktuellen Dokumentationsänderungen einschließlich der neuen Datei
-`docs/SNAKE-III-3.07.2.md` geprüft. Der Auftrag bleibt ein Vergleich mit dem
-tatsächlichen Snake III; Mehrspieler ist vom gewünschten Ausbau ausgenommen.
-Keine Spielcode-, Versions- oder Paketänderungen festgestellt.
+Erneut geprüft wurden der reine gemeinsame Spielkern samt Geometrie, Spawn und
+Specials, zehn eigene variable Arenen/fünf Level-Stufen, Sitzungstakt/Countdown,
+Rundenuhr und Bewegungssperren, Eingaben/FIFO/Follow, Controller und Fortschritt,
+Speichervalidierung/Migration, Kamera/Inverse, Renderer/UI, Audio und Modulgrenzen.
+Versionsdateien, Herkunftshinweise, Regeln und Release-Dokumentation wurden mit
+dem tatsächlichen Funktionsumfang und den ausgewiesenen Nachweisgrenzen verglichen.
+Keine Originalquelltexte/-karten/-assets im unabhängigen Projekt vorgefunden.
 
-Unabhängig anhand der bereitgestellten JAR geprüft:
+## Frühere Punkte behoben
 
-- Dateigröße, SHA-256, Manifest, 123 indizierte englische Texte sowie
-  Abenteuer-, Steuerungs- und Custom-Hilfe. Sechs Special-Effektklassen,
-  Growth und Umschließen sind aus diesen Texten nachvollziehbar.
-- Für `h`, `al`, `ar`, `av` und `g` eigenes frisches `javap` erzeugt.
-  Arenavorlagen und numerische Tabellen unabhängig aus der statischen
-  Initialisierung gelesen: zehn Vorlagen; alle zehn Rastergrößen,
-  Ziellängen und Startzeiten stimmen mit der Dokumentation überein.
-- Zentrale Regelpfade mit Bytecode und der mit eindeutigen Feldnamen
-  erzeugten CFR-Lesefassung abgeglichen: Pilz-Bewegungssperre/Kürzung,
-  getrennte weiterlaufende Uhr, 5000-ms-Tempoeffektbudgets, Serum-/Pfeilverbrauch,
-  Kürzparameter gegenüber Entfernungsversuchen und Mindestlänge,
-  Wand-/Körperreaktion, Punktebegrenzung, Growth, Food und Special-Spawn.
-- Acht-Nachbarn-Kriterium einschließlich Diagonalen, Belohnungszweige,
-  Torfreigabeflag, fünf Level-Stufen und bedingte Ego-Kamera-Auswahl geprüft.
-- Hilfe-Platzhalter und Bildlader getrennt betrachtet: `spec_2`/`spec_5`
-  werden getauscht, anschließend wird `_24` ergänzt. Die korrigierte
-  Dokumentation behauptet keine direkte Dateinamen-/Zell-ID-Gleichheit.
-- Die finale Food-Formulierung unterscheidet Food-Optionen von Spielmodi:
-  Custom mit Food=Classic ersetzt direkt, Plenty/Eden und Abenteuer
-  verwenden die dokumentierte zeitgesteuerte Nachlieferung.
+- Relative Verfolger-/Ego-Kurven werden über `session.turnRelative` auf die letzte
+  gepufferte Richtung bezogen. Neue Regression prüft Links/Rechts und zwei neue
+  Links-Tastendrücke vor den nächsten Rasterzügen; Repeat bleibt unterdrückt.
+- Brückenausfahrt und normale Ziele nutzen dieselbe Randnormalisierung. Neue
+  Regressionen prüfen rechte/untere Ränder und die tödliche Nicht-Wrap-Variante.
+  Zusätzlich unabhängig linke/obere Brückenausfahrten über Node geprüft.
+- Follow speichert die rohe Cursorposition und eine reine Projektion. Das Weltziel
+  wird vor jedem Rasterzug und für Snapshots mit dem aktuellen Spiel-/Kamerazustand
+  neu bestimmt. Pause/Verlassen löschen beides. Neue Unit-/Browserregressionen
+  prüfen stationären Cursor über mehrere Züge; keine einmalig veraltete Umrechnung.
+- Installationsanleitung enthält keinen relativen Link auf ein fehlendes separates
+  Release-Dokument. Fremdhinweise unterscheiden eigene Umsetzung/Karten und
+  übernommene statische Regelparameter ausdrücklich.
 
-Ist-Angaben gegen unseren Kern, Leveldaten und Spielablauf gegengeprüft.
-Der historische Webvergleich ist sichtbar als überholter Recherchestand
-markiert; Einstiegsdokumente führen zur neueren Originalreferenz.
+## Unabhängig ausgeführte Nachweise
 
-## Dokumentationschecks
+- `npm test`: **80/80 Verhaltenstests bestanden**.
+- `npm run check`: TypeScript, Modulgrenzen/Zyklen, JS-Syntax und Manifest erfolgreich.
+- `git diff --check`: erfolgreich.
+- Zusätzliche deterministische Kernsimulation ohne Source-/dist-Mutation:
+  **21.023 Übergänge in 60 Seeds**, Custom/Abenteuer, Random-Wachstum, Wrap,
+  Früchte und Specials. Erlaubte Züge verlieren nicht unerwartet; Körper bleibt
+  verbunden, Längenlimit und Food-/Körpertrennung bleiben gültig. Dies ersetzt
+  keinen zufälligen Komplettlauf der Kampagne.
+- Zusätzliche Verfolger-/Ego-Projektionsprobe mit mehreren Rasterzügen innerhalb
+  eines 250-ms-Frames: jeweils mindestens drei verschiedene Zwischenzustände
+  vor dem Zug projiziert; Zielring bleibt am normierten Bildschirmcursor, Pause
+  entfernt das Ziel. Linke/obere Wrap-Brückenausfahrt ebenfalls erfolgreich.
 
-Neun geänderte/neue Inhaltsdokumente: UTF-8, LF und abschließender
-Zeilenumbruch geprüft. **75 lokale Links**, keine fehlenden Ziele.
-`git diff --check` ohne Befund. Keine Originaldateien oder fremden Spielcode
-in den versionierten Änderungen festgestellt.
+## Grenzen und Abschluss
 
-Keine Implementierungs-, Browser-, Build- oder TV-Tests für diese reine
-Dokumentationsänderung ausgeführt. Der andere aktuelle Reviewbericht wurde
-für diese Beurteilung nicht gelesen.
+Keine Originalausführung, kein Test am LG G4, kein offizieller LG-CLI-Vergleich.
+Browser-/Release-Läufe wurden zur Vermeidung paralleler dist-Mutationen dem
+unabhängigen Verifier überlassen; sein Ergebnis ersetzt hier keine eigene
+behauptete Browserausführung. Keine GitHub-Veröffentlichung behauptet.
+Die dokumentierten eigenen Regeln für offene Original-Brücken-/Mindestlängen-
+und Limitfälle bleiben ausdrücklich eigene TV-Festlegungen. Hardwareleistung,
+Stereo/Lesbarkeit und Magic-Remote-Verhalten stehen weiter zur Geräteabnahme an.
 
-## Grenzen
-
-Die Ergebnisse sind statische Befunde dieser JAR. Keine Ausführung des
-Originalspiels oder eines Longplays, keine gemessenen Effektzeiten und kein
-vollständiger Lauf durch alle Arenen. Die Dokumentation kennzeichnet diese
-Grenzen sowie offene Brücken-, Längenlimit-, Speicher- und Kistenrandfälle.
-Dieser Review bestätigt den nachvollziehbaren Vergleich, keine fertige
-Originaladaption und keine Geräteabnahme.
+Keine Implementierungsänderung, kein Commit und keine weiteren Agents durch
+diesen Reviewer. Im geprüften aktuellen Stand bestehen **0 Findings**.

@@ -1,77 +1,70 @@
-# Unabhängige Auftragsverifikation – Snake-III-Originalvergleich
+# Unabhängige Auftrags- und Abnahmeprüfung
 
-Datum: **20.12.2026**. Reviewer: `source_verification`.
-Basis: HEAD `5e71b5c`; uncommitted Dokumentationsänderungen einschließlich
-`docs/SNAKE-III-3.07.2.md`. Verglichener Spielstand: **0.2.0**.
+Datum: 20.12.2026. Reviewer: `rules_verification`, zweite vollständige Reviewrunde.
+Prüfumfang: sämtliche uncommitted Änderungen gegenüber `da02fa8`, Version 0.3.0,
+gegen den Nutzerauftrag „bitte einbauen“ nach dem Snake-III-JAR-/Dekompilatvergleich.
+Keine Implementierungsänderungen vorgenommen; dieser Bericht wurde selbst geschrieben.
 
-**Ergebnis: 0 Findings.**
+## Ergebnis: 0 Findings
 
-## Auftrag und Abnahme
+Die drei Findings der ersten Abnahmeprüfung und die zusätzlichen Eingabe-/
+Brückenkorrekturen sind behoben. Die vollständige erneute Prüfung hat keine
+weiteren offenen Findings ergeben.
 
-Der Nutzer verlangt den Vergleich mit tatsächlichem Nokia Snake III und hat
-anschließend JAR und CFR-Dekompilate bereitgestellt. Mehrspieler ist vom
-gewünschten Ausbau ausgenommen. Der vorliegende Dokumentationsschritt erfüllt
-diese Präzisierung: Er ersetzt die unsichere Itemtabelle durch Befunde aus der
-konkreten Referenz, korrigiert frühere Webaussagen und hält die verbleibenden
-Randfälle getrennt von überprüften Regeln fest.
+- Stationärer Bildschirmcursor wird mit dem aktuellen Spielzustand vor jedem
+  Rasterzug und für Snapshots neu projiziert. Der frühere Browser-Repro zeigt
+  den Zielring nun vor und nach einer Kamerakurve unverändert bei (673; 279)
+  auf dem 990×594-Canvas. Die zusätzliche Mehrzug-Regression besteht.
+- Schnelle relative Fernbedienungskurven beziehen sich auf die letzte gepufferte
+  Richtung. Brückenausfahrt berücksichtigt den konfigurierten Randdurchgang;
+  passende Unit-Regressionen bestehen.
+- Separat ausgelieferte Installationsanleitung enthält keinen Verweis auf eine
+  fehlende relative Datei. Release-Dokumente nach frischem Paketlauf geprüft.
+- Herkunftstext unterscheidet eigene Karten/Grafik/Implementierung von unabhängig
+  nachgebildeten Referenzregeln und Parametern; aktualisierte Fassung liegt im IPK.
 
-Die acht angepassten Einstiegs-/Regeldokumente verweisen konsistent auf den
-neuen Vergleich. Die frühere Webrecherche ist ausdrücklich als historisch
-gekennzeichnet. Kein neuer Spielumfang, Versionssprung, Originalspiel-Durchlauf
-oder bereits implementierter Originalnachbau wird behauptet.
+## Unabhängig ausgeführte Nachweise
 
-## Unabhängig geprüft
+- `npm run check`: Typen, Modulgrenzen, Importzyklen, Syntax und Manifest erfolgreich.
+- `npm test`: **80/80** bestanden.
+- `npm run test:browser`: **15/15** bestanden, einschließlich stationärem
+  Perspektivcursor über zwei Züge, Remote-Menüs, drei Steuerungen, Vollbild,
+  Offline-Datei-URL, Audio und Persistenz.
+- Zusätzliche Browserprüfung des früheren Cursorfehlers sowie des längeren
+  Hilfemenüs: FHD-Inhalte vollständig innerhalb 1920×1080; Detail endet bei y=791,66.
+- `npm run release:prepare`: erfolgreich; alle drei SHA256SUMS stimmen.
+  Sieben App-Dateien unabhängig aus dem IPK gelesen und bytegleich zu `dist` verglichen.
+- Manifest, npm-Paket und beide Lockfile-Versionsstellen einheitlich 0.3.0.
+  Release-Dokumentlinks gültig; 96 lokale Repositorylinks ohne Fehler.
+  `git diff --check` erfolgreich.
 
-- JAR direkt mit `zipfile` gelesen: Größe **266934 Bytes**, dokumentierter
-  SHA-256-Wert, Manifest mit Nokia/Snake III/3.07.2 sowie **123** Sprachtexte
-  stimmen. Die Hilfe bestätigt Längenbedingung, kamerabhängige Steuerung,
-  Growth, Umschließen, sechs benannte Custom-Specials und den Pilz als
-  Bewegungsstopp.
-- Die zehn Rasterabmessungen, Ziellängen und Startzeiten unabhängig aus den
-  statischen Tabellen der lesbaren Dekompilierung abgeleitet und mit der
-  Dokumenttabelle verglichen: alle Werte stimmen. Verwendung von Länge und
-  Zeituhr, fünf Menü-Stufen, Arenawiederholung und bedingte Ego-Kamera anhand
-  der einschlägigen Pfade nachvollzogen.
-- Quantitative Regelstichprobe gegen Dekompilat und direkt neu gelesenen
-  `javap`-Bytecode: Pilz **1500 ms**, weiterlaufender Rundentimer, zufälliger
-  Kürzparameter und Punkteabzug; Schnecke/Blitz **5000-ms-Budgets**; Startkörper
-  neun Zellen; Mindestlängenprüfung; verbrauchte Serum-/Pfeilflags;
-  Diätparameter 3 gegenüber bis zu vier Entfernungsversuchen; Wirbel mit
-  Richtungswechsel, **1000 ms** Sperre und Punktevergabe.
-- Wand-/Hindernisreaktion und Körperbiss sind zutreffend getrennt. Auch
-  Growth-/Wertungsschritte, Food-Stufen, bedingter Special-Spawn,
-  Acht-Nachbarn-Kriterium einschließlich Diagonalen und Zerstörungsbelohnungen
-  entsprechen den geprüften Pfaden. Die abschließende Food-Präzisierung ist
-  korrekt: Classic/Plenty/Eden sind Food-Optionen; Custom mit Food=Classic
-  liefert direkt nach Aufnahme nach, Plenty/Eden und Abenteuer zeitgesteuert.
-  Die Dokumentation macht daraus weder
-  einen pauschalen Geistmodus noch allgemeine Flächenumschließung oder eine
-  behauptete feste Liege-TTL.
-- Die angegebenen Bytecode-Adressen zu Pilz, Schnecke und Blitz unabhängig
-  durch direkten Aufruf von `javap` gegen die JAR bestätigt. Die Warnung vor
-  mehrdeutigen CFR-Feldnamen und unvollständig strukturierten Methoden ist
-  sachgerecht; Herstellerquelltext oder bytegleiche Dekompilate werden nicht
-  behauptet. Die abschließende Präzisierung zum Hilfe-Bildlader geprüft:
-  `ar.a(String)` vertauscht `spec_2`/`spec_5` und ergänzt `_24`; Hilfetext-
-  Platzhalter werden nun zutreffend von direkten Bild-/Zell-IDs unterschieden.
-- Ist-Vergleich mit dem eigenen `game`-/`play`-Code nachvollzogen: 30×18,
-  Startlänge 4, +10 Punkte, blockierende Abenteuer-Kollision, aktuelle
-  Längenprüfung am Tor, Timerstopp-Pilz und 30-Züge-Effekte. Der Diff enthält
-  keine Änderungen an Spielcode, Manifest, Paketversion oder Tests.
-- **9** neue/geänderte Inhaltsdokumente auf UTF-8, LF und abschließenden
-  Zeilenumbruch geprüft; **75 lokale Links** auf vorhandene Ziele geprüft.
-  `git diff --check` ohne Befund. Version in Paket und TV-Manifest bleibt 0.2.0.
+## Auftragsabgleich
 
-Der andere aktuelle Reviewbericht wurde nicht gelesen. Dieser Reviewer änderte
-ausschließlich diesen Bericht.
+Classic, Abenteuer und Benutzerdefiniert verwenden einen modularen Rasterkern.
+Zehn eigene variable Arenen werden in fünf Level-Stufen wiederverwendet; Raster,
+Ziele und Zeiten folgen den dokumentierten statischen Befunden. Pilzkorrektur,
+sechs Specials, Growth/Food-Optionen, Körperbiss, Rückstoß, Brücken, Torfreigabe
+und Acht-Nachbarn-Zerstörung sind implementiert und verhaltensbezogen geprüft.
+Kamera/Übersicht, Haltebeschleunigung, anpassbare Schlange, gemeinfreie Synthesemusik,
+Positionshinweise und Vollbild ergänzen die drei gewünschten Remote-Steuerungen.
+Profilwechsel archiviert frühere Bestwerte und erhält gültige Einstellungen.
 
-## Grenzen
+Projektplan, AGENTS, Übergabe, Regeln, Architektur, Referenzfundstellen,
+Release-Anleitung und TV-Testplan ermöglichen die Fortsetzung ohne ursprünglichen
+Chat. Originalquelltext/-assets/-karten wurden in der geprüften Dateiliste nicht
+übernommen. Vibe-Coding-Hinweis und MIT-/Musikherkunft sind vorhanden.
+Mehrspieler bleibt gemäß Nutzerpräzisierung ausgenommen.
 
-Reine Dokumentations- und statische Referenzprüfung. Keine Implementierungs-,
-Browser-, Paket- oder TV-Tests ausgeführt. Die Java-Klassen des Spiels wurden
-nicht ausgeführt; keine vollständige Laufzeit- oder Kampagnenprüfung.
-Brücken-/Mindestlängen-/Obergrenzenfälle und Speichern/Fortsetzen bleiben wie
-im Vergleich dokumentiert offen. Manifest und Dateihash identifizieren das
-bereitgestellte Material, bestätigen aber keinen unveränderten Herstellerdownload.
-Dieser Bericht bestätigt den nachvollziehbaren Vergleich, keine fertige
-Originaladaption und keine Geräteabnahme.
+## Nachweisgrenzen
+
+Keine vollständige Originalidentität behauptet: eigene Karten und offene
+Mindestlängen-/Brücken-/Kistenrandfälle sind als TV-Festlegungen dokumentiert.
+Historische Recherchematrizen vergleichen ausdrücklich weiter mit 0.2.0.
+Die fünfzig kontrollierten Abschlusszeugen sind kein zufälliger Komplettlauf;
+der Ego-Browsertest verwendet einen abgeschlossenen Profilstand als Fixture.
+
+Echte G4-Installation/Update, Magic-Remote-Latenz, Ton/Lesbarkeit und Dauerleistung,
+offizieller LG-CLI-Vergleich, Originalausführung und eigener Chromium108-Lauf
+bleiben offen. GitHub-Veröffentlichung ist autorisiert, API-Zugang weiter blockiert;
+Repository/Release werden deshalb nicht als veröffentlicht bezeichnet. Diese
+externen Abnahmen sind im Projektstand und der weiteren Roadmap getrennt erfasst.

@@ -15,7 +15,7 @@ test('new games copy configuration and put food on a deterministic free cell', (
   config.columns = 4;
   assert.equal(state.config.columns, 30);
   assert.deepEqual(state.snake[0], { x: 10, y: 9 });
-  assert.equal(state.snake.length, 4);
+  assert.equal(state.snake.length, 9);
   assert.deepEqual(state.food, { x: 0, y: 0 });
   assert.equal(state.score, 0);
 });
@@ -24,18 +24,18 @@ test('steps preserve snapshots and cannot reverse directly', () => {
   const result = step(before, 'left', neverRandom);
   assert.deepEqual(result.state.snake[0], { x: 11, y: 9 });
   assert.equal(result.state.direction, 'right');
-  assert.equal(result.state.snake.length, 4);
+  assert.equal(result.state.snake.length, 9);
   assert.deepEqual(before.snake[0], { x: 10, y: 9 });
   assert.deepEqual(result.events, []);
 });
-test('eating grows once, adds ten points and replaces the fruit outside the body', () => {
+test('eating grows once, adds five points and replaces the fruit outside the body', () => {
   const state = freeze({ ...createGame(DEFAULT_GAME_CONFIG, () => 0), food: { x: 11, y: 9 }, score: 30 });
   const result = step(state, null, () => 0.999);
-  assert.equal(result.state.score, 40);
-  assert.equal(result.state.snake.length, 5);
-  assert.deepEqual(result.events, [{ type: 'foodEaten', score: 40 }]);
+  assert.equal(result.state.score, 35);
+  assert.equal(result.state.snake.length, 10);
+  assert.deepEqual(result.events, [{ type: 'foodEaten', score: 35 }]);
   assert.ok(!result.state.snake.some(cell => cell.x === result.state.food.x && cell.y === result.state.food.y));
-  assert.equal(state.snake.length, 4);
+  assert.equal(state.snake.length, 9);
 });
 test('walls end the round without moving or wrapping the snake', () => {
   const state = freeze({
@@ -70,8 +70,8 @@ test('filling the board wins without another random sample or spawn loop', () =>
   assert.equal(result.state.status, 'won');
   assert.equal(result.state.food, null);
   assert.equal(result.state.snake.length, 8);
-  assert.equal(result.state.score, 60);
-  assert.deepEqual(result.events, [{ type: 'foodEaten', score: 60 }, { type: 'boardCompleted' }]);
+  assert.equal(result.state.score, 55);
+  assert.deepEqual(result.events, [{ type: 'foodEaten', score: 55 }, { type: 'boardCompleted' }]);
   assert.deepEqual(step(result.state, null, neverRandom).events, []);
 });
 test('free-cell sampling covers the first and last free cell and rejects invalid sources', () => {

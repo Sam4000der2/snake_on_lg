@@ -1,11 +1,15 @@
 # Fremdbestandteile
 
-Stand: 19.12.2026.
+Stand: 20.12.2026.
 
 **Keine Spielquelltexte, Bilder, Audioaufnahmen oder Fonts anderer Projekte übernommen.**
 Die ausgelieferte App hat keine externe Laufzeitbibliothek. Icon, Garten, Schlange,
 Früchte, Items und Spieleffekte entstehen aus eigenem Code. Die genannten
-Snake-Projekte sind Recherchequellen; Karten und konkrete Werte sind eigenständig.
+Snake-Projekte sind Recherchequellen. Karten, Grafik und technische Umsetzung sind
+eigenständig. Seit 0.3.0 werden statisch geprüfte Regeln und Parameter aus der
+bereitgestellten Snake-III-3.07.2-Referenz unabhängig implementiert. Originalcode,
+Originalkarten und Originalassets wurden nicht übernommen; offene Randfälle
+haben dokumentierte eigene Festlegungen (im Repository: docs/GAMEPLAY.md).
 
 Musik: **Greensleeves**, gemeinfreie englische Traditionsmelodie, als eigene
 vereinfachte Synthese mit eigener Begleitung, Klangfarbe und Loop. Notenfolge und

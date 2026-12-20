@@ -134,6 +134,7 @@ export function createDiagnosticApp(ports: DiagnosticDependencies) {
     snapshot: () => state,
     probe: () => probe,
     input(action: InputAction): void {
+      if (action.kind === 'hold') return;
       if (action.kind === 'target') return;
       if (action.kind === 'direction') {
         if (state.route === 'motion' && state.running) probe = { ...probe, direction: action.direction };

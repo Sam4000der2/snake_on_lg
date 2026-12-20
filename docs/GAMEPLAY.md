@@ -1,117 +1,153 @@
 # Spielregeln und Snake-III-Bezug
 
-Stand: Version 0.2.0, 19.12.2026. Ziel ist das farbige, verspielte Nokia Snake III.
-Die drei Spielmodi, Früchte, Kartenwahl, Power-ups und Abenteuerziele orientieren
-sich an den zugänglichen Spielbeschreibungen. Karten, Grafik und genaue Zahlen
-sind eigenständige Umsetzungen; ein vollständiger Original-Nachbau ist nicht belegt.
-Der [Vergleich mit Snake III 3.07.2](SNAKE-III-3.07.2.md) dokumentiert
-den Abgleich mit dem Quelltext von 0.2.0, Quellenstärke und offene Originalregeln.
+Stand: **0.3.0**, 20.12.2026. Einzelspieler, unabhängig implementiert nach der
+bereitgestellten Snake-III-3.07.2-JAR und dem Dekompilat. [Originalbefunde und
+Fundstellen](SNAKE-III-3.07.2.md) vergleichen historisch mit 0.2.0. Hier steht der
+aktuelle Vertrag. Keine Originalkarten, Grafiken, Musik oder Quelltexte übernommen.
+Mehrspieler ist vom Nutzer ausgenommen. Originalspiel nicht ausgeführt.
 
-## Gemeinsame Regeln
+## Gemeinsamer Kern
 
-30 × 18 Felder, Startlänge 4, ein Segment und 10 Punkte je Frucht. Äpfel, Birnen
-und Kirschen wechseln in der Darstellung; ihre Grundwertung ist gleich.
-Schwierigkeit Leicht/Normal/Schnell: 250/180/130 ms je Rasterzug. Direkte 180°-Wenden
-sind gesperrt. Höchstens zwei gültige Kurven werden gepuffert. Start und Fortsetzen
-beginnen mit 3–2–1. Pause und Hintergrund stoppen Takt, Timer, Effekte und Audio.
+Startlänge 9, Mindestlänge beim Kürzen 3, Obergrenze 149 Segmente. Eine normale
+Frucht bringt ein Segment und 5 Punkte. Äpfel, Birnen und Kirschen sind gleichwertig.
+Custom „Random“ wählt 1–5 Wachstumsiterationen, jeweils 5 Punkte; das Längenlimit
+begrenzt auch die vergüteten Iterationen. Zusätzliche Segmente starten als
+übereinanderliegende Schwanzsegmente und entfalten sich beim Weiterfahren.
 
-## Die drei Modi
+Basisintervalle Leicht/Normal/Schnell: 250/180/130 ms. Je 20 Wachstumsiterationen
+steigt das Tempo um Faktor 1,15; jede Abenteuer-Level-Stufe zählt eine weitere
+Erhöhung, insgesamt höchstens vierfaches Basistempo. Diese TV-Skalierung bildet
+keine geräteabhängige Original-Tickrate exakt ab. Schnecke verdoppelt, Blitz oder
+manuelles Beschleunigen halbiert das Intervall; beide Beschleunigungen addieren
+sich nicht. Halten lässt sich in Einstellungen abschalten.
 
-| Modus | Aufgabe und Regeln |
+Keine direkte 180°-Wende; höchstens zwei gültige Kurven FIFO. Start/Fortsetzen:
+3–2–1. Pause, Hintergrund und Frame-Lücken über 250 ms halten Uhr, Bewegung und
+Effekte an; Rückkehr startet nicht automatisch. Ein Pilz-/Rückstoß-/Wirbel-Stopp
+hält nur die Bewegung und das Tempoeffektbudget an: **die Rundenuhr läuft weiter**.
+
+## Modi und Abenteuerstruktur
+
+| Modus | Umfang |
 | --- | --- |
-| Classic | Eine Frucht gleichzeitig, keine Zusatzitems oder Innenmauern. Wand oder Körper beendet die Runde. Vollständige Belegung gewinnt. Bestwert getrennt je Tempo. |
-| Abenteuer | Drei Früchte gleichzeitig, sechs eigene Gärten, Mauern und Power-ups. Ziellänge erreichen, dann das geöffnete Tor betreten. Eine Wand-/Körperberührung blockiert den Zug; in einer echten Sackgasse ohne erlaubten Zug oder nach Zeitablauf endet die Runde. Bestwert und höchster freigeschalteter Garten werden gespeichert. |
-| Benutzerdefiniert | Eine der sechs Karten, 1/3/5 Früchte, Hindernisse und Power-ups an/aus, Randdurchgang und Zeitlimit ohne/60/120/180 s. „Zufällige Einstellungen“ mischt diese Optionen. Classic-Kollisionsregeln; eigener Bestwert. Einstellungen werden gespeichert. |
+| Classic | 30×18, eine sofort nachgefüllte Frucht, keine Pilze/Specials/Innenmauern; Wand und Körper tödlich. Volles Feld gewinnt bei kleinen Testfeldern; auf dem Standardfeld greift vorher Länge 149. Bestwert je Basistempo. |
+| Abenteuer | Fünf Level-Stufen mit je zehn Arenen. Dieselben zehn eigenen Karten werden mit steigendem Tempo wiederverwendet. Eden-Früchte, Pilze, fünf Specials ohne Serum, Tor und Timer. |
+| Benutzerdefiniert | Zehn Karten, Classic-/Random-Wachstum, Food Classic/Plenty/Eden, Hindernisse/Specials, Randdurchgang, optional 60/120/180 s und Zufallskonfiguration. Wände/Körper tödlich, außer verfügbarer Serum-/Pfeilfähigkeit. |
 
-Abenteuerfortschritt: Das Hauptmenü startet den zuletzt freigeschalteten Garten.
-„Abenteuer von vorne“ beginnt bei Garten 1 und erhält bereits freigeschaltete
-Gärten. Nach Erfolg geht es mit „Nächster Garten“ weiter; die Punkte werden
-mitgenommen. „Erneut spielen“ und Neustart starten denselben Garten mit 0 Punkten.
+| Arena | Raster | Ziellänge | Startzeit | Special ab Länge |
+| --- | --- | --- | --- | --- |
+| 1 | 22×13 | 20 | 120 s | 11 |
+| 2 | 20×22 | 22 | 150 s | 13 |
+| 3 | 20×22 | 24 | 180 s | 14 |
+| 4 | 20×20 | 26 | 210 s | 15 |
+| 5 | 20×20 | 28 | 210 s | 16 |
+| 6 | 23×21 | 30 | 240 s | 16 |
+| 7 | 23×21 | 34 | 270 s | 18 |
+| 8 | 25×20 | 38 | 270 s | 20 |
+| 9 | 24×20 | 40 | 300 s | 22 |
+| 10 | 26×20 | 40 | 300 s | 24 |
 
-| Garten | Ziellänge | Zeit |
-| --- | --- | --- |
-| Sonniger Obstgarten | 9 | 100 s |
-| Zwischen den Hecken | 12 | 110 s |
-| Die alten Mauern | 15 | 120 s |
-| Kirschenallee | 18 | 130 s |
-| Der verwunschene Hof | 21 | 140 s |
-| Das goldene Gartentor | 24 | 150 s |
+Raster, Ziele, Startzeiten und Special-Längenschwellen stammen aus den statischen
+Referenztabellen; Mauerverläufe und Start-/Torpositionen sind eigene Entwürfe.
+Alle freien Kartenfelder sind verbunden. Der Torstatus bleibt nach erreichter
+Ziellänge offen, auch wenn die Schlange anschließend schrumpft. Erst Einfahren
+ins offene Tor beendet die Arena. Ein geschlossenes Tor blockiert ohne Rückstoß.
 
-Alle freien Kartenfelder und Tore sind vor Beginn verbunden. Fruchtwahl erfolgt
-aus einer endlichen Liste freier, zur Startregion verbundener Felder. Der Körper
-kann Wege vorübergehend blockieren; mitwachsender Körper bleibt Teil des Spiels.
-Automatisierte Spielzüge prüfen, dass alle sechs Gärten im Zeitbudget abschließbar sind.
+Abenteuer-Wandkontakt prüft seitliche Auswege. Ohne statisch freien seitlichen
+Ausweg verliert man; andernfalls Rückschritt und 1000 ms Stopp. Eigener Körper
+wird beim erlaubten Biss am Treffer abgeschnitten; Punktabzug 3 je entferntem
+Segment abzüglich eines Segments, begrenzt auf 0. Serum wird dabei verbraucht.
 
-## Items
+Hauptmenü startet den höchsten freigeschalteten Abschnitt; „von vorne“ erhält
+Freischaltungen. Nächste Arena übernimmt Punkte, Neustart derselben Arena setzt
+sie zurück. Nach Stufe 5/Arena 10 wird die Ego-Kamera dauerhaft freigeschaltet.
+Keine erfundene Skin- oder Custom-Arenafreischaltung.
 
-Zusatzitems können nach Fruchtaufnahme bei durch 30 teilbarem Punktestand
-erscheinen, wenn Platz vorhanden ist; es liegt höchstens eines gleichzeitig.
-Der Typ wird aus dem Score berechnet: bei einfachen Zehnerschritten Pilz,
-Schnecke, Stern und erneut von vorn. Doppelwertung oder liegenbleibende Items
-können Teile der Folge überspringen. Früchte haben Vorrang bei knappem Platz.
+## Früchte und Specials
 
-| Symbol | Effekt |
+Food Classic startet mit 1 Frucht, maximal 1, sofortiger Ersatz. Plenty startet
+mit 2, maximal 5; Eden mit 5, maximal 10. Bei Plenty/Eden wird zeitgesteuert ein
+Objekt nachgefüllt: nächster Versuch nach 2,5 s unter der Startmenge, sonst 5 s.
+Startfrüchte sind gewöhnlich; beim späteren Nachfüllen kann ein Pilz erscheinen
+(1 von 12, höchstens zwei gleichzeitig). Auch bei abgeschalteten Specials bleiben
+Pilze Teil des Food-Systems. Freie Positionen werden endlich aus der statisch
+verbundenen Region gewählt; Körperblockaden können vorübergehend Wege versperren.
+
+| Item | Effekt |
 | --- | --- |
-| Violetter Pilz | Der Timer steht 5 Sekunden still; die Schlange bewegt sich weiter. Ohne Zeitlimit hat das Item keinen Zeitvorteil. |
-| Schnecke | Doppeltes Zugintervall für 30 erfolgreiche Rasterzüge. |
-| Goldener Stern | 20 statt 10 Punkte pro Frucht für 30 erfolgreiche Rasterzüge. |
+| Pilz | 1500 ms Bewegungssperre; Kürzparameter zufällig 1–3, bis Parameter+1 Segmente entfernen; −3×Parameter Punkte. Uhr läuft. |
+| Schnecke | Halbes Tempo, 5000 ms aktive Bewegungszeit, +10 Punkte. |
+| Blitz | Doppeltes Tempo, 5000 ms aktive Bewegungszeit, +10 Punkte. Ersetzt Schnecke und umgekehrt. |
+| Serum | Nächster erlaubter Körperbiss kürzt statt zu töten; danach verbraucht, +20 Punkte beim Aufnehmen. In Abenteuer bereits ohne Serum möglich; dort kein Serum-Spawn. |
+| Pfeil | Nächste mögliche Körperkreuzung wird eine erhöhte Brückenzelle; Fähigkeit verbraucht, +20 Punkte beim Aufnehmen. Kein Durchfahren von Mauern. |
+| Wirbel | Kopf-/Schwanzfolge und Bewegungsrichtung umkehren, 1000 ms Bewegungsstopp, +10 Punkte. |
+| Diätgetränk | Kürzparameter 3: bis vier Segmente entfernen, −9 Punkte, Mindestlänge beachten. |
 
-Schnecke und Stern ersetzen einander; erneutes Einsammeln setzt die Laufzeit neu.
-Der Pilz beeinflusst den Timer unabhängig davon. Die konkreten Laufzeiten,
-Wertungen und die letzten beiden Item-Ausprägungen sind eigene Designwerte.
+Specialversuche bei ausreichender Länge (Custom ab 11); danach Abstand
+5000–9999 ms, höchstens drei Specials gleichzeitig. Keine erfundene Ablaufzeit
+für liegende Specials. Pfeil/Serum nicht erneut anbieten, solange Fähigkeit oder
+entsprechendes Item bereits vorhanden ist; während einer Brücke kein neuer Pfeil.
 
-## Drei Steuerungsarten
+Stein/Kiste wird zerstört, wenn **alle acht direkten und diagonalen Nachbarzellen**
+eigenen, nicht erhöhten Körper enthalten. Lose Umkreisung genügt nicht.
+Belohnung: 50/80/110/140/170/200 Punkte; Kisten können stattdessen einen
+Specialversuch auslösen. Keine goldene Multiplikatorfrucht, kein Stern, Herz,
+Uhr oder Geist als angebliches Originalitem.
 
-- **Steuerkreuz:** absolute Bildschirmrichtungen. Menüs bleiben in allen Modi damit bedienbar.
-- **Zeigerbewegung:** Ein kurzer relativer Impuls über dem Spielfeld lenkt. Empfindlichkeit
-  1–5, höhere Stufe reagiert auf kleinere Bewegungen. Erste Position nach Eintritt/
-  Cursorwechsel setzt eine neue Basis.
-- **Zeiger folgen:** Cursorposition im Spielfeld ist das Ziel. Bei jedem Rasterzug
-  wählt die Schlange eine erlaubte, kollisionsfreie Nachbarzelle, die dem Ziel am
-  nächsten liegt; bei Gleichstand fährt sie bevorzugt geradeaus. Gegenrichtung,
-  Mauern, Körper und geschlossenes Tor bleiben gesperrt. Nach Ankunft fährt sie
-  weiter und kann kreisen. Dies ist lokale Lenkung ohne vollständige Wegsuche;
-  für jede Situation ist kein sicherer Weg garantiert. Empfindlichkeit gilt hier
-  nicht, weil eine absolute Zielposition verwendet wird.
+## Eigene Festlegungen für offene Randfälle
 
-Außerhalb des Felds, bei Cursor-Ausblenden, Pause oder App-Wechsel wird das Ziel
-gelöscht. Ohne neues Ziel fährt die Schlange in ihrer bisherigen Richtung weiter.
-Ein Zielring zeigt den aktuellen Punkt. OK/Klick und Zurück pausieren.
+- Kürzen beendet spätestens bei Länge 3. Zu naher Körperbiss kann diese Länge
+  unterschreiten: Custom verliert; Abenteuer verwendet die Wandreaktion.
+- Rückschritt braucht eine bekannte freie vorige Schwanzzelle. Fehlt sie, oder
+  liegt inzwischen Futter/ein Item darauf, bleibt der Körper für den Stopp stehen.
+- Brücke: genau eine erhöhte Körperzelle, Geradeausausfahrt erzwungen. Ausfahrt
+  muss statisch und vom Körper frei sein; Custom-Randdurchgang gilt auch für
+  die Ausfahrt; kein neuer Brückenbau bis diese Zelle
+  den Schwanz verlassen hat. Komplexe Original-Brückensonderfälle bleiben offen.
+- Wirbel entfaltet wartendes Zufallswachstum am neuen Schwanz; keine doppelten
+  Kopfzellen. Kürzen entfernt auch erhöhte Segmente regulär.
+- Bei abgeschalteten Specials oder vollem Speciallimit gibt eine zerstörte Kiste
+  Punkte. Diese Schalter-/Limitfälle werden nicht als originalidentisch behauptet.
 
-## Bild und Ton
+## Steuerung, Kameras und Vollbild
 
-Einstellungen → Bild und Ton: drei Farbpaletten (Koralle, Limette, Sonnengelb),
-drei Muster (Ringel, Punkte, einfarbig), Vollbild, Musik an/aus und unabhängige
-Musik-/Effektlautstärken 0–100 % in 20er-Schritten. „Ton“ im Einstellungsmenü ist
-der gemeinsame Hauptschalter. Musik beginnt nach dem Start einer Runde, endet
-bei Pause/Verlassen und startet beim Fortsetzen neu. [Musiknachweis](MUSIC.md).
+Steuerkreuz, relative Zeigerbewegung (Empfindlichkeit 1–5) oder direktes
+Cursor-Folgen. Menüs immer per Steuerkreuz. Draufsicht: absolute Richtungen,
+aktuelle Richtung halten beschleunigt. Verfolger/Ego: links/rechts relativ
+drehen, hoch halten beschleunigt. Relative Zeigergesten wählen eine Weltrichtung;
+Cursor-Folgen wird durch inverse Kameraprojektion auf die Bodenebene abgebildet.
+Die normalisierte Bildschirmposition bleibt gespeichert und wird vor jedem
+Rasterzug anhand der aktuellen Kamera neu projiziert, auch ohne neue Mausbewegung.
+Relative Remote-Kurven beziehen sich auf die letzte gepufferte Richtung.
 
-Vollbild vergrößert das Spielfeld und blendet während Countdown/Spiel Titel und
-Seitenmenü aus; Pause und Game-over zeigen ein Menü über dem Feld. Das Raster
-wird nicht verzerrt. Im Browser wird zusätzlich die Fullscreen-API angefordert,
-falls verfügbar. Bei Ablehnung bleibt die große Spielfeldansicht nutzbar.
-Verlassen des Browser-Vollbilds pausiert eine laufende Runde. Auf dem TV muss
-dies zusammen mit der ohnehin bildschirmfüllenden App geprüft werden.
+Follow wählt pro Zug einen erlaubten Nachbarn zum Ziel, bei Gleichstand bevorzugt
+geradeaus. Keine vollständige Wegsuche oder Sicherheitsgarantie. Nach Ankunft
+fährt die Schlange weiter. Austritt, Himmel außerhalb der Bodenprojektion,
+Cursorwechsel, Resize, Pause und Hintergrund löschen das Ziel. Draufsicht lässt
+bei variablen Rastern Ränder frei; diese zählen nicht als Spielfeld.
 
-## Originalreferenz und bekannte Abweichungen
+Bild und Ton: Classic-Draufsicht/3D-Verfolger/Ego (nach Abschluss), Übersichtskarte,
+drei Farben, drei Muster, Vollbild und getrennte Musik-/Effektlautstärken.
+Softwareperspektive auf Canvas, keine neue 3D-Engine. Positionshinweise für das
+nächste Objekt nutzen Distanz und Stereopanorama relativ zur Kamera; optional
+mono, wenn StereoPanner fehlt. Musik bleibt eigene Greensleeves-Synthese, siehe
+[MUSIC.md](MUSIC.md). Pause/Hintergrund stoppt Audio vollständig.
 
-Die Nutzerdatei `SnakeIII-3.07.2.jar` wurde als Referenz gelesen: Manifest,
-Spielhilfe/Menütexte, ausgewählte Bildressourcen und statische Bytecode-Pfade.
-Der [aktuelle Vergleich](SNAKE-III-3.07.2.md) dokumentiert genaue Fundstellen,
-Dateiidentität und Grenzen. Originalspiel/Longplays wurden nicht ausgeführt bzw.
-angesehen. Die [frühere Webrecherche](SNAKE-III-COMPARISON.md) bleibt historisch erhalten.
+Vollbild blendet beim Spielen Titel/Seitenmenü aus. OK/Zurück öffnet Pause mit
+Overlay-Menü und Vollbildschalter; Browser-Fullscreen wird zusätzlich versucht.
+Ablehnung lässt das große Layout nutzbar; nativer Ausstieg pausiert die Runde.
 
-Die Originalhilfe beschreibt den Pilz als **Bewegungsstopp der Schlange**.
-Unser Timerstopp bei weiterfahrender Schlange ist eine Abweichung. Schnecke,
-Blitz, Serum, Twister, Pfeil und Diätgetränk sind als Specials benannt; unser
-Stern ist ein eigener Zusatz. Growth und das Zerstören von Steinen/Kisten durch
-Umschließen fehlen ebenfalls. Fünf Level-Stufen mit zehn wiederverwendeten
-Arenavorlagen sind statisch belegt; hier stehen sechs eigene Karten.
+## Profilwechsel und Nachweisgrenzen
 
-Die Regeln oben bleiben die tatsächlich implementierten Regeln von 0.2.0.
-Der ergänzte Dekompilatvergleich belegt unter anderem 1500 ms Pilz-Bewegungssperre
-bei weiterlaufender Uhr, 5000-ms-Tempoeffektbudgets, einmalig verbrauchte Serum-/
-Pfeilfähigkeiten, zufälliges Custom-Wachstum und acht Nachbarn beim Umschließen.
-Kollisions-/Brückenrandfälle und Laufzeitbestätigung bleiben offen.
-Mehrspieler ist vom gewünschten Ausbau ausgenommen. Kamerawahl,
-Positionsaudio und Original-Levelstruktur werden nicht als implementiert ausgegeben.
+Speicherschlüssel bleibt v2. `rulesVersion: 3` trennt neue Bestwerte von alten
+Punktregeln: frühere Werte einmalig in Legacy-Feldern archivieren, aktive
+Bestwerte neu beginnen. Einstellungen und Fortschrittsindex bleiben erhalten;
+ein alter Sechs-Gärten-Index bezeichnet nun die entsprechende Arena im ersten
+Level. Kein übernommener laufender Spielstand.
+
+Tests prüfen verbundene Felder und alle 50 Abschlüsse mit kontrolliert gesetzten
+Früchten als legalen Abschlusszeugen; dies beweist keinen zufälligen Komplettlauf.
+Ein zusätzlicher Test spielt die erste echte zufällige Abenteuerarena bis zum
+Menüwechsel. Browserprüfungen, Original-Laufzeitbeobachtung und echte LG-Abnahme
+sind getrennte Nachweise. TV-Installation, Latenz, Perspektivleistung und Ton auf
+dem G4 bleiben offen. [TV-Testplan](TV-TESTPLAN.md).
