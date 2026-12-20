@@ -1,58 +1,77 @@
-# Unabhängige Auftragsverifikation – Snake-III-Vergleich
+# Unabhängige Auftragsverifikation – Snake-III-Originalvergleich
 
-Datum: 19.12.2026. Reviewer: `snakeiii_docs_verification`.
-Basis: Implementierungsstand **0.2.0, `0d6f2ce`**, aktuelle uncommitted
-Dokumentationsänderungen einschließlich `docs/SNAKE-III-COMPARISON.md`.
+Datum: **20.12.2026**. Reviewer: `source_verification`.
+Basis: HEAD `5e71b5c`; uncommitted Dokumentationsänderungen einschließlich
+`docs/SNAKE-III-3.07.2.md`. Verglichener Spielstand: **0.2.0**.
 
 **Ergebnis: 0 Findings.**
 
 ## Auftrag und Abnahme
 
-Geprüft wurde der neue Recherche-/Vergleichsauftrag zu Snake III. Der ausdrücklich
-genannte Titel macht die Lesart von „Snake IIO“ als Tippfehler nachvollziehbar.
-Das Ergebnis deckt die recherchierten Modi, Wachstum/Wertung, Kollisionen,
-Tempo/Eingaben/Zeit, Abenteuerfortschritt, Custom, Items, Kamera, Ton,
-Mehrspieler und die gewünschten TV-Anpassungen ab.
+Der Nutzer verlangt den Vergleich mit tatsächlichem Nokia Snake III und hat
+anschließend JAR und CFR-Dekompilate bereitgestellt. Mehrspieler ist vom
+gewünschten Ausbau ausgenommen. Der vorliegende Dokumentationsschritt erfüllt
+diese Präzisierung: Er ersetzt die unsichere Itemtabelle durch Befunde aus der
+konkreten Referenz, korrigiert frühere Webaussagen und hält die verbleibenden
+Randfälle getrennt von überprüften Regeln fest.
 
-Der Vergleich unterscheidet Grundprinzipien, beschriebene Abweichungen,
-unbestätigte Originalparameter und eigene Produktentscheidungen. Die fehlenden
-Originalnachweise sind keine vermeintlich bestätigten Regeln: insbesondere
-Schrumpfen/Stun ohne Moduszuordnung, Umkehr-/Tempoitems nur aus einer
-Upload-Beschreibung und die Community-Angabe zum Kampagnenumfang. Weder
-Originalspielausführung noch angesehene Videos werden behauptet.
-
-Die sieben angepassten Einstiegs-/Regeldokumente verlinken den Vergleich
-konsistent. Der Fortsetzungsplan benennt die zuerst zu beschaffenden
-Referenzbelege sowie zuständige Module; er führt keine geratenen Spielregeln ein.
+Die acht angepassten Einstiegs-/Regeldokumente verweisen konsistent auf den
+neuen Vergleich. Die frühere Webrecherche ist ausdrücklich als historisch
+gekennzeichnet. Kein neuer Spielumfang, Versionssprung, Originalspiel-Durchlauf
+oder bereits implementierter Originalnachbau wird behauptet.
 
 ## Unabhängig geprüft
 
-- Codeabgleich der Matrix mit `game`, `play`, `levels`, `app/classic`,
-  Kurvenpuffer, Cursor-Folgen, Renderer, Audio, Fullscreen und Einstellungen.
-  Werte, Blockierverhalten, Item-Spawn und Effektverwaltung entsprechen dem
-  gelesenen Code. Die korrigierte Itemfolge beschreibt auch übersprungene Typen.
-- Quellenstichprobe: MobyGames, Giocattoleria, PHONEKY und VideoGameGeek über
-  Suchindex; GSMArena und GCORES direkt; Grey-Fox-Beschreibung als Text.
-  Die kritischen Aussagen zu Kamerawahl, Kollisionshinweis, weiteren
-  Itemwirkungen und unbestätigter Kampagnenzahl sind entsprechend eingeordnet.
-- Keine Änderungen unter `src`, `public`, `scripts`, `tests` oder an
-  `package.json`/Lockfile; HEAD weiterhin `0d6f2ce`. Keine neue Spielversion
-  oder Veröffentlichung wird aus diesem Dokumentationsschritt abgeleitet.
-- UTF-8, LF und abschließender Zeilenumbruch der geänderten Markdown-Dateien;
-  **71 lokale Links** erfolgreich auf existierende Ziele geprüft.
-  `git diff --check` ohne Befund.
+- JAR direkt mit `zipfile` gelesen: Größe **266934 Bytes**, dokumentierter
+  SHA-256-Wert, Manifest mit Nokia/Snake III/3.07.2 sowie **123** Sprachtexte
+  stimmen. Die Hilfe bestätigt Längenbedingung, kamerabhängige Steuerung,
+  Growth, Umschließen, sechs benannte Custom-Specials und den Pilz als
+  Bewegungsstopp.
+- Die zehn Rasterabmessungen, Ziellängen und Startzeiten unabhängig aus den
+  statischen Tabellen der lesbaren Dekompilierung abgeleitet und mit der
+  Dokumenttabelle verglichen: alle Werte stimmen. Verwendung von Länge und
+  Zeituhr, fünf Menü-Stufen, Arenawiederholung und bedingte Ego-Kamera anhand
+  der einschlägigen Pfade nachvollzogen.
+- Quantitative Regelstichprobe gegen Dekompilat und direkt neu gelesenen
+  `javap`-Bytecode: Pilz **1500 ms**, weiterlaufender Rundentimer, zufälliger
+  Kürzparameter und Punkteabzug; Schnecke/Blitz **5000-ms-Budgets**; Startkörper
+  neun Zellen; Mindestlängenprüfung; verbrauchte Serum-/Pfeilflags;
+  Diätparameter 3 gegenüber bis zu vier Entfernungsversuchen; Wirbel mit
+  Richtungswechsel, **1000 ms** Sperre und Punktevergabe.
+- Wand-/Hindernisreaktion und Körperbiss sind zutreffend getrennt. Auch
+  Growth-/Wertungsschritte, Food-Stufen, bedingter Special-Spawn,
+  Acht-Nachbarn-Kriterium einschließlich Diagonalen und Zerstörungsbelohnungen
+  entsprechen den geprüften Pfaden. Die abschließende Food-Präzisierung ist
+  korrekt: Classic/Plenty/Eden sind Food-Optionen; Custom mit Food=Classic
+  liefert direkt nach Aufnahme nach, Plenty/Eden und Abenteuer zeitgesteuert.
+  Die Dokumentation macht daraus weder
+  einen pauschalen Geistmodus noch allgemeine Flächenumschließung oder eine
+  behauptete feste Liege-TTL.
+- Die angegebenen Bytecode-Adressen zu Pilz, Schnecke und Blitz unabhängig
+  durch direkten Aufruf von `javap` gegen die JAR bestätigt. Die Warnung vor
+  mehrdeutigen CFR-Feldnamen und unvollständig strukturierten Methoden ist
+  sachgerecht; Herstellerquelltext oder bytegleiche Dekompilate werden nicht
+  behauptet. Die abschließende Präzisierung zum Hilfe-Bildlader geprüft:
+  `ar.a(String)` vertauscht `spec_2`/`spec_5` und ergänzt `_24`; Hilfetext-
+  Platzhalter werden nun zutreffend von direkten Bild-/Zell-IDs unterschieden.
+- Ist-Vergleich mit dem eigenen `game`-/`play`-Code nachvollzogen: 30×18,
+  Startlänge 4, +10 Punkte, blockierende Abenteuer-Kollision, aktuelle
+  Längenprüfung am Tor, Timerstopp-Pilz und 30-Züge-Effekte. Der Diff enthält
+  keine Änderungen an Spielcode, Manifest, Paketversion oder Tests.
+- **9** neue/geänderte Inhaltsdokumente auf UTF-8, LF und abschließenden
+  Zeilenumbruch geprüft; **75 lokale Links** auf vorhandene Ziele geprüft.
+  `git diff --check` ohne Befund. Version in Paket und TV-Manifest bleibt 0.2.0.
 
-Keine Implementierungs-, Browser-, Build- oder TV-Tests für diese reine
-Dokumentationsänderung ausgeführt. Historische Testergebnisse bleiben als solche
-kenntlich. Der andere aktuelle Reviewbericht wurde nicht gelesen.
+Der andere aktuelle Reviewbericht wurde nicht gelesen. Dieser Reviewer änderte
+ausschließlich diesen Bericht.
 
 ## Grenzen
 
-Keine vollständige Nokia-Originalspielhilfe, kein Originalspiel und kein
-Gameplay-Video unabhängig ausgeführt bzw. angesehen. Q8 war in diesem
-Reviewlauf nicht direkt oder erneut über die Suchstichprobe zugänglich; seine
-schwachen, ausdrücklich als unsicher gekennzeichneten Hinweise wurden nicht
-zu einer bestätigten Originalregel hochgestuft. Auch die übrigen Sekundärtexte
-belegen keine exakten Originalzahlen oder vollständige Item-/Kartenliste.
-Geräteabnahme, öffentliche GitHub-Ausgabe und Originaltreue im Detail bleiben
-offen. Dieser Reviewer änderte ausschließlich diesen Bericht.
+Reine Dokumentations- und statische Referenzprüfung. Keine Implementierungs-,
+Browser-, Paket- oder TV-Tests ausgeführt. Die Java-Klassen des Spiels wurden
+nicht ausgeführt; keine vollständige Laufzeit- oder Kampagnenprüfung.
+Brücken-/Mindestlängen-/Obergrenzenfälle und Speichern/Fortsetzen bleiben wie
+im Vergleich dokumentiert offen. Manifest und Dateihash identifizieren das
+bereitgestellte Material, bestätigen aber keinen unveränderten Herstellerdownload.
+Dieser Bericht bestätigt den nachvollziehbaren Vergleich, keine fertige
+Originaladaption und keine Geräteabnahme.

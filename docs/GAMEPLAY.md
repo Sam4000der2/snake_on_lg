@@ -4,7 +4,7 @@ Stand: Version 0.2.0, 19.12.2026. Ziel ist das farbige, verspielte Nokia Snake I
 Die drei Spielmodi, Früchte, Kartenwahl, Power-ups und Abenteuerziele orientieren
 sich an den zugänglichen Spielbeschreibungen. Karten, Grafik und genaue Zahlen
 sind eigenständige Umsetzungen; ein vollständiger Original-Nachbau ist nicht belegt.
-Der [ausführliche Vergleich mit Snake III](SNAKE-III-COMPARISON.md) dokumentiert
+Der [Vergleich mit Snake III 3.07.2](SNAKE-III-3.07.2.md) dokumentiert
 den Abgleich mit dem Quelltext von 0.2.0, Quellenstärke und offene Originalregeln.
 
 ## Gemeinsame Regeln
@@ -93,24 +93,25 @@ falls verfügbar. Bei Ablehnung bleibt die große Spielfeldansicht nutzbar.
 Verlassen des Browser-Vollbilds pausiert eine laufende Runde. Auf dem TV muss
 dies zusammen mit der ohnehin bildschirmfüllenden App geprüft werden.
 
-## Quellen und Grenzen der Orientierung
+## Originalreferenz und bekannte Abweichungen
 
-- [MobyGames: Snake III](https://www.mobygames.com/game/247722/snake-iii/): drei Modi,
-  Fruchttypen, Custom-Optionen, Abenteuer mit Länge/Tor/Timer und Verlust bei
-  Sackgasse/Zeitablauf; abgerufen 19.12.2026.
-- [Giocattoleria, 01.12.2008](https://www.giocattoleria.it/articoli-bambino/giochi-cellulare-online/giochi-nokia/gioco-per-cellulare-nokia-snake-iii.html):
-  zeitstoppender Pilz, kräftige Farben und wählbares Schlangendesign; abgerufen 19.12.2026.
+Die Nutzerdatei `SnakeIII-3.07.2.jar` wurde als Referenz gelesen: Manifest,
+Spielhilfe/Menütexte, ausgewählte Bildressourcen und statische Bytecode-Pfade.
+Der [aktuelle Vergleich](SNAKE-III-3.07.2.md) dokumentiert genaue Fundstellen,
+Dateiidentität und Grenzen. Originalspiel/Longplays wurden nicht ausgeführt bzw.
+angesehen. Die [frühere Webrecherche](SNAKE-III-COMPARISON.md) bleibt historisch erhalten.
 
-Kein Original-Levelplan oder vollständiges Item-Handbuch wurde verfügbar gemacht.
-Insbesondere ist die tolerante Abenteuer-Kollision unsere dokumentierte
-Auslegung der Beschreibung; Original-Selbstbiss-/Schrumpfdetails sind nicht
-verifiziert. Die Kamera bleibt in Draufsicht. Bluetooth-Mehrspieler und eine
-3D-Verfolgerkamera werden nicht als implementiert ausgegeben.
+Die Originalhilfe beschreibt den Pilz als **Bewegungsstopp der Schlange**.
+Unser Timerstopp bei weiterfahrender Schlange ist eine Abweichung. Schnecke,
+Blitz, Serum, Twister, Pfeil und Diätgetränk sind als Specials benannt; unser
+Stern ist ein eigener Zusatz. Growth und das Zerstören von Steinen/Kisten durch
+Umschließen fehlen ebenfalls. Fünf Level-Stufen mit zehn wiederverwendeten
+Arenavorlagen sind statisch belegt; hier stehen sechs eigene Karten.
 
-Die vertiefte Recherche ergänzt einen rückblickenden Hinweis auf Verkürzung und
-Benommenheit nach Kollisionen sowie eine gerätebezogene Upload-Beschreibung von
-Umkehr-, Beschleunigungs- und Verlangsamungsitems. Das sind keine selbst
-beobachteten Gameplay-Befunde; genaue Regeln bleiben offen. Körperverkürzung,
-Stun, Umkehr und beschleunigende Items fehlen in 0.2.0. Der
-[Vergleich](SNAKE-III-COMPARISON.md) enthält Quellen und Folgefragen. Die Angaben
-oben beschreiben weiterhin ausschließlich das tatsächlich implementierte Spiel.
+Die Regeln oben bleiben die tatsächlich implementierten Regeln von 0.2.0.
+Der ergänzte Dekompilatvergleich belegt unter anderem 1500 ms Pilz-Bewegungssperre
+bei weiterlaufender Uhr, 5000-ms-Tempoeffektbudgets, einmalig verbrauchte Serum-/
+Pfeilfähigkeiten, zufälliges Custom-Wachstum und acht Nachbarn beim Umschließen.
+Kollisions-/Brückenrandfälle und Laufzeitbestätigung bleiben offen.
+Mehrspieler ist vom gewünschten Ausbau ausgenommen. Kamerawahl,
+Positionsaudio und Original-Levelstruktur werden nicht als implementiert ausgegeben.

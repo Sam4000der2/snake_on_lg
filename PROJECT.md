@@ -24,6 +24,9 @@ ursprünglichen Chat. Projektplan, AGENTS und MEMORY sind deshalb Teil des Produ
   Gesicht, Garten, Äpfel/Birnen/Kirschen, Schatten und kleine Animationen.
 - Drei Modi wie bei Snake III: **Classic**, **Abenteuer**, **Benutzerdefiniert**;
   Regeln, Items und Level an den verfügbaren Beschreibungen orientieren.
+- Präzisierung: Das tatsächliche **Nokia Snake III** ist der Vergleichsmaßstab.
+  Mehrspieler ist vom gewünschten Ausbau ausgenommen. Unbelegte Itemtabellen
+  werden nicht automatisch zu neuen Spielvorgaben; zuerst Originalbefunde prüfen.
 - Remote-Steuerung wählbar: Steuerkreuz, relative Zeigerbewegung mit gespeicherter
   Empfindlichkeit und ein weiterer Modus, der der Cursorposition direkt folgt.
 - Anpassbares Schlangendesign: drei Farben und drei Muster mit unveränderten Kollisionsflächen.
@@ -34,7 +37,7 @@ ursprünglichen Chat. Projektplan, AGENTS und MEMORY sind deshalb Teil des Produ
 ## Spielkonzept und Regeln
 
 Verbindliche Beschreibung: [Spielregeln](docs/GAMEPLAY.md). Der
-[Quellenvergleich mit Snake III](docs/SNAKE-III-COMPARISON.md) trennt grobe
+[Vergleich mit der Snake-III-JAR](docs/SNAKE-III-3.07.2.md) trennt grobe
 Übereinstimmungen, Abweichungen und noch ungeklärte Originaldetails.
 
 | Modus | Umgesetzter Umfang |
@@ -100,12 +103,13 @@ Offen: Installation/Update am G4, tatsächliche Firmware, echte Remote-Latenz,
 Audio/Lesbarkeit und 20-Minuten-Leistungstest; offizieller CLI-Vergleich.
 Browser- und Hardware-Ergebnisse strikt trennen. [TV-Testplan](docs/TV-TESTPLAN.md).
 
-Die Beschreibung von Snake III belegt die Grundmodi und Mechaniken, kein
-vollständiges Original-Regelhandbuch. Insbesondere Abenteuer-Selbstbissdetails
-sind nicht verifiziert. Ein rückblickender Nutzerbeitrag beschreibt Verkürzung
-und Benommenheit nach Kollisionen ohne Moduszuordnung; diese Reaktion fehlt hier.
-Eine gerätebezogene Upload-Beschreibung nennt weitere Itemwirkungen, aber keine
-vollständige Liste oder genaue Parameter. Belege und Grenzen stehen im Vergleich.
+Die lokal bereitgestellte JAR 3.07.2 enthält lesbare Original-Spielhilfe.
+Sie belegt sechs Special-Effektklassen, Growth und zerstörbare Hindernisse durch
+Umschließen. Der Pilz hält dort die Schlange an; unser reiner Timerstopp weicht ab.
+Statische Befunde zeigen fünf Level-Stufen mit zehn wiederverwendeten Arenen.
+Das ergänzte Dekompilat klärt Zeitbudgets, Verbrauch, Wachstum und zentrale
+Kollisionsreaktionen; Randfälle und Laufzeitbestätigung bleiben offen.
+Belege und Grenzen stehen im Vergleich; keine Originalausführung behauptet.
 Unsere Auslegung steht in GAMEPLAY.md. Originalkarten, 3D-Verfolgerkamera,
 Positionsaudio und Bluetooth-Mehrspieler werden nicht als vorhanden ausgegeben.
 

@@ -1,4 +1,11 @@
-# Snake III: Regel- und Mechanikvergleich mit 0.2.0
+# Snake III: historische Webrecherche zum Vergleich mit 0.2.0
+
+**Aktualisiert durch die lokale Originalreferenz:**
+[Snake III 3.07.2 gegen 0.2.0](SNAKE-III-3.07.2.md). Die folgende Matrix
+hält den Recherchestand **vor** Sichtung der bereitgestellten JAR fest.
+Insbesondere Pilz, Special-Liste, Wachstum, Umschließen, Levelstruktur und
+Freischaltungen sind im neuen Vergleich präziser oder korrigiert beschrieben.
+Aussagen über fehlende Originalhilfe unten sind historische Grenzen, kein aktueller Stand.
 
 Stand: **19.12.2026**. Verglichener Programmstand: **0.2.0, Commit `0d6f2ce`**.
 „Snake IIO“ im Auftrag wird aufgrund des ausdrücklich genannten Snake III als

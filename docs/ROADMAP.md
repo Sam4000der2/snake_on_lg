@@ -51,7 +51,7 @@ Vom Nutzer vorgezogen: alle drei Spielmodi schon in 0.2.0 lokal umgesetzt.
 - [ ] Original-Abenteuer-Selbstbissdetails und vollständige Itemliste bei zusätzlichem Referenzmaterial abgleichen.
 
 Regeln: [GAMEPLAY.md](GAMEPLAY.md). Der neue
-[Snake-III-Vergleich](SNAKE-III-COMPARISON.md) dokumentiert Abweichungen und
+[Snake-III-Vergleich](SNAKE-III-3.07.2.md) dokumentiert Abweichungen und
 Originaldetails mit unterschiedlicher Belegstärke. Originalkarten,
 3D-Verfolgerkamera, Positionsaudio und Bluetooth-Mehrspieler fehlen weiterhin.
 
@@ -61,10 +61,20 @@ Originaldetails mit unterschiedlicher Belegstärke. Originalkarten,
 - [x] Grundprinzipien, fehlende Merkmale, eigene Parameter und ungesicherte Originaldetails getrennt dokumentieren.
 - [x] Quellenqualität und Unterschiede zwischen 3D-/Sprite-Fassungen sowie fremden Snake-Titeln festhalten.
 - [ ] Original-Spielhilfe/Gerätefassung für Schrumpfen, Stun und Selbstbiss eindeutig nachweisen.
-- [ ] Itemwirkungen Umkehr/Boost/Verlangsamen visuell prüfen; vollständige Typen, Werte, Spawn und Wechselwirkungen belegen.
-- [ ] Beschleunigen durch Halten und automatische Tempokurve gegen Originalhilfe prüfen.
-- [ ] Kampagnenstruktur, Freischaltung und Fortschrittsregeln belegen; einzelne Community-Angabe nicht als gesichert übernehmen.
-- [ ] Danach Regeländerungen und optionalen Kamera-/Audio-/Mehrspielerausbau konkret priorisieren.
+- [x] Nutzerreferenz `SnakeIII-3.07.2.jar` lokal finden, Manifest und Spielhilfe lesen.
+- [x] Sechs Specials, Pilz-Bewegungsstopp, Growth und Umschließen aus Hilfetexten abgleichen.
+- [x] Statisch zehn Arenavorlagen/fünf Level-Stufen, Ziele/Zeiten und Ego-Kamera-Freischaltung prüfen.
+- [x] Kamerabhängiges Beschleunigen durch Halten in der Originalhilfe nachweisen.
+- [x] Bereitgestellte CFR-Dekompilate lesen, kritische Regeln gegen dieselbe JAR prüfen.
+- [x] Zentrale Zeitbudgets, Itemverbrauch, Growth, Spawn, Wand-/Körperreaktionen und Acht-Nachbarn-Regel dokumentieren.
+- [ ] Verbleibende Item-/Brückenrandfälle, Längenobergrenzen und Laufzeitverhalten gezielt prüfen.
+- [ ] Weitere Kollisionspfade, Fortschrittsdetails und Kampagnenende anhand der Referenz prüfen.
+- [ ] Danach Einzelspieler-Regeländerungen sowie Kamera-/Audioausbau modular priorisieren.
+
+**Nutzerpräzisierung:** Tatsächliches Snake III bleibt der Maßstab. Mehrspieler
+ist vom Ausbau ausgenommen; der frühere Mehrspieler-Vergleich bleibt als
+historischer Unterschied dokumentiert. Die ergänzte Itemtabelle ist keine neue
+Regelspezifikation; die tatsächliche JAR-Hilfe weicht bei mehreren Einträgen ab.
 
 Der Rechercheauftrag selbst verändert keine Spiellogik und erhöht die Version nicht.
 

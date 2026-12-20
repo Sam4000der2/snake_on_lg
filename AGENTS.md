@@ -13,7 +13,7 @@ Zu Beginn jeder Aufgabe lesen:
 2. [MEMORY.md](MEMORY.md): aktueller Stand und nächster Schritt.
 3. [Roadmap](docs/ROADMAP.md) und die zur Aufgabe passenden technischen Dokumente.
 4. Bei Fremdcode zusätzlich [Recherche](docs/RESEARCH.md) und [THIRD_PARTY.md](THIRD_PARTY.md).
-5. Bei Originaltreue/Regeländerungen den [Snake-III-Vergleich](docs/SNAKE-III-COMPARISON.md)
+5. Bei Originaltreue/Regeländerungen den [Snake-III-Vergleich](docs/SNAKE-III-3.07.2.md)
    lesen: Quellenstärke, Gerätevarianten und unbestätigte Zahlen nicht vermischen.
 
 **Aktueller Stand (19.12.2026):** Garten 0.2.0 mit Classic, Abenteuer, Custom und P0-Diagnose implementiert,
@@ -29,6 +29,11 @@ Details und aktuelle Grenzen in MEMORY.md lesen.
 - Kleine, in sich verständliche Änderungen. Vorherigen Nutzerstand erhalten.
 - Bei offenen Produktdetails mit den dokumentierten Annahmen weiterarbeiten, soweit unabhängig möglich.
 - Exaktes TV-Modell ist bekannt; nicht erneut danach fragen. Farbige Nokia-Snake-III-Variante ist die Arbeitsreferenz; genaue Firmware und Original-Regeldetails bleiben offen.
+- Nutzerpräzisierung: tatsächliches Nokia Snake III als Vergleich, Einzelspieler
+  als Ziel; Mehrspieler aus dem Ausbau ausgenommen. Unbestätigte Nutzerlisten
+  nicht als Auftrag für frei erfundene Originalregeln behandeln. JAR-Referenz,
+  gelesene Spielhilfe und offene Detailprüfungen stehen in docs/SNAKE-III-3.07.2.md.
+  Die alte Webrecherche ist historisch; ihre Pilzdeutung wird durch die JAR korrigiert.
 
 ## Technische Leitplanken
 

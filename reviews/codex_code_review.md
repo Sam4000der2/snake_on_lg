@@ -1,37 +1,60 @@
-# Codex Review – Dokumentationsänderungen
+# Codex Review – Snake-III-Originalvergleich
 
-Datum: 19.12.2026. Unabhängiger Reviewer: `snakeiii_docs_review`.
-Basis: HEAD `0d6f2ce`, Spielversion 0.2.0.
+Datum: **20.12.2026**. Unabhängiger Reviewer: `source_code_review`.
+Basis: HEAD `5e71b5c`; Implementierungsstand 0.2.0, `0d6f2ce`.
 
-**Ergebnis: 0 Findings**
+**Ergebnis: 0 Findings.**
 
 ## Prüfumfang
 
-- Alle aktuellen Dokumentationsänderungen in AGENTS, MEMORY, PROJECT, README,
-  GAMEPLAY, RESEARCH und ROADMAP sowie die neue Datei SNAKE-III-COMPARISON gelesen.
-- Angaben zum Ist-Verhalten mit `game`, `play`, `levels`, `input`, `settings`,
-  `app`, `render`, `audio` und Fullscreen-Adapter abgeglichen. Berücksichtigt:
-  Kollisionen, Selbstbiss, Schwanzfeld, Zeitablauf, Effektdauer/-ersetzung,
-  Score-abhängige Itemwahl, Progression, Eingabepuffer, drei Steuerungen und
-  fehlende Kamera-/Mehrspieler-/Positionsaudio-Funktionen.
-- Quellenkritik stichprobenartig online nachvollzogen: MobyGames-Beschreibung,
-  GCORES-Abschnitt zu III und Grey-Fox-Uploadtext zum Nokia C2-01. Die Matrix
-  unterscheidet diese Textbelege von selbst beobachtetem Original-Gameplay.
-- Unsicherheit bei Kollisions-Moduszuordnung, Kampagnenumfang, vollständiger
-  Itemliste und genauen Originalwerten geprüft. Keine unbestätigten Zahlen
-  werden als Original-Spezifikation festgeschrieben. TV-Erweiterungen und
-  eigene Inhalte sind ausdrücklich ausgewiesen. Die abschließende Q8-Präzisierung
-  zum Selbstbiss und zur Titelvermischung wurde mitgelesen; der Hinweis bleibt offen.
-- Lokale Link-/UTF-8-/LF-/Endnewline-Prüfung: 8 geänderte/neue Markdown-Dateien,
-  71 lokale Links, keine Fehler. `git diff --check` erfolgreich.
+Alle aktuellen Dokumentationsänderungen einschließlich der neuen Datei
+`docs/SNAKE-III-3.07.2.md` geprüft. Der Auftrag bleibt ein Vergleich mit dem
+tatsächlichen Snake III; Mehrspieler ist vom gewünschten Ausbau ausgenommen.
+Keine Spielcode-, Versions- oder Paketänderungen festgestellt.
 
-Der andere aktuelle Reviewbericht wurde für diese Beurteilung nicht gelesen.
+Unabhängig anhand der bereitgestellten JAR geprüft:
+
+- Dateigröße, SHA-256, Manifest, 123 indizierte englische Texte sowie
+  Abenteuer-, Steuerungs- und Custom-Hilfe. Sechs Special-Effektklassen,
+  Growth und Umschließen sind aus diesen Texten nachvollziehbar.
+- Für `h`, `al`, `ar`, `av` und `g` eigenes frisches `javap` erzeugt.
+  Arenavorlagen und numerische Tabellen unabhängig aus der statischen
+  Initialisierung gelesen: zehn Vorlagen; alle zehn Rastergrößen,
+  Ziellängen und Startzeiten stimmen mit der Dokumentation überein.
+- Zentrale Regelpfade mit Bytecode und der mit eindeutigen Feldnamen
+  erzeugten CFR-Lesefassung abgeglichen: Pilz-Bewegungssperre/Kürzung,
+  getrennte weiterlaufende Uhr, 5000-ms-Tempoeffektbudgets, Serum-/Pfeilverbrauch,
+  Kürzparameter gegenüber Entfernungsversuchen und Mindestlänge,
+  Wand-/Körperreaktion, Punktebegrenzung, Growth, Food und Special-Spawn.
+- Acht-Nachbarn-Kriterium einschließlich Diagonalen, Belohnungszweige,
+  Torfreigabeflag, fünf Level-Stufen und bedingte Ego-Kamera-Auswahl geprüft.
+- Hilfe-Platzhalter und Bildlader getrennt betrachtet: `spec_2`/`spec_5`
+  werden getauscht, anschließend wird `_24` ergänzt. Die korrigierte
+  Dokumentation behauptet keine direkte Dateinamen-/Zell-ID-Gleichheit.
+- Die finale Food-Formulierung unterscheidet Food-Optionen von Spielmodi:
+  Custom mit Food=Classic ersetzt direkt, Plenty/Eden und Abenteuer
+  verwenden die dokumentierte zeitgesteuerte Nachlieferung.
+
+Ist-Angaben gegen unseren Kern, Leveldaten und Spielablauf gegengeprüft.
+Der historische Webvergleich ist sichtbar als überholter Recherchestand
+markiert; Einstiegsdokumente führen zur neueren Originalreferenz.
+
+## Dokumentationschecks
+
+Neun geänderte/neue Inhaltsdokumente: UTF-8, LF und abschließender
+Zeilenumbruch geprüft. **75 lokale Links**, keine fehlenden Ziele.
+`git diff --check` ohne Befund. Keine Originaldateien oder fremden Spielcode
+in den versionierten Änderungen festgestellt.
+
+Keine Implementierungs-, Browser-, Build- oder TV-Tests für diese reine
+Dokumentationsänderung ausgeführt. Der andere aktuelle Reviewbericht wurde
+für diese Beurteilung nicht gelesen.
 
 ## Grenzen
 
-Reiner Dokumentationsreview; keine Spielcode- oder Versionsänderung. Keine
-Implementierungs-/Browser-/Pakettests erneut ausgeführt. Historische Nachweise
-bleiben entsprechend benannt. Originalspiel und Gameplay-Videos wurden nicht
-ausgeführt oder angesehen; ein vollständiges Original-Handbuch lag nicht vor.
-Dieser Bericht bestätigt die nachvollziehbare Darstellung des Vergleichs,
-keine vollständige Originaltreue und keine TV-Hardwareabnahme.
+Die Ergebnisse sind statische Befunde dieser JAR. Keine Ausführung des
+Originalspiels oder eines Longplays, keine gemessenen Effektzeiten und kein
+vollständiger Lauf durch alle Arenen. Die Dokumentation kennzeichnet diese
+Grenzen sowie offene Brücken-, Längenlimit-, Speicher- und Kistenrandfälle.
+Dieser Review bestätigt den nachvollziehbaren Vergleich, keine fertige
+Originaladaption und keine Geräteabnahme.

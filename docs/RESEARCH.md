@@ -1,5 +1,20 @@
 # Recherche und Quellen
 
+## Lokale Originalreferenz Snake III 3.07.2
+
+Nach der Webrecherche hat der Nutzer eine JAR bereitgestellt. Manifest,
+lesbare englische Spielhilfe/Menüs, Symbole und ausgewählte statische Bytecode-Pfade
+wurden geprüft. Der [neue Vergleich](SNAKE-III-3.07.2.md) hält Dateiidentität,
+Fundstellen und Abweichungen fest. Besonders die ältere Deutung des Pilzes als
+reiner Zeitstopp wird durch die Originalhilfe korrigiert. Sechs Specials, Growth,
+Umschließen und Teile der Level-/Kamerastruktur sind nun direkt belegt.
+Am 20.12. wurde zusätzlich das bereitgestellte CFR-Dekompilat mit einer frischen
+Dekompilierung derselben JAR und kritischen Bytecode-Stellen verglichen. Damit
+sind unter anderem Zeitbudgets, Itemverbrauch, Growth, Spawn und zentrale
+Kollisionsreaktionen genauer beschrieben; Laufzeitbeobachtung bleibt getrennt.
+Keine Originalspiel-Ausführung und keine Übernahme von Code, Assets oder Karten.
+Die folgenden Rechercheabschnitte dokumentieren den vorherigen Webstand.
+
 ## Vertiefter Snake-III-Abgleich vom 19.12.2026
 
 Auf Nutzerauftrag wurden weitere mehrsprachige Quellen und der tatsächliche

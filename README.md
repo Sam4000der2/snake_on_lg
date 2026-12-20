@@ -102,7 +102,7 @@ belegt keine TV-Framerate oder echte Magic-Remote-Latenz.
 | [Roadmap](docs/ROADMAP.md) | Arbeitsstand und Geräteabnahme |
 | [Architektur](docs/ARCHITECTURE.md) | Module, Verträge und Build |
 | [Spielregeln](docs/GAMEPLAY.md) | Modi, Level, Items und belegte Snake-III-Orientierung |
-| [Snake-III-Vergleich](docs/SNAKE-III-COMPARISON.md) | Ausführlicher Quellenabgleich mit 0.2.0, Abweichungen und offene Originaldetails |
+| [Snake-III-Vergleich](docs/SNAKE-III-3.07.2.md) | JAR-/Dekompilatbefunde, Vergleich mit 0.2.0 und offene Detailregeln |
 | [Musik](docs/MUSIC.md) | Gemeinfreies Werk, Bearbeitung und Audioverhalten |
 | [TV-Testplan](docs/TV-TESTPLAN.md) | Offene Hardware-Pflichtfälle |
 | [Fremdbestandteile](THIRD_PARTY.md) | Lizenz-/Herkunftshinweise, auch im IPK |
