@@ -74,6 +74,12 @@ bleiben ausgenommen. Keine vollständige Originalidentität behaupten.
 - [x] Beide unabhängigen Reviews in Runde zwei mit 0 Findings abschließen.
 - [ ] Verfolger, Steuerkreuz und Zeiger auf dem G4 mit Normalansicht und Vollbild prüfen.
 
+## Vergleich mit 3.07.2 nach dem Ausbau
+
+- [x] [Unterschiede zu 0.4.0](SNAKE-III-VS-0.4.0.md) untersuchen und zehn Arenen auszählen.
+- [ ] Grundtempo, Kurvenzeit, Torübergang und Wiederaufnahme am laufenden Original messen.
+- Der Vergleich ändert die TV-Regeln nicht. Eine weitere Angleichung ist eine eigene Entscheidung.
+
 ## Öffentliche Ausgabe 0.4.0
 
 - [x] MIT, sichtbarer Vibe-Coding-Hinweis, gemeinfreie Musik und Paket-Lizenzhinweise.

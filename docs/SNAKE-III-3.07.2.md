@@ -1,6 +1,7 @@
 # Originalreferenz: Snake III 3.07.2 gegen unsere Version 0.2.0
 
-**Umsetzung 0.4.0** Der aktuelle Regelvertrag steht in [GAMEPLAY.md](GAMEPLAY.md).
+Der [aktuelle Vergleich mit 0.4.0](SNAKE-III-VS-0.4.0.md) erfasst die verbleibenden Unterschiede.
+Der aktuelle Regelvertrag steht in [GAMEPLAY.md](GAMEPLAY.md).
 Diese Recherchematrix vergleicht weiterhin mit dem unveränderten Stand 0.2.0;
 „fehlt“ in den historischen Spalten ist keine aktuelle Funktionsliste.
 

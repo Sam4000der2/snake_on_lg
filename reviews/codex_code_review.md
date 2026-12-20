@@ -1,3 +1,28 @@
+# Dokumentationsreview zu Snake III und 0.4.0 · 20.12.2026
+
+**0 Findings** in der zweiten Prüfung des Vergleichs auf Basis von `f27a594`.
+
+Geprüft wurden der aktuelle Vergleich, die Einordnung der älteren Matrix,
+README, Roadmap und Übergabe. Das Manifest, die CFR-Fassung, ausgewählte
+Bytecode-Stellen und der TV-Code dienten als Grundlage für Takt, Spielregeln,
+Menüfunktionen, Speicherverhalten und Orientierung.
+
+- Die zehn Originalraster wurden erneut ausgezählt und mit den TV-Arenen
+  verglichen. Die korrigierten Mauerzahlen trennen die Aussparungen der
+  Arenen 4, 5 und 9 von den eigentlichen Innenmauern. Die Freifeldzahlen stimmen.
+- Das erste reguläre Special im frischen Einzelspiel ist jetzt korrekt vom
+  Starttimer für zwei Spieler abgegrenzt. Der Sprung in `h.b()` bei Offset
+  210 überspringt im Einzelspiel das Setzen des Zufallstimers bei Offset 292.
+- Der nominelle Grundtakt, das Zurücksetzen des Tempos an der Wachstumsschwelle
+  und die Richtungswahl beim Wirbel sind durch die genannten Stellen gedeckt.
+- Die lokalen Verweise in den fünf Dokumenten sowie `git diff --check` sind
+  fehlerfrei.
+
+Reine Dokumentationsprüfung. Der statische Vergleich lässt Messungen am
+laufenden Original und die Abnahme auf dem LG offen.
+
+---
+
 # Code-Review 0.4.0 · 20.12.2026
 
 **0 Findings** in der zweiten Prüfung der lokalen Änderungen gegenüber `60d1a27`.

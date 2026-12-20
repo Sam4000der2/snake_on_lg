@@ -2,6 +2,10 @@
 
 Stand 20.12.2026 · 0.4.0 auf Basis von `60d1a27`
 
+- Nach dem Implementierungscommit `f27a594` folgte der [Vergleich 0.4.0](docs/SNAKE-III-VS-0.4.0.md).
+  Die ältere Matrix betrifft 0.2.0. Wichtig sind nominell 500 ms pro Feld im Original
+  gegenüber 180 ms bei Normal, Außenrand im Raster, variierende Torseite, Torbonus,
+  Speicherstände pro Modus und abweichende Spawnregeln. Original weiterhin nicht ausgeführt.
 - Der Nutzer wünscht eine ruhigere Kamera, kurze Menüs, wählbare Kollisionsfolgen und klare Ziele.
   Die Kamera übernimmt Blickwinkel und Abstand aus dem statischen Vergleich mit 3.07.2.
   Nur die Darstellung interpoliert zwischen Rasterzügen. Die Originaldaten bleiben außerhalb des Repos.
