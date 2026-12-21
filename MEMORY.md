@@ -1,6 +1,6 @@
 # Übergabe
 
-Stand 20.12.2026 · 0.5.0 auf Basis von `7ecfa50`
+Stand 21.12.2026 · 0.5.0 · Implementierung in `39cf156`
 
 - Der [Ausgangsvergleich](docs/SNAKE-III-VS-0.4.0.md) beschreibt den alten
   Stand. Die aktuellen [Regeln](docs/GAMEPLAY.md) dokumentieren Klassisch,
@@ -17,11 +17,16 @@ Stand 20.12.2026 · 0.5.0 auf Basis von `7ecfa50`
   Feldpositionen und Restzeiten wieder her. Steuerung, Kamera und Ton folgen
   den globalen Einstellungen. Bestwerte und Fortschritt sind gemeinsam.
 - [Prüfprotokoll](docs/test-runs/2026-12-20-reference.md) mit Durchläufen
-  aller 50 Standardabschnitte. Aktuelles Paket unter
+  aller 50 Standardabschnitte. Beide unabhängigen Reviews am 21.12.
+  mit 0 Findings. Check, 104 Unit- und 17 Browsertests bestanden.
+  Aktuelles Paket unter
   `release/de.local.snakeonlg_0.5.0_all.ipk`.
 - Nächste Schritte sind [G4-Abnahme](docs/TV-TESTPLAN.md) und die beauftragte
-  [GitHub-Veröffentlichung](docs/RELEASING.md). `gh api user` erreicht die API
-  weiterhin nicht. Kein Remote und kein veröffentlichtes Release.
+  [GitHub-Veröffentlichung](docs/RELEASING.md). `origin` zeigt auf
+  `Sam4000der2/snake_on_lg`. Der Push von `39cf156` ist im Reflog von
+  `origin/main` verzeichnet. Der Agent konnte am 21.12. den Live-Stand wegen
+  fehlender DNS-Auflösung nicht lesen. Vor weiteren Schritten Remote-Stand,
+  Tag und Release prüfen. Das Repository ist bereits angelegt.
   Die bereitgestellten Originaldateien bleiben außerhalb des Repositorys.
 
 ## Historischer Stand 0.4.0

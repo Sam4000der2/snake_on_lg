@@ -125,7 +125,7 @@ Push oder Veröffentlichung nur bei entsprechendem Nutzerauftrag.
 
 ## Git, Fremdcode und Daten
 
-- Eigenständiges Repository auf `main`; GitHub-Veröffentlichung samt Release ausdrücklich beauftragt, aktuell durch Netzzugriff blockiert. Ablauf in docs/RELEASING.md.
+- Eigenständiges Repository auf `main` mit `origin` unter `Sam4000der2/snake_on_lg`. GitHub-Veröffentlichung samt Release ausdrücklich beauftragt. Ablauf in docs/RELEASING.md.
 - Vibe-Coding-Hinweis in README und Release Notes erhalten; erstes Release bis TV-Abnahme als Pre-release ausweisen.
 - Keine destruktiven Git-Befehle, fremden Änderungen verwerfen oder History umschreiben.
 - Keine Passphrasen, SSH-Schlüssel, TV-Zugänge oder private Netzwerkkonfiguration committen.

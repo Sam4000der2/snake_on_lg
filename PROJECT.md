@@ -1,6 +1,6 @@
 # Projekt: Snake on LG
 
-Stand: 20.12.2026, Version **0.5.0**. Lokal implementiert, echte Geräteabnahme offen.
+Stand: 21.12.2026, Version **0.5.0**. Lokal implementiert, echte Geräteabnahme offen.
 
 ## Auftrag und Zielgerät
 
@@ -16,7 +16,7 @@ ursprünglichen Chat. Projektplan, AGENTS und MEMORY sind deshalb Teil des Produ
 | Tatsächliche Firmware | Noch nicht am Gerät ausgelesen |
 | App-Fläche | 1920 × 1080, auf dem 4K-Panel skaliert; keine Verzerrung des Rasters |
 | Installation | Lokales `.ipk`, stabile App-ID `de.local.snakeonlg`, Dev Manager |
-| Veröffentlichung | Öffentliches GitHub-Repository samt fertigem Release und Vibe-Coding-Hinweis ausdrücklich beauftragt; API-Zugang derzeit blockiert |
+| Veröffentlichung | [GitHub](https://github.com/Sam4000der2/snake_on_lg) als origin eingerichtet. Öffentliches Release mit Vibe-Coding-Hinweis beauftragt |
 
 ## Nutzeranforderungen im aktuellen Ausbau
 

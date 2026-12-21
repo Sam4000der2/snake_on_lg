@@ -25,8 +25,17 @@
   der Betäubung ab.
 - `npm run release:prepare` baut das lokale IPK. Die drei SHA-256-Summen
   und alle sieben enthaltenen App-Dateien wurden gegen den Build geprüft.
-- Die GitHub-API war über `gh api user --jq .login` unerreichbar. Kein
-  Remote, Push, Tag oder öffentlicher Download. Das Paket bleibt eine Beta.
+## Nachprüfung am 21.12.2026
+
+Der lokale Reflog von `origin/main` belegt den Push von `39cf156` zum
+[Projekt auf GitHub](https://github.com/Sam4000der2/snake_on_lg). Die erneute
+Abfrage von Git und der GitHub-API scheiterte in der Agentenumgebung an der
+Namensauflösung. Sichtbarkeit, CI und ein Download vom Server bleiben ungeprüft.
+
+`npm run check`, 104 Unit- und 17 Browsertests bestanden erneut. Ein vorheriger
+Browserlauf war beim Warten auf das Startmenü abgebrochen. Der vollständige
+neue Lauf war erfolgreich. Nach `npm run release:prepare` stimmten die drei
+Prüfsummen und alle sieben Appdateien mit dem lokalen Build überein.
 
 Keine Ausführung der Original-JAR, keine Nokia-Zeitmessungen und keine
 Installation auf dem LG. [TV-Prüffälle](../TV-TESTPLAN.md) bleiben offen.

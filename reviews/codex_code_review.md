@@ -1,28 +1,38 @@
-# Code-Review 0.5.0 · 20.12.2026
+# Code-Review 0.5.0 · 21.12.2026
 
-**3 Findings** in der ersten Prüfung der lokalen Änderungen seit `7ecfa50`.
+**0 Findings** in der erneuten unabhängigen Prüfung der Änderungen von
+`7ecfa50` bis `39cf156`. Zu Beginn der Prüfung war der Arbeitsbaum sauber.
 
-1. In `src/render/index.ts` schaltet die Perspektive mit der Cursorpräsenz
-   zwischen vorwärts und rückwärts interpolierten Feldschritten um. Ein
-   reproduzierbares Beispiel in Classic mit klassischer Spielweise ist der
-   Zustand nach 13 Schritten zu 250 ms. Die Kopfposition springt beim Setzen
-   eines Zeigerziels ohne verstrichene Spielzeit von x=12 auf 11, beim Löschen
-   wieder zurück. Die Interpolation sollte an die Steuerungsart gebunden sein.
-   Auch TV-Arcade und Entspannt sollten die angezeigte Kamera für die
-   Rückprojektion verwenden.
-2. In `src/play/checkpoint.ts` lässt `Object.hasOwn` durch Schlüsselumwandlung
-   einen beschädigten Gegenstand mit `kind: ["slow"]` durch. Beim Einsammeln
-   liefert die Fallunterscheidung keinen Zustand. Die folgende Zerstörungsprüfung
-   bricht mit einer Exception ab. Die Prüfung muss den Typ string verlangen.
-3. In `src/play/index.ts` kann die Schlange im Frame unmittelbar nach einer
-   Betäubung trotz abgelaufener Frist das Ziel erreichen. Bei Custom, Schnell,
-   zwei von drei Früchten, nächster Frucht direkt voraus, 5 ms Restzeit,
-   30 ms Stopp und aktivem Boost führt ein zulässiger Frame von 250 ms zum Sieg.
-   Die Frist muss beim Ende des Stopps vor der nächsten Bewegung greifen.
+Geprüft wurden Spielkern, Zeitablauf, Karten, Eingaben, Kameraführung,
+Menüs, Speicherung und Migration, Modulgrenzen, Tests und Versionsangaben.
+Die vier unterschiedlichen Befunde der ersten beiden Prüfungen sind behoben.
 
-Geprüft wurden Spielregeln und Zeitverarbeitung, Eingabe- und Kamerapfade,
-Arenenaufbau, Speicherdaten, Menüs, Modulgrenzen, Tests und Releaseänderungen
-einschließlich neuer Dateien. `npm run check`, `npm test` mit 100 bestandenen
-Tests und `git diff --check` liefen erfolgreich. Die drei Fälle wurden in
-separaten Node-Proben reproduziert. Browser, Paket und LG-Gerät wurden in
-diesem Code-Review nicht ausgeführt.
+- Die Perspektive richtet die Interpolation nach der gewählten Steuerung aus.
+  Beim Ein- oder Ausblenden des Cursors bleibt die Körperposition erhalten.
+  Die Rückprojektion nutzt die aktive Perspektivkamera.
+- Der Speicherprüfer verlangt einen String für die Art des Gegenstands.
+  Ein beschädigter Speicherplatz wird einzeln verworfen.
+- Bei abgelaufener Frist endet die Runde spätestens im Frame des
+  Betäubungsendes, bevor die Schlange eine weitere Frucht erreichen kann.
+- In Plenty und Eden setzt auch ein Pilz den Nachfüllzähler zurück.
+  Während der Bewegungssperre läuft dieser Zähler nicht weiter.
+
+`npm run check`, `npm test` mit 104 bestandenen Tests und
+`git diff --check 7ecfa50` waren erfolgreich. Der Kampagnentest umfasst
+alle 50 Abschnitte mit regulärer Futterplatzierung. Eine weitere lokale
+Node-Probe prüfte 13 151 serialisierte Zwischenstände aus 300 Runden über
+die drei Modi und beide Spielweisen. Alle Zwischenstände wurden als gültig
+erkannt.
+
+Dieser Code-Review umfasst keine eigene Browser-, Paket-, Nokia- oder
+LG-Geräteprüfung und keine GitHub-Veröffentlichung.
+
+## Ergänzung zur GitHub-Dokumentation vom 21.12.2026
+
+**0 Findings** bei den lokalen Änderungen nach `39cf156` in README, AGENTS,
+PROJECT, MEMORY, Roadmap, Release-Anleitung und Prüfprotokoll. Die Adresse
+von `origin` und der Reflog-Eintrag zum Push von `39cf156` stimmen mit den
+Angaben überein. Sichtbarkeit, CI und Release bleiben als online ungeprüft
+ausgewiesen. Tag, Pre-release, vier Dateien und Prüfsummen passen zum
+Workflow. Der Vibe-Coding-Hinweis ist vorhanden. Alle 56 lokalen Verweise
+in den sieben Dokumenten und `git diff --check` wurden erfolgreich geprüft.

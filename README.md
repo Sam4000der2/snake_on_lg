@@ -15,8 +15,11 @@ erstellt. Automatisierte Checks und dokumentierte Reviews begleiten die Arbeit.
 Eigenständiges Fanprojekt ohne Verbindung zu LG oder Nokia, eigener Code und
 eigene Grafik unter [MIT-Lizenz](LICENSE).
 
-Die öffentliche GitHub-Veröffentlichung samt Release ist beauftragt. Sie bleibt
-bis zu einem erreichbaren GitHub-API-Zugang offen.
+[Quellcode auf GitHub](https://github.com/Sam4000der2/snake_on_lg) ·
+[Releases und TV-Pakete](https://github.com/Sam4000der2/snake_on_lg/releases)
+
+Für die Installation benötigst du die Datei mit der Endung `.ipk`.
+Version 0.5.0 ist für die Geräteabnahme als Beta vorgesehen.
 [Release Notes](docs/releases/v0.5.0.md), [Installation](docs/INSTALL.md),
 [Veröffentlichungsablauf](docs/RELEASING.md).
 
@@ -146,6 +149,5 @@ Die bisherige „TV-Diagnose“ bleibt mit Testton, Geräteinfo, Speicher und
 Tasteneventanzeige erreichbar. Speicherformat v2 ergänzt alte Profile um Defaults
 und übernimmt ursprüngliche Diagnose-v1-Werte. Die Bestwerte aus 0.3 und 0.4 bleiben erhalten. Bestwerte aus 0.2 und früher werden einmalig archiviert.
 
-Nächste Schritte: echte Geräteabnahme und öffentliche Veröffentlichung bei
-verfügbarem GitHub-Zugang. Das aktuelle lokale Ergebnis steht im
+Die Abnahme am Fernseher steht aus. Das lokale Ergebnis steht im
 [Prüfprotokoll 0.5.0](docs/test-runs/2026-12-20-reference.md).

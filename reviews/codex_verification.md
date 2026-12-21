@@ -1,35 +1,48 @@
 # Unabhängige Auftragsprüfung für 0.5.0
 
-20.12.2026 · Erste Runde · Basis `7ecfa50` einschließlich neuer Arbeitsdateien
+21.12.2026 · Zweite Runde · Änderungen von `7ecfa50` bis `39cf156`
 
-## Ergebnis
+**0 Findings**
 
-**2 Findings**
+## Geprüfter Umfang
 
-1. In Klassisch setzt die Sitzung den Nachfüllzähler für Plenty und Eden nur bei
-   geändertem Fruchtzähler zurück. Ein Pilz verbraucht ebenfalls einen Platz.
-   Die vorliegende Referenz behandelt beide Fälle zusammen (`al.java` 659–715).
-   Ein gültiger Plenty-Spielstand mit 4500 ms bis Nachschub und einem Pilz vor
-   dem Kopf ergibt nach 500 ms Bewegung noch 4000 ms bei nur einem Futterplatz
-   in Benutzung. Erwartet sind 2500 ms und ein ruhender Zähler im Bewegungsstopp.
-2. In `src/play/index.ts` überspringt die abgelaufene Rundenuhr zu Beginn eines
-   Frames bei aktiver Betäubung die Niederlage. Endet der Stopp im selben Frame,
-   kann die verbleibende Bewegung noch einen Sieg auslösen. Reproduziert mit
-   einem gültigen klassischen Custom-Spielstand bei Schnell, 60 s Frist,
-   zwei von drei Früchten, Blitz mit 3000 ms, je 50 ms Restzeit und Stopp,
-   Futter auf (11,9) und Startkopf auf (10,9). Nach dem Countdown ergibt
-   `advance(250)` einen Sieg bei 0 ms. Der Zeitverlust muss beim Aufheben
-   der Sperre vor der nächsten Bewegung greifen.
+- Die [Unterschiede zu Snake III](../docs/SNAKE-III-VS-0.4.0.md) mit
+  [Spielregeln](../docs/GAMEPLAY.md), Quelltext und Tests abgeglichen.
+  Geprüft wurden Spieltempo, Kurven und Kontaktzeitpunkte, Torpositionen,
+  Bonus und Übergang, Stufenwahl, Futter und Specials, Kameras, Menüs,
+  Profile und die bisherigen TV-Optionen.
+- `npm run check`, `npm test` mit 104 bestandenen Tests und
+  `git diff --check 7ecfa50` erfolgreich. Der Kampagnentest führt jeden der
+  50 Abschnitte mit regulärer Futterplatzierung und Richtungseingaben bis
+  zum Tor. Die Abschnitte starten jeweils einzeln.
+- In der ersten Runde gemeldete Fehler sind behoben. Der Nachschub bei
+  Plenty und Eden berücksichtigt Pilze. Die abgelaufene Uhr verhindert
+  einen Sieg im selben Schritt wie das Betäubungsende. Den zweiten Fall
+  mit je 50 ms Restzeit und Stopp sowie aktivem Blitz separat nachgestellt.
+  Die Regressionstests zur Cursor-Interpolation und zur Ablehnung ungültiger
+  Itemtypen bestehen ebenfalls.
+- 1200 zusätzliche Starts in beiden Spielweisen, drei Modi und allen
+  Stufen simuliert. Alle 1113 noch laufenden Runden ließen sich als JSON
+  speichern, validieren und mit identischem Spielzustand wiederherstellen.
+  Separat geprüft wurden die drei Namenscodes, Wachstum und Arenawechsel
+  im Übungsmodus sowie Laden nach Wechsel der globalen Spielweise.
 
-## Abdeckung
+## Grenzen
 
-- Abgleich mit dem Vergleich zu Snake III 3.07.2, Regelvertrag, Menüführung,
-  Kamera, Kampagne, Spielständen, Benutzerregeln und TV-Arcade.
-- `npm run check`, 99 Unit- und 17 Browsertests bestanden. 1200 zusätzliche
-  Startvarianten aus beiden Spielweisen, drei Modi und allen Stufen wurden
-  auf gültige Spielstände vor und während laufender Runden geprüft.
-- `npm run release:prepare` erfolgreich. Drei SHA-256-Prüfsummen geprüft.
-  Sieben App-Dateien im IPK stimmen byteweise mit `dist` überein.
+Die eigene Kartenführung, zusätzliche TV-Regeln, der Fallback bei knapper
+Futterfläche und der Verzicht auf Mehrspieler sind dokumentiert. Die Prüfung
+belegt keine exakte zeitliche Übereinstimmung mit einem Nokia-Gerät. Browser,
+Paket und Veröffentlichung prüft der Hauptagent separat. Keine Ausführung der
+JAR oder Abnahme am LG in diesem Durchlauf.
 
-Keine Ausführung der Nokia-Referenz, keine LG-Geräteprüfung oder Veröffentlichung.
-Die eigenen Karten und die TV-Optionen sind bewusste Abweichungen.
+## Ergänzung zum GitHub-Stand am 21.12.2026
+
+**0 Findings** bei der Prüfung der offenen Dokumentationsänderungen nach
+`39cf156` in README, AGENTS, PROJECT, MEMORY, Roadmap, Release-Anleitung und
+Prüfprotokoll. Die Adresse `Sam4000der2/snake_on_lg` entspricht dem lokalen
+`origin`. Der Reflog von `origin/main` bestätigt den Push von `39cf156`.
+Die Anleitung berücksichtigt das bestehende Repository und den automatischen
+Release-Workflow mit vier Dateien. Bei der unabhängigen Abfrage über
+`git ls-remote` scheiterte die Namensauflösung von `github.com`.
+Öffentliche Sichtbarkeit, CI-Status und Release-Downloads bleiben offen.
+`git diff --check` bestanden.

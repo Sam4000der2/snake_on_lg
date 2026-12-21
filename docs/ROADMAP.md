@@ -1,6 +1,6 @@
 # Roadmap und Arbeitsstand
 
-Stand: 20.12.2026, 0.5.0. Nur tatsächlich ausgeführte Arbeit abhaken.
+Stand: 21.12.2026, 0.5.0. Nur tatsächlich ausgeführte Arbeit abhaken.
 
 ## Projektbasis und P0
 
@@ -94,7 +94,8 @@ bleiben ausgenommen. Keine vollständige Originalidentität behaupten.
 - [x] MIT, sichtbarer Vibe-Coding-Hinweis, gemeinfreie Musik und Paket-Lizenzhinweise.
 - [x] Release Notes/Installationsanleitung und GitHub-CI für aktuelle Version pflegen.
 - [x] Frisches Releasepaket, drei Prüfsummen und sieben Appdateien gegen dist geprüft.
-- [ ] GitHub-Repository und Pre-release veröffentlichen; bisher API-Zugang blockiert.
+- [x] [GitHub-Repository](https://github.com/Sam4000der2/snake_on_lg) als origin verbunden. Push von `39cf156` lokal belegt.
+- [ ] Öffentliche Sichtbarkeit, CI und Pre-release mit vier herunterladbaren Dateien auf GitHub bestätigen.
 
 Aktuelles [Prüfprotokoll](test-runs/2026-12-20-reference.md),
 [TV-Testplan](TV-TESTPLAN.md), [Veröffentlichungsablauf](RELEASING.md).
